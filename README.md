@@ -1,17 +1,18 @@
 <h1 align="center">Preeti Verma</h1>
-<h3 align="center">AI Engineer · Python · Machine learning systems and agentic AI workflows</h3>
+<h3 align="center">Embedded AI Workflow Builder · I put AI to work inside the tools and processes teams already use</h3>
 
 <p align="center">
   <a href="https://www.linkedin.com/in/preeti-dev/"><img src="https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat-square&logo=linkedin&logoColor=white" alt="LinkedIn" /></a>
   <img src="https://img.shields.io/badge/Master_of_AI-University_of_Auckland-00467F?style=flat-square" alt="Master of Artificial Intelligence, University of Auckland" />
 </p>
 
-I build machine learning and AI solutions end to end, from model experimentation to production APIs, and run them on cloud infrastructure with Docker, Kubernetes and CI/CD. Alongside the engineering, I have hands-on experience leading delivery: working with clients, making architecture decisions and shipping real-time web systems.
+I design and build AI workflows that sit inside real work: in the delivery lifecycle, the back office, or the app in your pocket. I start from the process people already follow, find the steps where an AI assistant or model adds value, and wire it in with clear hand-offs, human review and automation around it. I bring a Python and ML engineering background (models, APIs, Docker, Kubernetes) together with delivery experience: working with clients, making architecture decisions and shipping real-time systems.
 
 - 🎓 **Master of Artificial Intelligence**, University of Auckland (2026)
-- 🔭 Currently building governed, human-in-the-loop AI workflows for software delivery
+- 🔭 Currently building governed, human-in-the-loop AI workflows embedded in software delivery
+- 🧩 What I build: AI assistants and agents wired into existing tools, process automation with human approval steps, and ML models served behind production APIs
 - 🌱 Learning Go and working towards a cloud certification
-- 🤝 Open to AI/ML engineering roles and collaboration on Python and ML problems
+- 🤝 Open to roles building embedded AI workflows, AI automation and applied AI engineering
 
 ---
 
@@ -19,14 +20,14 @@ I build machine learning and AI solutions end to end, from model experimentation
 
 | Project | What it is | Stack |
 | :--- | :--- | :--- |
-| **[Professional AI Delivery Team](https://github.com/preetiv-ai/Software-team-plugins)** | Six specialist AI plugins (PM, architect, UX, developer, QA, DevOps) with 66 skills that guide an AI assistant through a governed delivery lifecycle, with human review at every hand-off. | Python, LLM agents, prompt engineering, automated validation |
-| **[Kia Ora Trails](https://github.com/preetiv-ai/nz-trails-offline)** | Offline-first web app for New Zealand walks: offline topo maps, GPS tracking with no signal, safety notes and "was it worth it?" ratings. | JavaScript, PWA, service workers, OpenStreetMap |
+| **[Professional AI Delivery Team](https://github.com/preetiv-ai/Software-team-plugins)** | An AI workflow embedded in software delivery: six specialist plugins (PM, architect, UX, developer, QA, DevOps) with 66 skills that run inside an AI assistant, coordinate hand-offs between roles and stop for human approval at each stage. | Python, LLM agent skills, workflow design, automated validation |
+| **[Kia Ora Trails](https://github.com/preetiv-ai/nz-trails-offline)** | Offline-first web app for New Zealand walks that keeps working with no signal: offline topo maps, GPS tracking, safety notes and "was it worth it?" ratings. Shows how I build for the real conditions people work in. | JavaScript, PWA, service workers, OpenStreetMap |
 
 ---
 
 ### 🛠️ Tech stack
 
-**AI / ML**<br/>
+**AI and automation**<br/>
 <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" />
 <img src="https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikit-learn&logoColor=white" />
 <img src="https://img.shields.io/badge/TensorFlow-FF6F00?style=flat-square&logo=tensorflow&logoColor=white" />
