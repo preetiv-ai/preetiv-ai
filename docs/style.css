@@ -179,7 +179,7 @@ h3 { font-size: 1.3rem; letter-spacing: -0.01em; }
 /* layers */
 .layers { display: grid; gap: 12px; }
 .layer { padding: 18px 20px; display: grid; grid-template-columns: 13em 1fr; gap: 16px; align-items: center; }
-.layer-id { font-size: 0.8rem; color: var(--cyan); }
+.layer-id { font-weight: 600; font-size: 1rem; color: var(--cyan); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips span { font-size: 0.86rem; padding: 5px 12px; border-radius: 8px; border: 1px solid var(--line); color: var(--muted); transition: all .2s; }
 .layer:hover .chips span { color: var(--ink); }
