@@ -185,7 +185,7 @@
         const n = size(d), m = query ? matches(d) : n;
         return `<button class="dom${i === current ? " active" : ""}${query && !m ? " none" : ""}" role="tab" aria-selected="${i === current}" data-i="${i}">
           <span class="top"><span></span><b>${query ? m + " match" + (m === 1 ? "" : "es") : n + "/" + n + " ✓"}</b></span>
-          <span class="nm">${esc(d.name)}</span><span class="bar"><i style="width:100%"></i></span></button>`;
+          <span class="nm">${esc(d.name)}</span></button>`;
       }).join("");
     };
     const renderPanel = () => {
