@@ -146,7 +146,7 @@
     if (busy) return;
     busy = true; $$("button", chips).forEach((b) => (b.disabled = true));
     addMsg("user", esc(q));
-    const bot = addMsg("bot typing", '<span class="who">resume-assistant</span><span class="txt"></span>');
+    const bot = addMsg("bot typing", '<span class="txt"></span>');
     const txt = $(".txt", bot);
     const tokens = a.split(/(\s+)/);
     let i = 0;
@@ -160,7 +160,7 @@
   };
   chips.innerHTML = qa.map(([q], i) => `<button data-i="${i}">${esc(q)}</button>`).join("");
   chips.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) ask(...qa[+b.dataset.i]); });
-  addMsg("bot", '<span class="who">resume-assistant</span>Hi! Ask me anything below about Preeti\'s work, skills or projects.');
+  addMsg("bot", 'Hi! Ask me anything below about Preeti\'s work, skills or projects.');
 
 
   /* ---------- skills dashboard ---------- */
@@ -184,7 +184,7 @@
       grid.innerHTML = D.map((d, i) => {
         const n = size(d), m = query ? matches(d) : n;
         return `<button class="dom${i === current ? " active" : ""}${query && !m ? " none" : ""}" role="tab" aria-selected="${i === current}" data-i="${i}">
-          <span class="top"><span>${esc(d.id)}</span><b>${query ? m + " match" + (m === 1 ? "" : "es") : n + "/" + n + " ✓"}</b></span>
+          <span class="top"><span></span><b>${query ? m + " match" + (m === 1 ? "" : "es") : n + "/" + n + " ✓"}</b></span>
           <span class="nm">${esc(d.name)}</span><span class="bar"><i style="width:100%"></i></span></button>`;
       }).join("");
     };
@@ -221,12 +221,12 @@
     ["ship", "Ship & evaluate", "Package, validate and version the workflow so it is repeatable across projects, then measure what actually changes for the team.", "<b>eval</b>     automated validation per skill\n<b>release</b>  versioned, repeatable packaging"],
   ];
   const flow = $("#flow"), detail = $("#flowDetail");
-  flow.innerHTML = stages.map(([id, name], i) => (i ? '<span class="wire"><i></i></span>' : "") + `<button class="node" role="tab" data-i="${i}"><small>${String(i).padStart(2, "0")} · ${id}</small><b>${name}</b></button>`).join("");
+  flow.innerHTML = stages.map(([id, name], i) => (i ? '<span class="wire"><i></i></span>' : "") + `<button class="node" role="tab" data-i="${i}"><b>${name}</b></button>`).join("");
   const nodesEls = $$(".node", flow);
   const show = (i) => {
     nodesEls.forEach((n, j) => { n.classList.toggle("active", i === j); n.setAttribute("aria-selected", i === j); });
     const [id, name, desc, ex] = stages[i];
-    detail.innerHTML = `<div class="fade"><p class="kicker mono">stage_${i} · ${id}</p><h3>${name}</h3><p class="muted">${desc}</p></div><pre class="fade">${ex}</pre>`;
+    detail.innerHTML = `<div class="fade"><h3>${name}</h3><p class="muted">${desc}</p></div><pre class="fade">${ex}</pre>`;
   };
   let auto = reduced ? null : setInterval(() => show((nodesEls.findIndex((n) => n.classList.contains("active")) + 1) % stages.length), 4500);
   flow.addEventListener("click", (e) => { const b = e.target.closest(".node"); if (!b) return; clearInterval(auto); show(+b.dataset.i); });
