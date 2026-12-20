@@ -146,18 +146,24 @@ preeti.<span class="f">ship</span>()  <span class="c"># → AI inside real work<
       </div>
     </section>
 
-    <!-- STACK -->
+    <!-- SKILLS -->
     <section id="stack" class="section reveal">
       <div class="section-head">
-        <p class="kicker mono">// stack</p>
-        <h2>Tech stack</h2>
+        <p class="kicker mono">// skills</p>
+        <h2>Skills</h2>
       </div>
-      <div class="layers">
-        <div class="layer card"><span class="layer-id">Models</span><div class="chips"><span>Python</span><span>LLM agents</span><span>scikit-learn</span><span>TensorFlow</span><span>Keras</span><span>NLTK</span><span>pandas</span><span>NumPy</span><span>SciPy</span></div></div>
-        <div class="layer card"><span class="layer-id">Services</span><div class="chips"><span>FastAPI</span><span>Django</span><span>REST</span><span>GraphQL</span><span>Celery</span><span>RabbitMQ</span><span>PostgreSQL</span><span>MySQL</span><span>MongoDB</span><span>Redis</span></div></div>
-        <div class="layer card"><span class="layer-id">Infra &amp; MLOps</span><div class="chips"><span>Docker</span><span>Kubernetes</span><span>CI/CD</span><span>AWS</span><span>Lambda</span><span>Azure</span><span>AKS</span><span>Google Cloud</span></div></div>
-        <div class="layer card"><span class="layer-id">Ways of working</span><div class="chips"><span>Process mapping</span><span>Human-in-the-loop design</span><span>Architecture decisions</span><span>Client communication</span><span>Jira</span><span>Git</span></div></div>
+      <div class="sk-stats">
+        <div><span class="big" id="skTotal">280</span><span class="lbl">skills completed</span></div>
+        <div><span class="big" id="skDomains">14</span><span class="lbl">domains</span></div>
+        <div class="sk-overall"><span class="lbl">overall progress</span><div class="bar"><i style="width:100%"></i></div><span class="mono pct">100%</span></div>
       </div>
+      <div class="sk-search">
+        <input id="skSearch" type="search" placeholder="Search skills, e.g. FastAPI, RAG, Kubernetes" autocomplete="off" aria-label="Search skills" />
+        <span class="mono" id="skCount"></span>
+      </div>
+      <div class="sk-grid" id="skGrid" role="tablist" aria-label="Skill domains"></div>
+      <div class="sk-panel card" id="skPanel" aria-live="polite"></div>
+      <div class="print-only sk-print" id="skPrint"></div>
     </section>
 
     <!-- LOG -->
@@ -209,6 +215,7 @@ preeti.<span class="f">ship</span>()  <span class="c"># → AI inside real work<
     </div>
   </div>
 
+  <script src="skills.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

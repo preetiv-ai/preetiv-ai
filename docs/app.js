@@ -135,7 +135,7 @@
     ["What does Preeti do?", "I'm an AI Engineer. I build AI that works inside the tools teams already use: LLM agents with human review built in, automated workflows, and ML models served behind production APIs."],
     ["What's her best project?", "Professional AI Delivery Team: six specialist AI roles (PM, architect, UX, developer, QA, DevOps) with 66 skills that run inside an AI assistant. Work moves between roles, and a human approves each stage before anything goes further."],
     ["How does she design AI workflows?", "Start from the process people already follow, pick the few steps where AI clearly helps, wire it into existing tools with clear inputs and outputs, and put a human review gate in front of anything that matters."],
-    ["What's her tech stack?", "Python first. scikit-learn, TensorFlow and Keras for models. FastAPI and Django for services. Docker, Kubernetes, AWS and Azure to run it in production."],
+    ["What's her tech stack?", "Python first, with 280 completed skills across 14 domains. Highlights: LLMs and generative AI, ML and deep learning, FastAPI and Django services, databases including vector stores, and Docker, Kubernetes, AWS and Azure to run it all in production. The Skills section has the full searchable list."],
     ["Education?", "Master of Artificial Intelligence from the University of Auckland (2026), plus certifications in Azure AI services, GitHub Copilot, Docker and Python."],
     ["Is she open to work?", "Yes. Open to AI engineering roles: LLM agents, AI workflow automation and applied ML. The quickest way to reach her is LinkedIn (link at the bottom of the page)."],
   ];
@@ -161,6 +161,56 @@
   chips.innerHTML = qa.map(([q], i) => `<button data-i="${i}">${esc(q)}</button>`).join("");
   chips.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) ask(...qa[+b.dataset.i]); });
   addMsg("bot", '<span class="who">resume-assistant</span>Hi! Ask me anything below about Preeti\'s work, skills or projects.');
+
+
+  /* ---------- skills dashboard ---------- */
+  {
+    const D = typeof SKILL_DOMAINS !== "undefined" ? SKILL_DOMAINS : [];
+    const total = D.reduce((n, d) => n + d.cats.reduce((m, c) => m + c.items.length, 0), 0);
+    const grid = $("#skGrid"), panel = $("#skPanel"), search = $("#skSearch"), count = $("#skCount");
+    $("#skTotal").textContent = total;
+    $("#skDomains").textContent = D.length;
+    const startIdx = Math.max(0, D.findIndex((d) => /AI & Machine/.test(d.name)));
+    let current = startIdx, query = "";
+    const size = (d) => d.cats.reduce((m, c) => m + c.items.length, 0);
+    const hit = (t) => !query || t.toLowerCase().includes(query);
+    const hl = (t) => {
+      if (!query) return esc(t);
+      const i = t.toLowerCase().indexOf(query);
+      return i < 0 ? esc(t) : esc(t.slice(0, i)) + "<mark>" + esc(t.slice(i, i + query.length)) + "</mark>" + esc(t.slice(i + query.length));
+    };
+    const matches = (d) => d.cats.reduce((m, c) => m + (query && c.name.toLowerCase().includes(query) ? c.items.length : c.items.filter(hit).length), 0);
+    const renderGrid = () => {
+      grid.innerHTML = D.map((d, i) => {
+        const n = size(d), m = query ? matches(d) : n;
+        return `<button class="dom${i === current ? " active" : ""}${query && !m ? " none" : ""}" role="tab" aria-selected="${i === current}" data-i="${i}">
+          <span class="top"><span>${esc(d.id)}</span><b>${query ? m + " match" + (m === 1 ? "" : "es") : n + "/" + n + " ✓"}</b></span>
+          <span class="nm">${esc(d.name)}</span><span class="bar"><i style="width:100%"></i></span></button>`;
+      }).join("");
+    };
+    const renderPanel = () => {
+      const d = D[current];
+      if (!d) { panel.innerHTML = ""; return; }
+      const cats = d.cats.map((c) => {
+        const catHit = query && c.name.toLowerCase().includes(query);
+        const items = c.items.filter((t) => catHit || hit(t));
+        return items.length ? `<div class="sk-cat"><h4>${esc(c.name)}</h4><ul>${items.map((t) => `<li><span>${hl(t)}</span></li>`).join("")}</ul></div>` : "";
+      }).join("");
+      panel.innerHTML = `<div class="fade"><h3>${esc(d.name)} <small>${size(d)}/${size(d)} completed</small></h3>${cats ? `<div class="sk-cats">${cats}</div>` : `<p class="sk-empty">No skills in this domain match "${esc(query)}".</p>`}</div>`;
+    };
+    grid.addEventListener("click", (e) => { const b = e.target.closest(".dom"); if (!b) return; current = +b.dataset.i; renderGrid(); renderPanel(); });
+    search.addEventListener("input", () => {
+      query = search.value.trim().toLowerCase();
+      if (query) {
+        const found = D.reduce((n, d) => n + matches(d), 0);
+        count.textContent = found + " found";
+        if (!matches(D[current])) { const f = D.findIndex((d) => matches(d) > 0); if (f >= 0) current = f; }
+      } else count.textContent = "";
+      renderGrid(); renderPanel();
+    });
+    $("#skPrint").innerHTML = D.map((d) => `<p><b>${esc(d.name)}</b> · ${d.cats.map((c) => esc(c.name)).join(", ")}</p>`).join("");
+    renderGrid(); renderPanel();
+  }
 
   /* ---------- pipeline ---------- */
   const stages = [
@@ -201,7 +251,7 @@
     ["Ask my resume", "section", go("#ask")],
     ["How I put AI into a workflow", "section", go("#pipeline")],
     ["Featured projects", "section", go("#models")],
-    ["Tech stack", "section", go("#stack")],
+    ["Skills (280 completed)", "section", go("#stack")],
     ["Experience & education", "section", go("#log")],
     ["Contact", "section", go("#contact")],
     ["Open Professional AI Delivery Team", "project", open("https://github.com/preetiv-ai/Software-team-plugins")],
