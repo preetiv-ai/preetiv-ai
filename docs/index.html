@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Preeti Verma · AI Engineer</title>
+  <meta name="claude:search" content="Interactive resume website for an AI engineer. Visitors watch an animated neural network, ask a scripted resume chat questions, browse projects as model cards and read experience as a training log. Dark, technical look with cyan and violet glow and monospace details. Also called a portfolio site or online CV." />
+  <meta name="description" content="Preeti Verma, AI Engineer. I build LLM agents and AI workflows that work inside the tools teams already use. Master of AI, University of Auckland." />
+  <meta property="og:title" content="Preeti Verma · AI Engineer" />
+  <meta property="og:description" content="LLM agents, AI workflows and ML systems, built into real work." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2305070d'/><circle cx='30' cy='30' r='9' fill='%2322d3ee'/><circle cx='70' cy='50' r='9' fill='%238b5cf6'/><circle cx='30' cy='72' r='9' fill='%2322d3ee'/><path d='M30 30L70 50L30 72' stroke='%23e2e8f0' stroke-width='4' fill='none'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="#top"><span class="logo-mark">◆</span> preeti<span class="dim">.ai</span></a>
+    <nav>
+      <a href="#ask">ask()</a>
+      <a href="#pipeline">pipeline</a>
+      <a href="#models">projects</a>
+      <a href="#stack">stack</a>
+      <a href="#log">experience</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="kbd-btn" id="openPalette" aria-label="Open command menu">⌘K</button>
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle light or dark theme">◐</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <canvas id="net" aria-hidden="true"></canvas>
+      <div class="hero-copy">
+        <p class="status"><span class="dot"></span> available · open to AI engineering roles</p>
+        <h1>Preeti Verma</h1>
+        <p class="title">AI Engineer</p>
+        <p class="typed-line mono"><span class="prompt">&gt;</span> <span id="typed">building LLM agents</span><span class="caret">▋</span></p>
+        <p class="lede">I build AI that works inside the tools and processes teams already use: LLM agents with human review built in, automated workflows, and ML models served behind production APIs.</p>
+        <div class="cta">
+          <a class="btn primary" href="#ask">Ask my resume</a>
+          <a class="btn ghost" href="https://github.com/preetiv-ai" target="_blank" rel="noopener">GitHub ↗</a>
+          <a class="btn ghost" href="https://www.linkedin.com/in/preeti-dev/" target="_blank" rel="noopener">LinkedIn ↗</a>
+          <button class="btn ghost" id="printBtn">Download PDF</button>
+        </div>
+      </div>
+      <pre class="code-card mono" aria-label="Profile as code"><span class="c"># profile.py</span>
+<span class="k">from</span> auckland <span class="k">import</span> MasterOfAI
+
+preeti = <span class="f">AIEngineer</span>(
+    focus=[<span class="s">"LLM agents"</span>, <span class="s">"AI workflows"</span>,
+           <span class="s">"ML systems"</span>],
+    stack=[<span class="s">"Python"</span>, <span class="s">"FastAPI"</span>, <span class="s">"Docker"</span>,
+           <span class="s">"Kubernetes"</span>, <span class="s">"AWS"</span>, <span class="s">"Azure"</span>],
+    degree=<span class="f">MasterOfAI</span>(year=<span class="n">2026</span>),
+    human_in_the_loop=<span class="n">True</span>,
+)
+preeti.<span class="f">ship</span>()  <span class="c"># → AI inside real work</span></pre>
+    </section>
+
+    <!-- METRICS -->
+    <section class="metrics">
+      <div class="metric"><span class="big" data-count="66">66</span><span class="lbl">agent skills in one governed delivery workflow</span></div>
+      <div class="metric"><span class="big" data-count="6">6</span><span class="lbl">specialist AI roles with human approval gates</span></div>
+      <div class="metric"><span class="big">M.AI</span><span class="lbl">Master of Artificial Intelligence, University of Auckland</span></div>
+      <div class="metric"><span class="big">0<small> bars</small></span><span class="lbl">signal needed: offline-first app for NZ trails</span></div>
+    </section>
+
+    <!-- ASK -->
+    <section id="ask" class="section reveal">
+      <div class="section-head">
+        <p class="kicker mono">// ask()</p>
+        <h2>Ask my resume</h2>
+        <p class="muted">Pick a question. Answers are pre-written from my resume and streamed like a model would.</p>
+      </div>
+      <div class="chat card">
+        <div class="chat-top mono"><span class="lights"><i></i><i></i><i></i></span> resume-assistant · scripted answers</div>
+        <div class="chat-log" id="chatLog" aria-live="polite"></div>
+        <div class="chat-chips" id="chatChips"></div>
+      </div>
+    </section>
+
+    <!-- PIPELINE -->
+    <section id="pipeline" class="section reveal">
+      <div class="section-head">
+        <p class="kicker mono">// pipeline</p>
+        <h2>How I put AI into a workflow</h2>
+        <p class="muted">Click a stage to inspect it.</p>
+      </div>
+      <div class="flow" id="flow" role="tablist" aria-label="Pipeline stages"></div>
+      <div class="flow-detail card" id="flowDetail" aria-live="polite"></div>
+    </section>
+
+    <!-- MODEL CARDS -->
+    <section id="models" class="section reveal">
+      <div class="section-head">
+        <p class="kicker mono">// projects</p>
+        <h2>Featured projects</h2>
+        <p class="muted">Written up as model cards: what it does, how it's built, and its limits.</p>
+      </div>
+      <div class="filters" id="filters">
+        <button class="chip active" data-filter="all">all</button>
+        <button class="chip" data-filter="ai">llm-agents</button>
+        <button class="chip" data-filter="python">python</button>
+        <button class="chip" data-filter="web">web / pwa</button>
+      </div>
+      <div class="models">
+        <article class="model card" data-tags="ai python">
+          <header>
+            <span class="mono tag-id">model_card · v1</span>
+            <a class="arrow" href="https://github.com/preetiv-ai/Software-team-plugins" target="_blank" rel="noopener" aria-label="Open Professional AI Delivery Team on GitHub">↗</a>
+          </header>
+          <h3>Professional AI Delivery Team</h3>
+          <p>An AI workflow embedded in software delivery: six specialist plugins with 66 skills that run inside an AI assistant, coordinate hand-offs between roles and stop for human approval at each stage.</p>
+          <div class="agents" aria-label="Agent roles">
+            <span>PM</span><span>Architect</span><span>UX</span><span>Dev</span><span>QA</span><span>DevOps</span>
+          </div>
+          <dl class="spec mono">
+            <dt>type</dt><dd>multi-role LLM agent skills</dd>
+            <dt>governance</dt><dd>human review at every stage</dd>
+            <dt>eval</dt><dd>automated skill validation</dd>
+            <dt>limits</dt><dd>guides a host assistant, not an autonomous runtime</dd>
+          </dl>
+          <ul class="tags"><li>Python</li><li>LLM agents</li><li>Workflow design</li></ul>
+        </article>
+        <article class="model card" data-tags="web">
+          <header>
+            <span class="mono tag-id">model_card · v1</span>
+            <a class="arrow" href="https://github.com/preetiv-ai/nz-trails-offline" target="_blank" rel="noopener" aria-label="Open Kia Ora Trails on GitHub">↗</a>
+          </header>
+          <h3>Kia Ora Trails</h3>
+          <p>Offline-first web app for New Zealand walks that keeps working with no signal: offline topo maps, GPS tracking, safety notes and "was it worth it?" ratings.</p>
+          <div class="signal" aria-hidden="true"><span></span><span></span><span></span><span></span><em class="mono">no signal · still works</em></div>
+          <dl class="spec mono">
+            <dt>type</dt><dd>progressive web app</dd>
+            <dt>runtime</dt><dd>service worker, cached map tiles</dd>
+            <dt>data</dt><dd>OpenStreetMap, on-device ratings</dd>
+            <dt>limits</dt><dd>prototype, ratings stay on device</dd>
+          </dl>
+          <ul class="tags"><li>JavaScript</li><li>PWA</li><li>OpenStreetMap</li></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- STACK -->
+    <section id="stack" class="section reveal">
+      <div class="section-head">
+        <p class="kicker mono">// stack</p>
+        <h2>Tech stack</h2>
+        <p class="muted">Organised like the layers of a network, from model to production.</p>
+      </div>
+      <div class="layers">
+        <div class="layer card"><span class="mono layer-id">layer_1 · models</span><div class="chips"><span>Python</span><span>LLM agents</span><span>scikit-learn</span><span>TensorFlow</span><span>Keras</span><span>NLTK</span><span>pandas</span><span>NumPy</span><span>SciPy</span></div></div>
+        <div class="layer card"><span class="mono layer-id">layer_2 · services</span><div class="chips"><span>FastAPI</span><span>Django</span><span>REST</span><span>GraphQL</span><span>Celery</span><span>RabbitMQ</span><span>PostgreSQL</span><span>MySQL</span><span>MongoDB</span><span>Redis</span></div></div>
+        <div class="layer card"><span class="mono layer-id">layer_3 · infra / mlops</span><div class="chips"><span>Docker</span><span>Kubernetes</span><span>CI/CD</span><span>AWS</span><span>Lambda</span><span>Azure</span><span>AKS</span><span>Google Cloud</span></div></div>
+        <div class="layer card"><span class="mono layer-id">layer_4 · ways of working</span><div class="chips"><span>Process mapping</span><span>Human-in-the-loop design</span><span>Architecture decisions</span><span>Client communication</span><span>Jira</span><span>Git</span></div></div>
+      </div>
+    </section>
+
+    <!-- LOG -->
+    <section id="log" class="section reveal">
+      <div class="section-head">
+        <p class="kicker mono">// experience</p>
+        <h2>Experience & education</h2>
+      </div>
+      <div class="log card">
+        <div class="log-row">
+          <span class="ep mono">now</span>
+          <div><b>AI Engineer · independent projects</b><p>Building governed, human-in-the-loop AI workflows embedded in software delivery, plus offline-first apps for real-world conditions.</p></div>
+        </div>
+        <div class="log-row">
+          <span class="ep mono">2026</span>
+          <div><b>Master of Artificial Intelligence · University of Auckland</b></div>
+        </div>
+        <div class="log-row">
+          <span class="ep mono">earlier</span>
+          <div><b>Technology Specialist · Python full-stack</b><p>Built real-time web projects, game services and Django / FastAPI APIs. Ran infrastructure on Kubernetes, AWS and Azure (auto scaling, load balancing, Lambda), made architecture decisions and handled client communication.</p></div>
+        </div>
+        <div class="log-row">
+          <span class="ep mono">certs</span>
+          <div><p>Azure AI Services Essential Training · AI Pair Programming with GitHub Copilot · Learning Docker (LinkedIn Learning) · Complete Python Bootcamp (Udemy) · MFDM™ AI Aware (Tata Consultancy Services)</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="section contact reveal">
+      <p class="kicker mono">// contact</p>
+      <h2>Let's build AI that people actually use.</h2>
+      <p class="muted">Open to AI engineering roles: LLM agents, AI workflow automation and applied ML.</p>
+      <p class="print-only">linkedin.com/in/preeti-dev · github.com/preetiv-ai</p>
+      <div class="cta">
+        <a class="btn primary" href="https://www.linkedin.com/in/preeti-dev/" target="_blank" rel="noopener">Message me on LinkedIn</a>
+        <a class="btn ghost" href="https://github.com/preetiv-ai" target="_blank" rel="noopener">github.com/preetiv-ai</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot mono">© <span id="year"></span> Preeti Verma · press ⌘K / Ctrl+K to navigate</footer>
+
+  <div class="palette" id="palette" hidden>
+    <div class="palette-box" role="dialog" aria-modal="true" aria-label="Command menu">
+      <input id="paletteInput" type="text" placeholder="Search sections, projects, links…" autocomplete="off" />
+      <ul id="paletteList"></ul>
+      <p class="palette-hint mono">↑↓ move · enter open · esc close</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
