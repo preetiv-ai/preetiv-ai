@@ -253,6 +253,7 @@
     ["Featured projects", "section", go("#models")],
     ["Skills (280 completed)", "section", go("#stack")],
     ["Experience & education", "section", go("#log")],
+    ["Certifications", "section", go("#certs")],
     ["Contact", "section", go("#contact")],
     ["Open Professional AI Delivery Team", "project", open("https://github.com/preetiv-ai/Software-team-plugins")],
     ["Open Kia Ora Trails", "project", open("https://github.com/preetiv-ai/nz-trails-offline")],
