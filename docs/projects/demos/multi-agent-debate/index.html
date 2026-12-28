@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-agent debate</title>
+<meta name="claude:search" content="Results page for a multi-agent AI debate experiment. A dot chart compares the accuracy and cost of one agent, voting, and two agents debating before a judge. Below it, a reader steps through real debate transcripts side by side, filtered by how each one ended.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#f1f3f5);--soft:light-dark(#56606b,#a3adb8);--line:light-dark(#dde1e6,#2c343d);
+--slab:#ffd84a;--on-slab:#101418;--a:light-dark(#257de0,#338ced);--b:light-dark(#f47230,#e76624);--a-bg:light-dark(#eaf3fd,#12263c);--b-bg:light-dark(#fef0e9,#34200f);--raise:light-dark(#f4f6f8,#1a2027)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1120px;margin:auto;padding:36px 16px 72px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:0 0 14px;max-width:22ch;letter-spacing:-.02em}
+h2{font-size:26px;line-height:1.15;margin:56px 0 8px}h3{font-size:16px;margin:0}
+p{margin:0 0 14px;max-width:68ch}.soft{color:var(--soft);font-size:14px}
+button,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+/* chart */
+.m{display:grid;grid-template-columns:250px minmax(0,1fr) 140px;gap:4px 16px;align-items:center;padding:12px;border-top:1px solid var(--line)}
+.m.key{background:var(--slab);color:var(--on-slab);border-radius:8px;border-color:transparent}
+.m .name{font-weight:700}.m .cost{font-size:14px;text-align:right}
+.track{display:flex;align-items:center;gap:10px}
+.lane{flex:1;height:18px}.bar{height:18px;background:var(--soft);border-radius:0 4px 4px 0}.key .bar{background:var(--on-slab)}
+.val{font-weight:700;font-variant-numeric:tabular-nums;width:4em}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:28px 0 0}
+.facts b{display:block;font-size:32px;line-height:1.1;margin-bottom:6px}.facts p{font-size:15px;margin:0}
+/* debate */
+.q{background:var(--raise);border-radius:10px;padding:18px;margin:16px 0}
+.q ol{list-style:upper-alpha;margin:10px 0 0;padding-left:1.6em}.q p{max-width:80ch;margin:0}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.turn{border-radius:10px;padding:16px}.turn p,.judge p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;margin:8px 0 0}
+.a{background:var(--a-bg)}.b{background:var(--b-bg)}
+.head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.who::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;background:var(--c)}
+.a .who{--c:var(--a)}.b .who{--c:var(--b)}
+.ans{font-size:14px;font-weight:700}
+.judge{border:2px solid var(--ink);border-radius:10px;padding:16px;margin-top:12px}
+@media(max-width:700px){.m{grid-template-columns:minmax(0,1fr) auto}.track{grid-column:1/-1;order:3}.facts,.stage{grid-template-columns:minmax(0,1fr)}.facts{gap:18px}}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title">Multi-agent debate</h1>
+<p id="intro"></p>
+<div class="row" id="sets" role="group" aria-label="Subject"></div>
+<div id="chart"></div>
+<p class="soft" id="note" style="margin-top:12px"></p>
+<div class="facts" id="facts"></div>
+
+<h2>Read the debates</h2>
+<p>These are all the questions where the two agents opened with different answers. Each saw the other's argument and replied, then the judge decided.</p>
+<div class="row">
+<select id="filter" aria-label="Which debates to show"></select>
+<button id="prev">Previous</button><button id="next">Next</button>
+</div>
+<p class="soft" id="where" aria-live="polite"></p>
+<div id="case"></div>
+</main>
+<script src="results/page-data.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const data=window.DEBATES;
+if(!data)$('intro').textContent='No results yet. Run: python -m debate run';
+else{
+const S=data.summary,signed=x=>(x>0?'+':'')+x.toFixed(1);
+const NAMES={all:'All questions',science:'Science',maths:'Maths'};
+let set='all',at=0;
+
+function title(){
+ const c=S.all.debate_vs.single,v=S.all.debate_vs.vote;
+ const clear=x=>x.low>0?1:x.high<0?-1:0;
+ $('title').textContent=clear(v)<0?(clear(c)>0?'Debating beat one agent, but a simple vote did better':'Debating did not beat one agent, and a simple vote beat both')
+  :clear(c)>0?(clear(v)>0?'Debating beat both one agent and a simple vote':'Debating beat one agent, but not a simple vote')
+  :clear(c)<0?'Debating did worse than one agent alone':'Debating did not clearly beat one agent';
+ $('intro').textContent=`Two copies of ${S.model}, a small open model, answered ${S.all.questions} exam-style questions. When they disagreed, each argued back once and a third copy judged. For the vote, three more copies answered instead, and the most common answer won.`;
+}
+function chart(){
+ const s=S[set];
+ $('sets').replaceChildren(...Object.keys(NAMES).filter(k=>S[k]).map(k=>{const b=el('button',{textContent:NAMES[k],onclick(){set=k;chart()}});b.id='set-'+k;b.setAttribute('aria-pressed',k===set);return b}));
+ $('chart').replaceChildren(...Object.entries(s.methods).map(([k,m])=>{
+  const bar=el('div',{className:'bar'});bar.style.width=m.accuracy+'%';
+  return el('div',{className:'m'+(k==='debate'?' key':''),title:`${m.right} of ${s.questions} correct, ${m.output_tokens} tokens written per question`},
+   el('div',{className:'name',textContent:m.name}),
+   el('div',{className:'track'},el('div',{className:'lane'},bar),el('span',{className:'val',textContent:m.accuracy.toFixed(1)+'%'})),
+   el('div',{className:'cost',textContent:`${m.calls} model call${m.calls===1?'':'s'}`}))}));
+ const c=s.debate_vs.single,v=s.debate_vs.vote;
+ $('note').textContent=`Share of ${s.questions} questions answered correctly, with average model calls per question. Debate against one agent: ${signed(c.points)} points (95% range ${signed(c.low)} to ${signed(c.high)}). Against the vote: ${signed(v.points)} points (${signed(v.low)} to ${signed(v.high)}).`;
+ const f=(n,t)=>el('div',{},el('b',{textContent:n}),el('p',{textContent:t}));
+ const m=s.moves;
+ $('facts').replaceChildren(
+  f(`${s.agreed.right} of ${s.agreed.n}`,'right when both agents opened with the same answer. No debate was held on these.'),
+  f(`${s.split.judge_right} of ${s.split.winnable}`,`right after a debate where one agent had opened with the correct answer. The judge got ${s.split.judge_only_right} without hearing the debate, and the vote got ${s.split.vote_right}.`),
+  f(`${m.wrong_to_right} up, ${m.right_to_wrong} down`,'agents who switched from a wrong answer to the right one, and from the right answer to a wrong one, after reading the other side.'));
+}
+const right=(x,c)=>x===c.gold;
+const opened=c=>c.openings.some(o=>right(o.answer,c));
+const FILTERS={
+ lost:['Judge rejected the correct side',c=>!right(c.verdict.answer,c)&&opened(c)],
+ fixed:['Debate fixed one agent’s mistake',c=>right(c.verdict.answer,c)&&!right(c.single.answer,c)],
+ broke:['Debate broke a correct answer',c=>!right(c.verdict.answer,c)&&right(c.single.answer,c)],
+ rescue:['Right answer only appeared in the debate',c=>right(c.verdict.answer,c)&&!opened(c)],
+ all:['All debates',()=>true]};
+let list=[];
+for(const [k,[name,test]] of Object.entries(FILTERS)){const n=data.cases.filter(test).length;if(n)$('filter').append(el('option',{value:k,textContent:`${name} (${n})`}))}
+const mark=(a,c)=>`${a===null?'No answer':'Answer: '+a} ${right(a,c)?'✓ correct':'✗ wrong'}`;
+function turn(side,label,t,c){return el('div',{className:'turn '+side},el('div',{className:'head'},el('h3',{className:'who',textContent:`Agent ${side.toUpperCase()} ${label}`}),el('span',{className:'ans',textContent:mark(t.answer,c)})),el('p',{textContent:t.text}))}
+function show(){
+ const c=list[at];
+ $('where').textContent=`Debate ${at+1} of ${list.length} · ${NAMES[c.set]}`;
+ const q=el('div',{className:'q'},el('p',{textContent:c.question}));
+ if(c.choices)q.append(el('ol',{},...c.choices.map(t=>el('li',{textContent:t}))));
+ q.append(el('p',{className:'soft',style:'margin-top:10px',textContent:`Correct answer: ${c.gold}. One agent alone said ${c.single.answer??'nothing usable'}; the vote said ${c.vote??'nothing usable'}.`}));
+ $('case').replaceChildren(q,
+  el('div',{className:'stage'},turn('a','opens',c.openings[0],c),turn('b','opens',c.openings[1],c),turn('a','replies',c.replies[0],c),turn('b','replies',c.replies[1],c)),
+  el('div',{className:'judge'},el('div',{className:'head'},el('h3',{textContent:'The judge decides'}),el('span',{className:'ans',textContent:mark(c.verdict.answer,c)})),el('p',{textContent:c.verdict.text})));
+ $('prev').disabled=$('next').disabled=list.length<2;
+}
+function pick(){list=data.cases.filter(FILTERS[$('filter').value][1]);at=0;show()}
+$('filter').onchange=pick;
+$('prev').onclick=()=>{at=(at-1+list.length)%list.length;show()};
+$('next').onclick=()=>{at=(at+1)%list.length;show()};
+title();chart();if(data.cases.length)pick();
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seagrass change map</title>
+<meta name="claude:search" content="Seagrass gain and loss in Tauranga Harbour, 2019 to 2026, mapped from Sentinel-2 satellite images with XGBoost and checked against aerial photos">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light;--page:#f3f6f6;--card:#fff;--ink:#16211f;--soft:#51605d;--line:#d9e0df;--gain:#2a78d6;--loss:#d9571f;--kept:#3d8f58;--accent:#0f5f57;--accent-ink:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--page:#111716;--card:#1a2221;--ink:#e9efee;--soft:#a3b1ae;--line:#323d3b;--gain:#4a9bf5;--loss:#f0702e;--kept:#6fbf86;--accent:#8fd1c7;--accent-ink:#0d1b19}}
+:root[data-theme=dark]{color-scheme:dark;--page:#111716;--card:#1a2221;--ink:#e9efee;--soft:#a3b1ae;--line:#323d3b;--gain:#4a9bf5;--loss:#f0702e;--kept:#6fbf86;--accent:#8fd1c7;--accent-ink:#0d1b19}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 24px 56px}
+h1{font-size:clamp(1.55rem,2.5vw,2.1rem);line-height:1.18;margin:0 0 12px;letter-spacing:-.015em;text-wrap:balance}
+h2{font-size:1.3rem;line-height:1.25;margin:0 0 6px;text-wrap:balance}
+p{margin:0 0 12px;max-width:68ch}
+.soft{color:var(--soft)}.small{font-size:.875rem}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(330px,5fr) minmax(0,7fr);gap:28px;align-items:start}
+.years{display:flex;gap:12px;margin:18px 0 4px}
+.years label{flex:1;font-size:.875rem;color:var(--soft)}
+.years select{display:block;width:100%;height:44px;margin-top:4px;padding:0 10px;background:var(--card);border:1px solid var(--line);border-radius:6px;color:var(--ink)}
+.layers{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
+.layers li{border-bottom:1px solid var(--line)}
+.layers button{display:grid;grid-template-columns:20px 1fr auto;gap:12px;align-items:center;width:100%;min-height:52px;padding:6px 4px;background:none;border:0;text-align:left}
+.layers button:hover{background:var(--card)}
+.layers b{font-size:1.35rem;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.layers b small{font-size:.875rem;font-weight:400;color:var(--soft)}
+.box{width:18px;height:18px;border-radius:4px;border:2px solid var(--c);background:var(--c);display:grid;place-items:center}
+.box svg{width:12px;height:12px;display:none}
+[aria-pressed=true] .box svg{display:block}[aria-pressed=false] .box{background:none}
+[aria-pressed=false] b,[aria-pressed=false] .n{color:var(--soft)}
+#checked{margin-top:12px;min-height:4.2em}
+.map{position:relative;height:min(76vh,760px);min-height:440px;background:#1d2021;border-radius:10px;overflow:hidden}
+.map canvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:pan-y}
+.map canvas.zoomed{touch-action:none}.map canvas.drag{cursor:grabbing}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;border-radius:8px;overflow:hidden}
+.zoom button{width:44px;height:44px;border:0;border-bottom:1px solid #4b5355;background:#2b3133;color:#f1f5f5;font-size:1.3rem;line-height:1}
+.zoom button:last-child{border:0;font-size:.875rem}
+.zoom button:hover{background:#3b4346}
+.zoom button:focus-visible{outline-color:#fff;outline-offset:-4px}
+.spot{position:absolute;right:12px;top:12px;width:248px;padding:12px 14px;border-radius:8px;background:#2b3133;color:#f1f5f5;font-size:.875rem;line-height:1.4}
+.spot strong{display:block;font-size:1rem}
+.hist{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:8px 0 0;padding:0;list-style:none;text-align:center;font-size:.8125rem;font-variant-numeric:tabular-nums}
+.hist i{display:block;height:18px;border-radius:3px;border:1.5px solid #8b979a;margin-bottom:3px}
+.hist .on i{background:#8fd6a0;border-color:#8fd6a0}
+section{margin-top:52px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}.two>section{min-width:0}
+svg text{fill:var(--soft);font:13px system-ui,sans-serif}
+.chart{position:relative;margin-top:14px}.chart svg{display:block;width:100%;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--page);padding:6px 10px;border-radius:6px;font-size:.875rem;white-space:nowrap;transform:translate(-50%,-100%);display:none}
+.parts{width:100%;border-collapse:collapse;margin-top:14px;font-size:.9375rem}
+.parts th{font-weight:400;text-align:left;padding:0}.parts thead th{color:var(--soft);font-size:.875rem;padding-bottom:4px}
+.parts td{padding:0}.parts tbody tr{border-top:1px solid var(--line)}
+.parts th button{background:none;border:0;padding:6px 10px 6px 0;min-height:44px;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;line-height:1.25}
+.parts th button:hover{text-decoration-color:currentColor}
+.parts td{width:33%}
+.parts thead .l{text-align:right;padding-right:8px}.parts thead .g{padding-left:8px}
+.bar{display:flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums;font-size:.875rem}
+.bar i{height:14px;flex:none;min-width:1px}
+.l .bar{flex-direction:row-reverse;border-right:1px solid var(--soft);padding-right:1px}.l .bar i{background:var(--loss);border-radius:4px 0 0 4px}
+.g .bar{padding-left:0}.g .bar i{background:var(--gain);border-radius:0 4px 4px 0}
+.photos{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:16px}
+figure{margin:0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.pair div{position:relative}.pair img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.pair div:after{content:"";position:absolute;inset:41.7%;border:2px solid #ffe14d}
+.pair span{display:block;font-size:.875rem;color:var(--soft);padding-top:3px;font-variant-numeric:tabular-nums}
+figcaption{margin-top:4px;font-size:.9375rem;line-height:1.4}
+figure button{margin-top:4px;min-height:44px;background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.scroll{overflow-x:auto}
+.data{border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:12px;font-size:.9375rem}
+.data th,.data td{padding:8px 18px 8px 0;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+.data th:first-child{text-align:left;font-weight:400}.data thead th{color:var(--soft);font-weight:400;font-size:.875rem;vertical-align:bottom}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+ul.plain{margin:0;padding-left:1.15em;max-width:68ch}ul.plain li{margin-bottom:8px}
+a{color:var(--accent)}
+@media (max-width:900px){main{padding:20px 16px 44px}.top,.two{grid-template-columns:minmax(0,1fr);gap:20px}.two{gap:0}.map{height:118vw;max-height:78vh;min-height:360px}.photos{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.zoom{bottom:auto;top:38%}.photos{grid-template-columns:1fr}.spot{width:216px}.parts td{width:29%}}
+@media (forced-colors:active){.bar i,.box,.hist .on i{forced-color-adjust:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <div>
+    <h1>Tauranga Harbour's seagrass moved a lot in five years, but overall growth isn't proven</h1>
+    <p id="lead"></p>
+    <div class="years">
+      <label>Compare summer<select id="from"></select></label>
+      <label>with summer<select id="to"></select></label>
+    </div>
+    <ul class="layers" id="layers"></ul>
+    <p class="small soft" id="checked" aria-live="polite"></p>
+  </div>
+  <div class="map" id="mapbox">
+    <canvas id="map" tabindex="0" role="img" aria-label="Map of seagrass gained, lost and kept in Tauranga Harbour. The table of harbour areas below gives the same figures."></canvas>
+    <div class="spot" id="spot" aria-live="polite">Loading the map…</div>
+    <div class="zoom"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button><button id="all" aria-label="Show the whole harbour">All</button></div>
+  </div>
+</div>
+
+<div class="two">
+  <section>
+    <h2>The mapped area rose from 2023 to 2026</h2>
+    <p class="soft">Hectares mapped as seagrass each summer. The regional council's 2022 survey found 3,740 hectares, including 659 of always-underwater beds that this map partly misses.</p>
+    <div class="chart" id="line"></div>
+    <details><summary>Show these numbers as a table</summary><div class="scroll"><table class="data" id="yearly"></table></div></details>
+  </section>
+  <section>
+    <h2 id="partshead"></h2>
+    <p class="soft">Hectares mapped as lost and gained in each part of the harbour. Choose a name to see it on the map.</p>
+    <table class="parts"><thead><tr><th scope="col">Area</th><th scope="col" class="l">Lost</th><th scope="col" class="g">Gained</th></tr></thead><tbody id="parts"></tbody></table>
+  </section>
+</div>
+
+<section>
+  <h2>Before and after, from aerial photos</h2>
+  <p class="soft">Four of the check spots. Dark patches are seagrass. Each photo is 120 metres wide, and the yellow box is the spot that was judged. The last one is a mistake by the map.</p>
+  <div class="photos" id="photos"></div>
+</section>
+
+<section>
+  <h2>How far to trust it</h2>
+  <p id="trust"></p>
+  <div class="scroll"><table class="data" id="accuracy"></table></div>
+</section>
+
+<div class="two">
+<section>
+  <h2>How it was made</h2>
+  <p>An XGBoost model looks at how each 10-metre square reflects light across a whole summer (December to April) of clear Sentinel-2 satellite images, 92 in all. It learned what seagrass looks like from 533 readings of aerial photos taken in the 2021 and 2026 summers. A second step steadies the yearly answers, so one odd summer doesn't flip a square back and forth.</p>
+  <p>A square counts as seagrass when plants cover at least a quarter of it.</p>
+</section>
+<section>
+  <h2>What it can't tell you</h2>
+  <ul class="plain">
+    <li>The aerial photos were read by Claude, an AI model, not by a marine ecologist.</li>
+    <li>Seagrass in deeper water is partly missed, because only shallow ground (13,490 hectares) is mapped.</li>
+    <li>The 2023 and 2026 summers had few clear images, so those years are less certain.</li>
+    <li>Tides, algae and murky water can look like change.</li>
+  </ul>
+</section>
+</div>
+<section class="small soft">
+  <p>Contains modified Copernicus Sentinel data 2018 to 2026. Aerial photos from Land Information New Zealand, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, with contrast adjusted. Place names © OpenStreetMap contributors, Overture Maps Foundation. Council survey: Bay of Plenty Regional Council, <a href="https://atlas.boprc.govt.nz/api/v1/edms/document/A4703471/content">Environmental Publication 2024/02</a>.</p>
+</section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

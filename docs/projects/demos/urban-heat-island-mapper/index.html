@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Auckland heat map</title>
+<meta name="claude:search" content="An interactive map of summer surface temperature across Auckland, measured from Landsat 8 satellite passes and shown against nearby farmland. Zoom, tap a suburb, compare tree and roof cover, and try adding trees. Also lists the largest hot spots and explains the method and its limits. Also called an urban heat island map or thermal map.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band">
+  <h1>Built-up Auckland runs <span id="t-gap">2.7</span> °C hotter than the farmland around it</h1>
+  <p>Ground temperature at about 11 am on <span id="t-n">10</span> clear summer days, 2014 to 2021, measured from space. Red is hotter than nearby pasture, blue is cooler. Tap a suburb to look closer.</p>
+</header>
+<main>
+<section class="stage" aria-label="Heat map">
+  <div id="map">
+    <canvas id="cv" tabindex="0" aria-label="Map of Auckland. Arrow keys move it, plus and minus zoom."></canvas>
+    <div id="tip" hidden></div>
+    <p id="wait">Loading the map…</p>
+    <div id="layers" role="group" aria-label="Map layer">
+      <button id="l-heat" aria-pressed="true">Heat</button><button id="l-tree" aria-pressed="false">Trees</button><button id="l-roof" aria-pressed="false">Roofs</button>
+    </div>
+    <div id="zoom"><button id="z-in" aria-label="Zoom in">+</button><button id="z-out" aria-label="Zoom out">−</button><button id="z-all" aria-label="Show all of Auckland">All</button></div>
+    <div id="key"><canvas id="ramp" width="240" height="1"></canvas><div id="ticks"></div><p id="grey">Grey: fewer than 5 cloud-free days</p></div>
+  </div>
+  <aside>
+    <label for="find">Suburb</label>
+    <input id="find" list="names" autocomplete="off" placeholder="Type a name">
+    <datalist id="names"></datalist>
+    <div id="card" aria-live="polite"></div>
+    <div id="trees-box">
+      <label for="more">Swap paved ground for trees</label>
+      <input id="more" type="range" min="0" max="20" value="10">
+      <p id="more-out"></p>
+    </div>
+  </aside>
+</section>
+
+<section class="band">
+  <h2>Hottest and coolest suburbs</h2>
+  <p>Average ground temperature compared with pasture on the same mornings. Pick one to see it on the map.</p>
+  <div class="two"><div><h3>Hottest</h3><div id="hot" class="bars"></div></div><div><h3>Coolest</h3><div id="cool" class="bars"></div></div></div>
+</section>
+
+<section class="band pale">
+  <h2>The biggest hot spots are mostly big roofs and tarmac</h2>
+  <p>Connected areas of 15 hectares or more that sit well above the typical built-up street. The largest twelve are listed.</p>
+  <div id="spots"></div>
+</section>
+
+<section class="band">
+  <h2>More trees go with cooler ground</h2>
+  <div class="two">
+    <div><h3>Ground temperature by tree cover, built-up areas</h3><div id="bytree" class="bars"></div><p class="note">Bars show the average for 120 m squares. The bracketed range holds the middle half of them.</p></div>
+    <div class="say">
+      <p><strong id="t-swap"></strong> is the difference linked with 10 more points of tree cover in place of paving, comparing streets inside the same suburb.</p>
+      <p><strong id="t-roof"></strong> is the difference linked with 10 more points of roof in place of grass.</p>
+      <p id="t-model"></p>
+      <p>These are links between places, not a trial. Streets with trees can differ in other ways too.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band pale">
+  <h2>Dry summers shrink the gap, because the farms heat up</h2>
+  <div class="two">
+    <div><svg id="dry" role="img" aria-label="City to farmland gap against how green the farmland was, for each day"></svg></div>
+    <div class="say"><p id="t-dry"></p><p>So a small gap does not mean a cool city. On the driest day the built-up area was still <strong id="t-hotday"></strong>.</p><p>Forest is a steadier yardstick: the city runs <strong id="t-forest"></strong> hotter than nearby forest.</p></div>
+  </div>
+</section>
+
+<section class="band" id="method">
+  <h2>How it was measured, and what it can't tell you</h2>
+  <div class="two">
+    <ul>
+      <li>Raw heat readings from Landsat 8 are corrected for water vapour in the air and for how well each surface radiates heat.</li>
+      <li>Each day is compared with low, open pasture at least 600 m from town, then clear days are averaged. Cloud and its shadow are cut out.</li>
+      <li id="t-sea"></li>
+      <li id="t-half"></li>
+      <li id="t-sens"></li>
+    </ul>
+    <ul>
+      <li>This is the temperature of the ground and roofs, not the air. It should not be read as a weather map.</li>
+      <li>It is a late-morning view. The satellite does not pass at night, when trapped heat matters most for health.</li>
+      <li>The heat sensor sees about 100 m at a time, so single houses and street trees blur together.</li>
+      <li>Shiny metal roofs can read cooler than they are.</li>
+      <li>The free archive used here ends in 2021. Buildings are from 2026 and land cover from 2021, so new subdivisions may not match.</li>
+    </ul>
+  </div>
+  <p class="note">Sources: Landsat 8 Level 1 (USGS, via Google Cloud), ERA5 (Copernicus Climate Change Service), WorldCover 2021 (ESA, CC BY 4.0), Copernicus DEM GLO-30, and Overture Maps (© OpenStreetMap contributors, LINZ and others, ODbL).</p>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

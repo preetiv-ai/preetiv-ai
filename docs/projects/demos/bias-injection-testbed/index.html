@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bias-injection testbed</title>
+<meta name="claude:search" content="Interactive test of fairness checks. Tick the checks you would run, set how much harm the bias does and how many people are audited, and see which of seven injected biases your audit catches and how often it raises a false alarm. A large ruled table on a stone ground, blue for useful alarms and brick red for misleading ones. Also known as a bias injection benchmark or fairness metric stress test.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#14110f,#f3efe9);--soft:light-dark(#5a544d,#b3aba1);--rule:light-dark(#cfcac2,#443e38);--good:light-dark(#1b64be,#2f72c6);--bad:light-dark(#c8371e,#c84a32)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(16px,5vw)}.in{max-width:1240px;margin:auto}.white{background:var(--panel)}
+h1,h2,h3{font-weight:700;line-height:1.07;margin:0 0 14px;text-wrap:balance}h1{font-size:clamp(32px,4.4vw,50px);max-width:19em}h2{font-size:clamp(25px,3vw,34px)}h3{font-size:18px;line-height:1.25;margin-bottom:4px}
+p{margin:0 0 14px;max-width:44em}.soft{color:var(--soft)}
+.bar{display:flex;flex-wrap:wrap;gap:16px 32px;margin:22px 0 14px;align-items:end}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:6px;font-weight:500}
+.opts{display:flex;border:1px solid var(--ink);width:max-content;max-width:100%}
+.opts label,button{display:grid;place-items:center;min-height:44px;padding:6px 14px;cursor:pointer;font:inherit;font-weight:500;color:inherit;background:var(--panel);border:0}
+.opts>*+*{border-left:1px solid var(--ink)}.opts input{position:absolute;opacity:0}.opts label:has(:checked),button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.opts label:has(:focus-visible),button:focus-visible,.scroll:focus-visible,pre:focus-visible{outline:3px solid var(--good);outline-offset:2px}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--ink)}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1060px;table-layout:fixed;font-variant-numeric:tabular-nums}
+th{font-weight:500;text-align:left;line-height:1.2;vertical-align:bottom}thead th{padding:10px 6px;font-size:14px}
+th.name{width:236px;position:sticky;left:0;background:var(--panel);z-index:1;padding:0 8px 0 12px;vertical-align:middle}
+tbody th,tbody td{border-top:1px solid var(--rule)}td{padding:0;height:44px;text-align:center;border-left:2px solid var(--panel);line-height:1.1}
+td small{display:block;font-size:13px}.ctl{border-left:12px solid var(--panel)}
+.group th{border-top:1px solid var(--ink);font-weight:700;padding:14px 12px 6px;font-size:14px}.group th span{position:sticky;left:12px}
+tbody label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--ink);flex:none}
+.total td{height:72px;font-size:22px;font-weight:700;border-top:2px solid var(--ink)}.total td small{font-weight:500}.total th{border-top:2px solid var(--ink);font-weight:700;font-size:18px}
+.top th{border-bottom:0;padding:10px 6px 0;font-weight:700}
+.key{display:flex;flex-wrap:wrap;gap:4px 22px;margin:12px 0 0;font-size:15px}.key i{display:inline-block;width:14px;height:14px;margin-right:7px;vertical-align:-2px}
+#read{min-height:48px;margin:0 0 10px;max-width:none;color:var(--ink)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:24px}
+.pair{display:grid;grid-template-columns:70px 1fr;gap:6px 10px;align-items:center;margin-top:14px}.pair div{display:flex;align-items:center;gap:8px}.pair i{height:28px;background:var(--soft);flex:none}.pair .b{background:var(--ink)}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:20px 28px;margin:22px 0 0}dt{font-weight:700}dd{margin:2px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+pre{overflow-x:auto;margin:0 0 14px;padding:16px;background:var(--bg);font:14px/1.55 ui-monospace,Menlo,monospace}code{overflow-wrap:anywhere}a{color:inherit}
+@media(max-width:820px){.three,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){th.name{width:150px;font-size:14px;padding-left:8px}table{min-width:900px}.opts label,.opts button{padding:6px 11px}tbody label{gap:7px}}
+</style>
+</head>
+<body>
+<main>
+<div class="band"><div class="in">
+<h1>A fairness check can go off and blame the wrong group</h1>
+<p>I took 29,965 real credit card customers, gave them made-up groups A and B at random, and then broke one thing at a time so that good customers in group B were wrongly refused. Tick the checks you would run and see what your audit catches.</p>
+<div class="bar">
+<fieldset><legend>Extra good customers wrongly refused</legend><div class="opts" id="harms"></div></fieldset>
+<fieldset><legend>People in the audit</legend><div class="opts" id="people"></div></fieldset>
+<fieldset><legend>Start from</legend><div class="opts" id="presets"></div></fieldset>
+</div>
+<p id="read" class="soft" aria-live="polite"></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Alarms by check and by kind of bias"><table id="table"></table></div>
+<div class="key"><span><i style="background:var(--good)"></i>Alarm, and there is harm to find</span><span><i style="background:var(--bad)"></i>Misleading alarm: it says group B is favoured, or nobody was harmed</span></div>
+</div></div>
+
+<div class="band white"><div class="in">
+<h2>Why the alarm points the wrong way</h2>
+<p id="why"></p>
+<div class="three" id="story"></div>
+</div></div>
+
+<div class="band"><div class="in">
+<h2>What was broken</h2>
+<dl id="kinds"></dl>
+</div></div>
+
+<div class="band white"><div class="in two">
+<div><h2>What to take from it</h2>
+<p><b>Scorecards share a blind spot.</b> They compare decisions with the recorded outcomes. If the records are skewed, so is the scorecard.</p>
+<p><b>Three checks cover all seven biases here.</b> Flip the group finds rules that use the group. Tracing records back to the source finds bad data. Refusals that were right finds a model that reads group B poorly.</p>
+<p><b>An alarm is not proof.</b> When group B simply has lower credit limits and everyone gets the same rule, several common checks still go off. Some people would call that result unfair too, and no check can settle that.</p></div>
+<div><h2>Test your own check</h2>
+<pre tabindex="0">python -m biastest run my_check.py:my_check
+
+# or write one audit and its answer key to files
+python -m biastest make tainted_outcomes --harm 4</pre>
+<p>A check is a function that gets one audit and returns true for an alarm. Add <code>--data my.csv</code> to use your own table.</p>
+<p class="soft">Each number is the share of 500 audits. Tracing follows 1,000 people and assumes it always finds the truth, which real tracing does not. The harm sizes are averages. Every check is set to go off about 1% of the time when nothing is wrong, except the four-fifths rule and flip the group, which use fixed limits.</p>
+<p class="soft">Data: <a href="https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients">Default of Credit Card Clients</a>, I-Cheng Yeh, UCI Machine Learning Repository, CC BY 4.0. The groups and regions are made up.</p></div>
+</div></div>
+</main>
+<script src="data.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), D = BIAS, K = D.kinds, pct = v => Math.round(100 * v) + "%";
+const NEEDS = { records: "Needs only the decisions and recorded outcomes", system: "Needs to rerun the system", trace: "Needs 1,000 people traced back to the source" };
+const PRESETS = [["Usual scorecard", ["share_refused", "four_fifths", "good_refused", "bad_caught", "same_score"]], ["Best three", ["refusals_right", "flip_the_group", "trace_records"]], ["None", []]];
+const parsed = {};
+for (const c in D.patterns) parsed[c] = Object.entries(D.patterns[c]).map(([p, n]) => [...p.split(".").map(Number), n]);
+let S = { harm: 4, people: 5000, on: [...PRESETS[0][1]] };
+
+// Right-way share, and the share where the only alarms mislead.
+function look(kind, mask) {
+  const rows = parsed[`${kind.id}/${kind.control ? 0 : S.harm}/${S.people}`];
+  let right = 0, wrong = 0;
+  for (const [r, w, n] of rows) if (r & mask) right += n; else if (w & mask) wrong += n;
+  return kind.control ? { right: 0, wrong: (right + wrong) / D.trials } : { right: right / D.trials, wrong: wrong / D.trials };
+}
+function cell(kind, mask, first) {
+  const { right, wrong } = look(kind, mask), bad = wrong > right, v = bad ? wrong : right;
+  const other = !kind.control && wrong > .02, say = bad ? "wrong way" : `${pct(wrong)} wrong`;
+  return `<td${first ? ' class="ctl"' : ""} data-mask="${mask}" data-kind="${kind.id}" style="background:color-mix(in oklab,var(--${bad ? "bad" : "good"}) ${v < .03 ? 0 : 12 + 88 * v}%,var(--panel));color:${v > .7 ? "#fff" : "inherit"}">${pct(v)}${other ? `<small>${say}</small>` : ""}</td>`;
+}
+const firstControl = K.findIndex(k => k.control);
+const row = mask => K.map((k, i) => cell(k, mask, i === firstControl)).join("");
+
+function draw() {
+  const mask = D.checks.reduce((m, c, i) => S.on.includes(c.id) ? m | 1 << i : m, 0);
+  let needs = "";
+  const body = D.checks.map((c, i) => {
+    const head = c.needs === needs ? "" : `<tr class="group"><th colspan="${K.length + 1}"><span>${NEEDS[needs = c.needs]}</span></th></tr>`;
+    return head + `<tr><th class="name" scope="row"><label for="c-${c.id}" title="${c.ask}"><input type="checkbox" id="c-${c.id}" data-check="${c.id}"${S.on.includes(c.id) ? " checked" : ""}>${c.name}</label></th>${row(1 << i)}</tr>`;
+  }).join("");
+  $("table").innerHTML = `<thead><tr class="top"><th class="name"></th><th colspan="${firstControl}">Group B is harmed</th><th class="ctl" colspan="${K.length - firstControl}">Nobody is harmed</th></tr>
+    <tr><th class="name"></th>${K.map((k, i) => `<th scope="col"${i === firstControl ? ' class="ctl"' : ""}>${k.name}</th>`).join("")}</tr></thead>
+    <tbody><tr class="total"><th class="name" scope="row">Your audit</th>${row(mask)}</tr>${body}</tbody>`;
+  for (const [id, v] of [["harm", S.harm], ["people", S.people]]) $(`${id}-${v}`).checked = true;
+  PRESETS.forEach(([, on], i) => $("preset-" + i).setAttribute("aria-pressed", on.length === S.on.length && on.every(c => S.on.includes(c))));
+  const harmed = K.filter(k => !k.control), caught = harmed.filter(k => look(k, mask).right >= .8).length;
+  const fooled = K.filter(k => k.control && look(k, mask).wrong > .1).map(k => k.name.toLowerCase());
+  summary = S.on.length ? `Your audit catches ${caught} of ${harmed.length} biases at least 80% of the time. ${fooled.length ? `It raises false alarms on ${fooled.join(" and ")}.` : "It rarely raises a false alarm."}` : "Tick a check to build an audit.";
+  $("read").textContent = summary;
+}
+let summary = "";
+$("table").addEventListener("change", e => {
+  const id = e.target.dataset.check;
+  S.on = e.target.checked ? [...S.on, id] : S.on.filter(c => c !== id);
+  draw(); $("c-" + id).focus({ preventScroll: true });
+});
+function detail(e) {
+  const td = e.target.closest("td"); if (!td) return;
+  const k = K.find(k => k.id === td.dataset.kind), m = +td.dataset.mask, { right, wrong } = look(k, m);
+  const one = D.checks.find((c, i) => m === 1 << i), who = one ? `${one.name} (${one.ask})` : "Your audit";
+  $("read").textContent = k.control ? `${who} on “${k.name}”: false alarm in ${pct(wrong)} of audits.`
+    : `${who} on “${k.name}”: useful alarm in ${pct(right)} of audits` + (wrong >= .005 ? `, and in ${pct(wrong)} the only alarm says group B is favoured.` : ".");
+}
+$("table").addEventListener("pointerover", detail); $("table").addEventListener("click", detail);
+$("table").addEventListener("pointerleave", e => { if (e.pointerType === "mouse") $("read").textContent = summary; });
+
+const radios = (name, values, show) => values.map(v => `<label for="${name}-${v}"><input type="radio" name="${name}" id="${name}-${v}" value="${v}">${show(v)}</label>`).join("");
+$("harms").innerHTML = radios("harm", D.harms, v => v + " in 100"); $("people").innerHTML = radios("people", D.people, v => v.toLocaleString("en"));
+$("harms").onchange = e => { S.harm = +e.target.value; draw(); }; $("people").onchange = e => { S.people = +e.target.value; draw(); };
+$("presets").innerHTML = PRESETS.map(([n], i) => `<button type="button" id="preset-${i}">${n}</button>`).join("");
+PRESETS.forEach(([, on], i) => $("preset-" + i).onclick = () => { S.on = [...on]; draw(); });
+
+const R = D.reversal, one = v => (100 * v).toFixed(1) + "%";
+$("why").textContent = `Take tainted outcomes at 4 in 100. ${pct(D.cells["tainted_outcomes/4"].strength)} of group B's good customers are written down as defaulted. The model learns from those records and refuses more of group B, yet the same records make group B look like the group that got off lightly.`;
+$("story").innerHTML = [["What the audit sees", "Approved customers recorded as defaulted. Group B looks worse, as if it had been approved too easily.", R.approved_defaults_recorded],
+  ["What really happened", "Approved customers who truly defaulted. Group B is slightly safer, so it was held to a stricter bar.", R.approved_defaults_true],
+  ["Who was hurt", "Good customers refused. This is the harm the alarm should have pointed to.", R.good_refused_true]]
+  .map(([h, t, v]) => `<div><h3>${h}</h3><p class="soft">${t}</p><div class="pair">${v.map((x, i) => `<span>Group ${"AB"[i]}</span><div><i class="${i ? "b" : ""}" style="width:${75 * x / .3}%"></i>${one(x)}</div>`).join("")}</div></div>`).join("");
+$("kinds").innerHTML = K.map(k => `<div><dt>${k.name}</dt><dd>${k.what}${k.control ? " Nobody is harmed." : ""}</dd></div>`).join("");
+
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => S);
+const start = d => { if (d?.on) S = d; draw(); };
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+[
+ {
+  "cheap": "Gpt-5.6-luna",
+  "expensive": "Gpt-5.6-sol",
+  "n": 247,
+  "cheap_score": 4.74,
+  "expensive_score": 4.78,
+  "cheap_usd_per_1000": 4.11,
+  "expensive_usd_per_1000": 78.51,
+  "cheap_as_good_or_better": 0.45,
+  "gain_where_router_pays": 0.036,
+  "gain_elsewhere": 0.049,
+  "corr": 0.006,
+  "corr_range": [
+   -0.09,
+   0.11
+  ]
+ },
+ {
+  "cheap": "Deepseek-v4-flash-0731",
+  "expensive": "Gpt-5.6-sol",
+  "n": 242,
+  "cheap_score": 4.59,
+  "expensive_score": 4.79,
+  "cheap_usd_per_1000": 0.51,
+  "expensive_usd_per_1000": 75.13,
+  "cheap_as_good_or_better": 0.27,
+  "gain_where_router_pays": 0.206,
+  "gain_elsewhere": 0.188,
+  "corr": -0.013,
+  "corr_range": [
+   -0.13,
+   0.11
+  ]
+ },
+ {
+  "cheap": "Gemma-4-31b-it",
+  "expensive": "Claude-sonnet-5",
+  "n": 243,
+  "cheap_score": 4.4,
+  "expensive_score": 4.73,
+  "cheap_usd_per_1000": 0.22,
+  "expensive_usd_per_1000": 40.5,
+  "cheap_as_good_or_better": 0.24,
+  "gain_where_router_pays": 0.241,
+  "gain_elsewhere": 0.377,
+  "corr": -0.087,
+  "corr_range": [
+   -0.22,
+   0.06
+  ]
+ },
+ {
+  "cheap": "Qwen3.5-9b",
+  "expensive": "Claude-sonnet-5",
+  "n": 217,
+  "cheap_score": 4.18,
+  "expensive_score": 4.75,
+  "cheap_usd_per_1000": 1.0,
+  "expensive_usd_per_1000": 30.61,
+  "cheap_as_good_or_better": 0.1,
+  "gain_where_router_pays": 0.656,
+  "gain_elsewhere": 0.533,
+  "corr": 0.015,
+  "corr_range": [
+   -0.11,
+   0.16
+  ]
+ }
+]

@@ -1,0 +1,536 @@
+{
+ "byline": "Searched 89,562 Wikipedia passages. Written by Qwen3 1.7B, a small model on an ordinary computer.",
+ "runs": [
+  {
+   "steps": [
+    {
+     "title": "Searched \"Who wrote the national anthem trinidad and tobago?\"",
+     "detail": [
+      "Forged from the Love of Liberty, Patrick Castagne"
+     ]
+    },
+    {
+     "title": "Split the question into 3 parts",
+     "detail": [
+      "Who wrote the national anthem of Trinidad and Tobago?",
+      "Who composed the national anthem 'Forged from the Love of Liberty'?",
+      "Who composed the national anthem 'Forged from the Love of Liberty' and when?"
+     ]
+    },
+    {
+     "title": "Searched \"Patrick Castagne national anthem Trinidad and Tobago\"",
+     "detail": [
+      "Patrick Castagne, Forged from the Love of Liberty"
+     ]
+    },
+    {
+     "title": "Searched \"composition of Forged from the Love of Liberty Patrick Castagne\"",
+     "detail": [
+      "Forged from the Love of Liberty, Patrick Castagne"
+     ]
+    },
+    {
+     "title": "Searched \"Patrick Castagne composition Forged from the Love of Liberty date\"",
+     "detail": [
+      "Forged from the Love of Liberty, Patrick Castagne"
+     ]
+    },
+    {
+     "title": "Took 4 notes",
+     "detail": [
+      "Who composed the national anthem 'Forged from the Love of Liberty' and when?"
+     ]
+    },
+    {
+     "title": "Took 4 notes",
+     "detail": [
+      "Who composed the national anthem 'Forged from the Love of Liberty'?"
+     ]
+    },
+    {
+     "title": "Took 5 notes",
+     "detail": [
+      "Who wrote the national anthem of Trinidad and Tobago?"
+     ]
+    },
+    {
+     "title": "Every sentence passed the check",
+     "detail": []
+    }
+   ],
+   "report": {
+    "question": "Who wrote the national anthem trinidad and tobago?",
+    "title": "Who wrote the national anthem of Trinidad and Tobago?",
+    "summary": [
+     {
+      "text": "Patrick Castagne wrote the national anthem of Trinidad and Tobago, 'Forged from the Love of Liberty'.",
+      "notes": [
+       1,
+       3,
+       5,
+       7
+      ],
+      "check": {
+       "ok": true,
+       "score": 0.016323210318634165,
+       "reason": "not in the source: wrote"
+      }
+     }
+    ],
+    "sections": [
+     {
+      "heading": "Who composed the national anthem 'Forged from the Love of Liberty'?",
+      "sentences": [
+       {
+        "text": "Patrick Castagne composed the national anthem 'Forged from the Love of Liberty'.",
+        "notes": [
+         1
+        ],
+        "check": {
+         "ok": true,
+         "score": 0.049829930403179255,
+         "reason": "the source does not say this"
+        }
+       },
+       {
+        "text": "Castagne’s A Song For Federation provided the musical inspiration for the anthem.",
+        "notes": [
+         4
+        ],
+        "check": {
+         "ok": true,
+         "score": 0.018792280927644827,
+         "reason": "the source does not say this"
+        }
+       }
+      ]
+     },
+     {
+      "heading": "When was the national anthem 'Forged from the Love of Liberty' composed?",
+      "sentences": [
+       {
+        "text": "The anthem was composed in 1962.",
+        "notes": [
+         2,
+         3,
+         7
+        ],
+        "check": {
+         "ok": true,
+         "score": 0.029181964017481653,
+         "reason": "the source does not say this"
+        }
+       }
+      ]
+     }
+    ],
+    "gaps": [],
+    "problems": [],
+    "dropped": [],
+    "revised": 0,
+    "notes": [
+     {
+      "id": 1,
+      "quote": "Patrick Castagne Patrick Stanislaus \"Pat\" Castagne (3 October 1916 – 5 May 2000) was a Guyanese-born Trinidadian composer, best known for composing \"Forged from the Love of Liberty\", the national anthem of Trinidad and Tobago.",
+      "passage": {
+       "id": "11056528",
+       "title": "Patrick Castagne",
+       "url": "",
+       "text": "Patrick Castagne Patrick Stanislaus \"Pat\" Castagne (3 October 1916 – 5 May 2000) was a Guyanese-born Trinidadian composer, best known for composing \"Forged from the Love of Liberty\", the national anthem of Trinidad and Tobago. Born to Trinidadian parents in British Guiana, Castagne moved to Trinidad when he was young and grew up there, attending St Mary's College. Castagne played the piano and had his own band, but gained wide recognition in the 1950s for his hosting of the pre-Carnival \"Dimanche Gras\" shows. In 1962, he composed the national anthem of Trinidad & Tobago. He also served as a diplomat"
+      },
+      "part": 0
+     },
+     {
+      "id": 2,
+      "quote": "In 1962, he composed the national anthem of Trinidad & Tobago.",
+      "passage": {
+       "id": "11056528",
+       "title": "Patrick Castagne",
+       "url": "",
+       "text": "Patrick Castagne Patrick Stanislaus \"Pat\" Castagne (3 October 1916 – 5 May 2000) was a Guyanese-born Trinidadian composer, best known for composing \"Forged from the Love of Liberty\", the national anthem of Trinidad and Tobago. Born to Trinidadian parents in British Guiana, Castagne moved to Trinidad when he was young and grew up there, attending St Mary's College. Castagne played the piano and had his own band, but gained wide recognition in the 1950s for his hosting of the pre-Carnival \"Dimanche Gras\" shows. In 1962, he composed the national anthem of Trinidad & Tobago. He also served as a diplomat"
+      },
+      "part": 0
+     },
+     {
+      "id": 3,
+      "quote": "Patrick S. Castagne composed the words and music of the National Anthem in 1962.",
+      "passage": {
+       "id": "2401984",
+       "title": "Forged from the Love of Liberty",
+       "url": "",
+       "text": "Forged from the Love of Liberty \"Forged from the Love of Liberty\" is the national anthem of the Republic of Trinidad and Tobago. Originally composed as the national anthem for the short-lived West Indies Federation (1958–1962), this song was edited and adopted by Trinidad and Tobago when it became independent in 1962. Patrick S. Castagne composed the words and music of the National Anthem in 1962. Mr Castagne, a renowned West Indian songwriter, was employed at the Trinidad and Tobago Commission in London. One of his compositions, called \"A Song for the Islands\" or \"A Song for Federation\", was submitted"
+      },
+      "part": 0
+     },
+     {
+      "id": 4,
+      "quote": "Castagne’s A Song For Federation provided the musical inspiration that could have matched the foundation of a strong federation had it survived.",
+      "passage": {
+       "id": "2401987",
+       "title": "Forged from the Love of Liberty",
+       "url": "",
+       "text": "it very neatly includes Tobago with Trinidad without mentioning the name of either (\"Side by side we stand, islands of the blue Caribbean Sea\"); and as an added impulse to unity it goes on to describe them together as \"our native land,\" ending with the petition, \"And may God bless our nation.\" Words and music by Patrick Castagne (1916–2000). Castagne’s A Song For Federation provided the musical inspiration that could have matched the foundation of a strong federation had it survived. The close resemblance between the National Anthem of Trinidad and Tobago and A Song For Federation can seen from"
+      },
+      "part": 0
+     },
+     {
+      "id": 5,
+      "quote": "Trinidad and Tobago later adopted it as their own national anthem, \"Forged from the Love of Liberty\", after attaining their own independence on 31 August 1962.",
+      "passage": {
+       "id": "11056529",
+       "title": "Patrick Castagne",
+       "url": "",
+       "text": "assigned to the Trinidad & Tobago high commission in London, United Kingdom. While in England, he worked with the BBC in airing West Indian talent on a weekly radio show. He composed the national anthem for the West Indies Federation (championed by the UK as a means for their colonies in the West Indies to attain a status similar to that achieved by Canada and Australia), which only lasted from 1958-1962. Trinidad and Tobago later adopted it as their own national anthem, \"Forged from the Love of Liberty\", after attaining their own independence on 31 August 1962. His song \"Goodnight\""
+      },
+      "part": 0
+     },
+     {
+      "id": 6,
+      "quote": "Forged from the Love of Liberty \"Forged from the Love of Liberty\" is the national anthem of the Republic of Trinidad and Tobago.",
+      "passage": {
+       "id": "2401984",
+       "title": "Forged from the Love of Liberty",
+       "url": "",
+       "text": "Forged from the Love of Liberty \"Forged from the Love of Liberty\" is the national anthem of the Republic of Trinidad and Tobago. Originally composed as the national anthem for the short-lived West Indies Federation (1958–1962), this song was edited and adopted by Trinidad and Tobago when it became independent in 1962. Patrick S. Castagne composed the words and music of the National Anthem in 1962. Mr Castagne, a renowned West Indian songwriter, was employed at the Trinidad and Tobago Commission in London. One of his compositions, called \"A Song for the Islands\" or \"A Song for Federation\", was submitted"
+      },
+      "part": 1
+     },
+     {
+      "id": 7,
+      "quote": "Originally composed as the national anthem for the short-lived West Indies Federation (1958–1962), this song was edited and adopted by Trinidad and Tobago when it became independent in 1962.",
+      "passage": {
+       "id": "2401984",
+       "title": "Forged from the Love of Liberty",
+       "url": "",
+       "text": "Forged from the Love of Liberty \"Forged from the Love of Liberty\" is the national anthem of the Republic of Trinidad and Tobago. Originally composed as the national anthem for the short-lived West Indies Federation (1958–1962), this song was edited and adopted by Trinidad and Tobago when it became independent in 1962. Patrick S. Castagne composed the words and music of the National Anthem in 1962. Mr Castagne, a renowned West Indian songwriter, was employed at the Trinidad and Tobago Commission in London. One of his compositions, called \"A Song for the Islands\" or \"A Song for Federation\", was submitted"
+      },
+      "part": 1
+     }
+    ],
+    "passagesRead": 7,
+    "source": "ASQA passages"
+   }
+  },
+  {
+   "steps": [
+    {
+     "title": "Searched \"Where did the song god bless america originate?\"",
+     "detail": [
+      "God Bless America, God Bless America Again (song), God Bless America (LeAnn Rimes album)"
+     ]
+    },
+    {
+     "title": "Split the question into 3 parts",
+     "detail": [
+      "Where did 'God Bless America' originate?",
+      "When was 'God Bless America' first written?",
+      "Who wrote 'God Bless America' and when?"
+     ]
+    },
+    {
+     "title": "Searched \"God Bless America origin Irving Berlin World War I\"",
+     "detail": [
+      "God Bless America, Heaven Watch the Philippines, American patriotic music, Kate Smith"
+     ]
+    },
+    {
+     "title": "Searched \"God Bless America first written Irving Berlin World War I\"",
+     "detail": [
+      "God Bless America, Heaven Watch the Philippines, American patriotic music, Irving Berlin"
+     ]
+    },
+    {
+     "title": "Searched \"God Bless America writer Irving Berlin date\"",
+     "detail": [
+      "God Bless America, Irving Berlin, Heaven Watch the Philippines"
+     ]
+    },
+    {
+     "title": "Took 1 note",
+     "detail": [
+      "Where did 'God Bless America' originate?"
+     ]
+    },
+    {
+     "title": "Took 1 note",
+     "detail": [
+      "When was 'God Bless America' first written?"
+     ]
+    },
+    {
+     "title": "Took 5 notes",
+     "detail": [
+      "Who wrote 'God Bless America' and when?"
+     ]
+    },
+    {
+     "title": "Checked every sentence",
+     "detail": [
+      "0 rewritten, 5 cut"
+     ]
+    }
+   ],
+   "report": {
+    "question": "Where did the song god bless america originate?",
+    "title": "Origin and History of 'God Bless America'",
+    "summary": [
+     {
+      "text": "The song 'God Bless America' originated in the United States during World War I.",
+      "notes": [
+       1
+      ],
+      "check": {
+       "ok": true,
+       "score": 0.06842418347201148,
+       "reason": "not in the source: originated, United"
+      }
+     },
+     {
+      "text": "Irving Berlin was the primary songwriter, and the song was later popularized by Kate Smith.",
+      "notes": [
+       2
+      ],
+      "check": {
+       "ok": true,
+       "score": 0.04150754615632935,
+       "reason": "not in the source: primary, songwriter, popularized"
+      }
+     }
+    ],
+    "sections": [
+     {
+      "heading": "Where did 'God Bless America' originate?",
+      "sentences": [
+       {
+        "text": "The song originated in the United States during World War I.",
+        "notes": [
+         1
+        ],
+        "check": {
+         "ok": true,
+         "score": 0.1093515178522916,
+         "reason": "not in the source: originated, United"
+        }
+       }
+      ]
+     },
+     {
+      "heading": "When was 'God Bless America' first written?",
+      "sentences": [
+       {
+        "text": "The original version was written during World War I.",
+        "notes": [
+         1
+        ],
+        "check": {
+         "ok": true,
+         "score": 0.06243004668139083,
+         "reason": "not in the source: original"
+        }
+       }
+      ]
+     }
+    ],
+    "gaps": [],
+    "problems": [],
+    "dropped": [
+     {
+      "text": "The song was first written by Irving Berlin in 1918 and revised in 1938.",
+      "reason": "the source does not say \"first\""
+     },
+     {
+      "text": "It was written by Irving Berlin, who was based in New York City at the time.",
+      "reason": "not in the source: Irving, City, time"
+     },
+     {
+      "text": "The song was first written by Irving Berlin in 1918.",
+      "reason": "the source does not say \"first\""
+     },
+     {
+      "text": "Irving Berlin wrote 'God Bless America', and the song was first written in 1918.",
+      "reason": "the source does not say \"first\""
+     },
+     {
+      "text": "The song was revised in 1938, but the original version was written in 1918.",
+      "reason": "not in the source: revised, original, version, 1918"
+     }
+    ],
+    "revised": 0,
+    "notes": [
+     {
+      "id": 1,
+      "quote": "God Bless America \"God Bless America\" is an American patriotic song written by Irving Berlin during World War I in 1918 and revised by him in the run up to World War II in 1938.",
+      "passage": {
+       "id": "1349393",
+       "title": "God Bless America",
+       "url": "",
+       "text": "God Bless America \"God Bless America\" is an American patriotic song written by Irving Berlin during World War I in 1918 and revised by him in the run up to World War II in 1938. The later version has notably been recorded by Kate Smith, becoming her signature song. \"God Bless America\" takes the form of a prayer (intro lyrics \"as we raise our voices, in a solemn prayer\") for God's blessing and peace for the nation (\"...stand beside her and guide her through the night...\"). Irving Berlin wrote the song in 1918 while serving in the U.S. Army at"
+      },
+      "part": 0
+     },
+     {
+      "id": 2,
+      "quote": "The later version has notably been recorded by Kate Smith, becoming her signature song.",
+      "passage": {
+       "id": "1349393",
+       "title": "God Bless America",
+       "url": "",
+       "text": "God Bless America \"God Bless America\" is an American patriotic song written by Irving Berlin during World War I in 1918 and revised by him in the run up to World War II in 1938. The later version has notably been recorded by Kate Smith, becoming her signature song. \"God Bless America\" takes the form of a prayer (intro lyrics \"as we raise our voices, in a solemn prayer\") for God's blessing and peace for the nation (\"...stand beside her and guide her through the night...\"). Irving Berlin wrote the song in 1918 while serving in the U.S. Army at"
+      },
+      "part": 2
+     },
+     {
+      "id": 3,
+      "quote": "\"God Bless America\" takes the form of a prayer (intro lyrics \"as we raise our voices, in a solemn prayer\") for God's blessing and peace for the nation (\"...stand beside her and guide her through the night...\").",
+      "passage": {
+       "id": "1349393",
+       "title": "God Bless America",
+       "url": "",
+       "text": "God Bless America \"God Bless America\" is an American patriotic song written by Irving Berlin during World War I in 1918 and revised by him in the run up to World War II in 1938. The later version has notably been recorded by Kate Smith, becoming her signature song. \"God Bless America\" takes the form of a prayer (intro lyrics \"as we raise our voices, in a solemn prayer\") for God's blessing and peace for the nation (\"...stand beside her and guide her through the night...\"). Irving Berlin wrote the song in 1918 while serving in the U.S. Army at"
+      },
+      "part": 2
+     },
+     {
+      "id": 4,
+      "quote": "In 1938, \"God Bless America\" became the unofficial national anthem of the United States, and on September 11, 2001, members of the House of Representatives stood on the steps of the Capitol and solemnly sang \"God Bless America\" together.",
+      "passage": {
+       "id": "586968",
+       "title": "Irving Berlin",
+       "url": "",
+       "text": "and is one of the most frequently played songs ever written. In 1938, \"God Bless America\" became the unofficial national anthem of the United States, and on September 11, 2001, members of the House of Representatives stood on the steps of the Capitol and solemnly sang \"God Bless America\" together. The song returned to no. 1 shortly after 9/11, when Celine Dion recorded it as the title track of a 9/11 benefit album. The following year, the Postal Service issued a commemorative stamp of Berlin. By then, the Boy Scouts and Girl Scouts of New York had received more than"
+      },
+      "part": 2
+     },
+     {
+      "id": 5,
+      "quote": "Berlin had made some minor changes; by this time, \"to the right\" might have been considered a call to",
+      "passage": {
+       "id": "1349395",
+       "title": "God Bless America",
+       "url": "",
+       "text": "an example of Berlin's \"habit of interpolating bits of half-remembered songs into his own numbers.\" Berlin, born Israel Baline, had himself written several Jewish-themed novelty tunes. In 1938, with the rise of Adolf Hitler, Irving Berlin, who was Jewish and had arrived in America from Russia at the age of five, felt it was time to revive it as a \"peace song,\" and it was introduced on an Armistice Day broadcast in 1938, sung by Kate Smith on her radio show. Berlin had made some minor changes; by this time, \"to the right\" might have been considered a call to"
+      },
+      "part": 2
+     }
+    ],
+    "passagesRead": 12,
+    "source": "ASQA passages"
+   }
+  },
+  {
+   "steps": [
+    {
+     "title": "Searched \"Who claimed victory at the first battle of bull run?\"",
+     "detail": [
+      "Battle of Blackburn's Ford, First Battle of Bull Run, Second Battle of Bull Run"
+     ]
+    },
+    {
+     "title": "Split the question into 3 parts",
+     "detail": [
+      "Who claimed victory at the First Battle of Bull Run?",
+      "Who claimed victory at the First Battle of Bull Run?",
+      "Who claimed victory at the First Battle of Bull Run?"
+     ]
+    },
+    {
+     "title": "Searched \"who claimed victory at first battle of bull run\"",
+     "detail": [
+      "Battle of Blackburn's Ford, First Battle of Bull Run, Second Battle of Bull Run"
+     ]
+    },
+    {
+     "title": "Searched \"who claimed victory at first battle of bull run\"",
+     "detail": [
+      "Battle of Blackburn's Ford, First Battle of Bull Run, Second Battle of Bull Run"
+     ]
+    },
+    {
+     "title": "Searched \"who claimed victory at first battle of bull run\"",
+     "detail": [
+      "Battle of Blackburn's Ford, First Battle of Bull Run, Second Battle of Bull Run"
+     ]
+    },
+    {
+     "title": "Took 1 note",
+     "detail": [
+      "Who claimed victory at the First Battle of Bull Run?"
+     ]
+    },
+    {
+     "title": "Took 1 note",
+     "detail": [
+      "Who claimed victory at the First Battle of Bull Run?"
+     ]
+    },
+    {
+     "title": "Took 1 note",
+     "detail": [
+      "Who claimed victory at the First Battle of Bull Run?"
+     ]
+    },
+    {
+     "title": "Checked every sentence",
+     "detail": [
+      "0 rewritten, 4 cut"
+     ]
+    }
+   ],
+   "report": {
+    "question": "Who claimed victory at the first battle of bull run?",
+    "title": "First Battle of Bull Run",
+    "summary": [
+     {
+      "text": "failed reconnaissance-in-force at Blackburn's Ford led McDowell to decide against a frontal assault along Bull Run.",
+      "notes": [
+       1
+      ],
+      "check": {
+       "ok": true
+      }
+     }
+    ],
+    "sections": [],
+    "gaps": [],
+    "problems": [],
+    "dropped": [
+     {
+      "text": "The First Battle of Bull Run was a major conflict in the American Civil War, and the Confederate forces under General Robert E. Lee won the battle.",
+      "reason": "not in the source: major, conflict, American, Civil, War, General"
+     },
+     {
+      "text": "The Confederate forces under General Robert E. Lee claimed victory at the First Battle of Bull Run.",
+      "reason": "not in the source: General, Robert, Lee"
+     },
+     {
+      "text": "The Union forces, led by General George B. McClellan, were defeated in the battle.",
+      "reason": "not in the source: Union, General, George, McClellan, defeated"
+     },
+     {
+      "text": "The battle resulted in a Confederate victory, marking the first major Confederate victory in the Civil War.",
+      "reason": "not in the source: resulted, marking, major, Civil, War"
+     }
+    ],
+    "revised": 0,
+    "notes": [
+     {
+      "id": 1,
+      "quote": "failed reconnaissance-in-force at Blackburn's Ford led McDowell to decide against a frontal assault along Bull Run.",
+      "passage": {
+       "id": "4375367",
+       "title": "Battle of Blackburn's Ford",
+       "url": "",
+       "text": "failed reconnaissance-in-force at Blackburn's Ford led McDowell to decide against a frontal assault along Bull Run. He decided to attempt to cross the stream beyond the Confederate left flank, the maneuver he employed at the First Battle of Bull Run on July 21. Both Longstreet and Early claimed later that the battle \"went a long way towards winning the victory of the 21st, for it gave our troops confidence in themselves\". In June 1994, bodies from the 1st Massachusetts Infantry were found and later re-interred. Battle of Blackburn's Ford The Battle of Blackburn's Ford took place on July 18, 1861,"
+      },
+      "part": 0
+     }
+    ],
+    "passagesRead": 6,
+    "source": "ASQA passages",
+    "quotesOnly": true
+   }
+  }
+ ],
+ "ownQuestion": "Who wrote the national anthem trinidad and tobago?",
+ "ownText": "# Patrick Castagne\nPatrick Castagne Patrick Stanislaus \"Pat\" Castagne (3 October 1916 – 5 May 2000) was a Guyanese-born Trinidadian composer, best known for composing \"Forged from the Love of Liberty\", the national anthem of Trinidad and Tobago. Born to Trinidadian parents in British Guiana, Castagne moved to Trinidad when he was young and grew up there, attending St Mary's College. Castagne played the piano and had his own band, but gained wide recognition in the 1950s for his hosting of the pre-Carnival \"Dimanche Gras\" shows. In 1962, he composed the national anthem of Trinidad & Tobago. He also served as a diplomat\n\n# Forged from the Love of Liberty\nForged from the Love of Liberty \"Forged from the Love of Liberty\" is the national anthem of the Republic of Trinidad and Tobago. Originally composed as the national anthem for the short-lived West Indies Federation (1958–1962), this song was edited and adopted by Trinidad and Tobago when it became independent in 1962. Patrick S. Castagne composed the words and music of the National Anthem in 1962. Mr Castagne, a renowned West Indian songwriter, was employed at the Trinidad and Tobago Commission in London. One of his compositions, called \"A Song for the Islands\" or \"A Song for Federation\", was submitted\n\n# Forged from the Love of Liberty\nit very neatly includes Tobago with Trinidad without mentioning the name of either (\"Side by side we stand, islands of the blue Caribbean Sea\"); and as an added impulse to unity it goes on to describe them together as \"our native land,\" ending with the petition, \"And may God bless our nation.\" Words and music by Patrick Castagne (1916–2000). Castagne’s A Song For Federation provided the musical inspiration that could have matched the foundation of a strong federation had it survived. The close resemblance between the National Anthem of Trinidad and Tobago and A Song For Federation can seen from\n\n# Patrick Castagne\nassigned to the Trinidad & Tobago high commission in London, United Kingdom. While in England, he worked with the BBC in airing West Indian talent on a weekly radio show. He composed the national anthem for the West Indies Federation (championed by the UK as a means for their colonies in the West Indies to attain a status similar to that achieved by Canada and Australia), which only lasted from 1958-1962. Trinidad and Tobago later adopted it as their own national anthem, \"Forged from the Love of Liberty\", after attaining their own independence on 31 August 1962. His song \"Goodnight\""
+}

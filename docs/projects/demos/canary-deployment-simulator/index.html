@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Canary rollout simulator</title>
+<meta name="claude:search" content="A simulator for canary deployments of machine learning models. You pick what is wrong with a new model version and a rollback rule, then watch its share of traffic climb from 1% to 100% or drop back to zero, with live charts of errors, slow answers and mistakes. Canary yellow with a drawn bird riding the line. Also known as progressive delivery, gradual rollout or automatic rollback demo.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1a16);--ink:light-dark(#1d1b16,#f5f2e6);--soft:light-dark(#5e5a4e,#b9b4a2);--line:light-dark(#dedbd0,#403d33);--bird:#ffdb3a;--coal:#1d1b16;--stop:light-dark(#c3271b,#ff8272)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.08;font-weight:800;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,50px);max-width:20em}h2{font-size:clamp(26px,3.2vw,36px);max-width:24em}h3{font-size:18px;line-height:1.25}
+p{max-width:68ch}.soft{color:var(--soft)}
+.band{padding-block:clamp(26px,3.6vw,54px);padding-inline:max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.yellow{background:var(--bird);color:var(--coal);--ink:#1d1b16;--soft:#4d4620;--line:#d3b01c;--stop:#a81509;--bg:#ffdb3a;color-scheme:light}
+.bench{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:clamp(22px,3.2vw,48px);margin-top:clamp(18px,2.4vw,30px)}
+label{display:block;font-weight:600;font-size:15px;margin-top:14px}label:first-child{margin-top:0}
+select,button{font:600 16px Figtree,"Helvetica Neue",Arial,sans-serif;min-height:46px;width:100%;border:1.5px solid var(--coal);border-radius:6px;background:#fff;color:var(--coal);padding:0 10px}
+button{cursor:pointer}button.main{background:var(--coal);color:#fff}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--stop);outline-offset:2px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.btns .wide{grid-column:1/-1}
+#ruleNote,#tally{font-size:15px;margin-top:8px}#tally{min-height:3.2em;margin-top:12px}
+#say{font-size:clamp(20px,2.3vw,27px);line-height:1.2;font-weight:800;min-height:2.4em;max-width:36em}
+#say.bad{color:var(--stop)}
+svg{display:block;width:100%;touch-action:pan-y}svg text{font:13px Figtree,"Helvetica Neue",Arial,sans-serif;fill:var(--soft)}
+#ride{height:310px;margin-top:6px}
+.dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,28px);margin-top:14px}
+.dials svg{height:92px;margin-top:6px}.dials p{font-size:14px;line-height:1.35;color:var(--soft)}.dials b{font-variant-numeric:tabular-nums;color:var(--ink)}
+#tip{min-height:1.5em;font-size:14px;color:var(--soft)}
+ol{list-style:none;margin:6px 0 0;padding:0;columns:2;column-gap:40px}#log li{display:flex;gap:10px}li{padding:7px 0;border-bottom:1px solid var(--line);font-size:15px;break-inside:avoid}li b{flex:0 0 5.4em;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;margin-top:18px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px 0 10px 14px;border-bottom:1px solid var(--line);vertical-align:bottom}th{font-weight:600;font-size:15px;line-height:1.25}td:first-child,th:first-child{text-align:left;padding-left:0}
+td.no{color:var(--stop);font-weight:800}tr.gap td{padding-top:22px;font-weight:800;border-color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(30px,5vw,72px)}.two>div>*+*{margin-top:12px}
+.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;padding:5px 0;font-size:15px}
+.bar div{display:flex;align-items:center;gap:8px}.bar i{height:22px;min-width:2px;border-radius:0 4px 4px 0;background:var(--ink)}.bar b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar.hot i{background:var(--stop)}.yellow .bar i{background:var(--coal)}
+ul{margin:0;padding-left:1.1em}ul li{border:0;font-size:16px;padding:4px 0}
+pre{overflow-x:auto;background:#1d1b16;color:#f5f2e6;padding:16px;border-radius:6px;font:14px/1.6 ui-monospace,Menlo,monospace;margin:0}
+a{color:inherit}
+@media(max-width:820px){.bench,.two{grid-template-columns:minmax(0,1fr)}ol{columns:1}#ride{height:250px}.bench>div:last-child{order:-1}}
+@media(max-width:520px){.dials{grid-template-columns:minmax(0,1fr)}.dials svg{height:70px}table{font-size:14px}th{font-size:13px}th,td{padding-left:8px}.bar{grid-template-columns:104px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<section class="band yellow">
+  <h1>Send the new model out a little at a time, and call it back when it goes wrong</h1>
+  <div class="bench">
+    <div>
+      <label for="scenario">What the new version is like</label><select id="scenario"></select>
+      <label for="rule">Rollback rule</label>
+      <select id="rule"><option value="full_day">Evidence, after a full day of results</option><option value="evidence">Evidence</option><option value="repeated">Ordinary test, checked every minute</option><option value="limits">Fixed limits</option></select>
+      <p id="ruleNote" class="soft"></p>
+      <label for="traffic">Requests a minute</label>
+      <select id="traffic"><option value="100">100</option><option value="1000" selected>1,000</option><option value="10000">10,000</option><option value="100000">100,000</option></select>
+      <div class="btns"><button class="main" id="go">Pause</button><button id="end">Skip to the end</button><button id="again" class="wide">New rollout</button><button id="many" class="wide">Run 200 rollouts</button></div>
+      <p id="tally" aria-live="polite"></p>
+    </div>
+    <div>
+      <p id="say" aria-live="polite"></p>
+      <svg id="ride" role="img" aria-label="Share of traffic on the new version over time"></svg>
+      <p id="tip"></p>
+      <div class="dials" id="dials"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band"><h3>What happened</h3><ol id="log"></ol></section>
+
+<section class="band" style="padding-top:0">
+  <h2>How often each rule makes the right call</h2>
+  <p class="soft" style="margin-top:10px">2,000 rollouts per cell, at 1,000 requests a minute. Right means a good version reaches everyone, or a bad one is rolled back.</p>
+  <table id="right"></table>
+  <p class="soft" id="rightNote" style="margin-top:12px;font-size:15px"></p>
+</section>
+
+<section class="band yellow"><div class="two">
+  <div><h2>Wrong predictions show up hours late</h2>
+    <p>A crash is visible at once. A wrong delay forecast is only known when the flight lands, 3.3 hours later in the middle case. A rule that does not wait has already given the bad model everything by then.</p>
+    <p>It is also not equally bad all day. The planted bad model does fine in the morning and badly in the evening, so a few hours of results can clear it by mistake.</p></div>
+  <div><h3>Requests a worse model answered in the median rollout</h3><div id="reach"></div></div>
+</div></section>
+
+<section class="band">
+  <h2>Fixed limits only suit one amount of traffic</h2>
+  <div class="two" style="margin-top:22px">
+    <div><h3>Good versions stopped by fixed limits</h3><div id="stopped"></div><p class="soft" style="font-size:15px">With few requests, one failure is enough to break a 1% limit for that minute.</p></div>
+    <div><h3>Versions failing four times as often that fixed limits let through</h3><div id="missed"></div><p class="soft" style="font-size:15px">With many requests, a rise from 0.1% to 0.4% never crosses the limit. The evidence rule caught every one, at every traffic level.</p></div>
+  </div>
+</section>
+
+<section class="band yellow"><div class="two">
+  <div><h2>How the evidence rule works</h2>
+    <p>At a 5% share, 5 in every 100 failures should come from the new version if it is no worse. That stays true in a rush, at night, or in an outage that hits both. Each extra failure from the new side adds evidence, and the rollout stops when a version within tolerance would get there less than 5% of the time, however often you look.</p>
+    <p>To reach everyone, the new version must also be shown not to be clearly worse. If that cannot be shown in time, it stays where it is for a person to decide.</p></div>
+  <div><h3>What is real here and what is made up</h3><ul>
+    <li>Mistakes are real: four trained models scored on <span id="flights"></span> New York flights from July to December 2013. A false warning costs 1 point and a missed delay 2.</li>
+    <li>Requests are redrawn from those flights to reach the traffic you pick.</li>
+    <li>Error and slow rates are made up: normally 0.1% and 0.2%.</li>
+    <li id="live"></li>
+    <li>“Fixed limits” follows the example in <a href="https://github.com/fluxcd/flagger/blob/main/docs/gitbook/usage/how-it-works.md">Flagger's documentation</a>: 99% success, a 99th percentile time limit and 10 failed checks. It is a simplified copy.</li>
+    <li>The full-day wait was added after seeing the evidence rule miss some bad models without it.</li>
+    <li>Flights: <a href="https://github.com/tidyverse/nycflights13">nycflights13</a>, public domain.</li></ul></div>
+</div></section>
+<script src="canary.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

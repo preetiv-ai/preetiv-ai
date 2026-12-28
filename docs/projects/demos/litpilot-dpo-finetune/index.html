@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LitPilot fine-tune</title>
+<meta name="claude:search" content="Judge paper summaries blind, approving or rejecting each one, and see whether a language model improved after preference training (DPO with LoRA). Shows before and after results on public data and loads your own review file. White, emerald and pink blocks. Also called a blind A/B review or approval-rate test.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="band"><h1>Did preference training make the summaries better?</h1>
+<p>Approve or reject each summary without knowing which model wrote it: the original, or the one trained on people's choices. Your approval rates appear at the end.</p></header>
+<main>
+<section class="band" id="review" aria-label="Blind review">
+ <div class="cols"><article><h2 id="title"></h2><p id="source"></p></article>
+ <div class="card"><p class="small" id="count" aria-live="polite"></p><div class="track"><i id="bar"></i></div>
+  <blockquote id="text"></blockquote>
+  <div class="row"><button id="yes" class="main">Approve</button><button id="no" class="main alt">Reject</button></div>
+  <div class="row"><button id="undo" class="quiet">Undo</button><button id="show" class="quiet">Show results now</button></div>
+  <p class="small">Keys: A approves, R rejects, U undoes. Answers stay in this browser.</p></div></div>
+</section>
+<section class="band" id="result" hidden aria-label="Your approval rates"><h2 id="verdict"></h2><div id="rates"></div><p id="note"></p>
+ <div class="row"><button id="back" class="main">Back to the summaries</button><button id="copy" class="quiet">Copy results</button><button id="clear" class="quiet">Start again</button></div>
+ <h3>Which model wrote what</h3><div id="reveal"></div></section>
+<section class="band pink"><h2 id="finding"></h2><div id="charts"></div><p id="caveat"></p></section>
+<section class="band"><h2>Run it on LitPilot's own pairs</h2>
+<p>The figures above come from public data. LitPilot's exported pairs have not been used yet. With the export file, these two commands check it, train, and write a review file.</p>
+<pre><code>python -m litpilot_dpo check my_pairs.jsonl
+python -m litpilot_dpo run my_pairs.jsonl</code></pre>
+<p><label for="file">Then load the <b>review.json</b> it writes, and judge your own documents above.</label></p>
+<div class="row"><input type="file" id="file" accept=".json,application/json"><button id="sample" class="quiet" hidden>Back to the paper abstracts</button></div><p id="filemsg" role="status"></p></section>
+</main>
+<script src="results.js"></script><script src="control.js"></script><script src="review-data.js"></script><script src="app.js"></script></body></html>

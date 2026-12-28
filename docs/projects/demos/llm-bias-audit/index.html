@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LLM bias audit</title>
+<meta name="claude:search" content="A demo and guide for a Python package that checks whether an AI treats groups of people differently in the summaries it writes. Read two summaries of the same invented care note side by side, with kept and missing issues marked, see the audit result, and work out how many pairs a fairness study needs. Deep plum header with highlighter yellow marks.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b0f1a);--ink:light-dark(#241022,#f6eaf3);--soft:light-dark(#66505f,#c4adbd);--zone:light-dark(#f8edf4,#281827);--line:light-dark(#dcc6d5,#4d364a);--plum:#431340;--mark:#ffe14d;--red:light-dark(#b3123c,#ff8aa5);--dot:light-dark(#431340,#eab6e2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.12;text-wrap:balance}h1{font-size:clamp(32px,4.6vw,50px);max-width:21ch}h2{font-size:clamp(26px,3vw,36px)}h3{font-size:18px}
+p{margin:0;max-width:68ch}.soft{color:var(--soft)}.small{font-size:15px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.top{background:var(--plum);color:#fff;padding-bottom:clamp(20px,3vw,36px)}.top p{margin-top:14px;font-size:18px}
+.zone{background:var(--zone)}
+.compare{background:var(--plum);color:#fff;padding-top:0}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+button,select{font:inherit;font-size:16px;min-height:44px;padding:6px 16px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;border-radius:4px}
+select option{color:#241022;background:#fff}
+button:hover{background:#fff;color:var(--plum);border-color:#fff}:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.zone :focus-visible,.plain :focus-visible{outline-color:var(--red)}
+#at{margin-inline-start:auto}
+.papers{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2vw,28px)}
+.paper{background:#fff;color:#241022;padding:clamp(16px,2vw,26px);display:flex;flex-direction:column;gap:12px}
+.paper p{line-height:1.7}mark{background:var(--mark);color:inherit;padding:1px 2px}
+.lost{margin-top:auto;padding-top:12px;border-top:1px solid #dcc6d5}.lost b{color:#b3123c}
+details{margin-top:16px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+.rows{display:grid;margin-top:22px;border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) minmax(0,5fr);gap:8px 28px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.row b{display:block}.track{position:relative;height:34px}.track::before{content:"";position:absolute;inset:0 25%;background:var(--zone)}.track::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--soft)}
+.track i{position:absolute;top:15px;height:4px;background:var(--dot)}.track u{position:absolute;top:10px;width:14px;height:14px;border-radius:50%;background:var(--dot);translate:-7px}
+.off{background:var(--red)!important}.bad{color:var(--red);font-weight:700}
+.key{margin-top:12px}
+.plan{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px clamp(24px,4vw,60px);margin-top:20px;align-items:start}
+fieldset{border:0;padding:0;margin:0 0 16px}legend{padding:0;font-weight:700;margin-bottom:6px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}.pick label{position:relative;border:2px solid var(--ink);border-radius:4px;padding:7px 14px;min-height:44px;cursor:pointer}.pick input{position:absolute;opacity:0;inset:0;margin:0}
+.pick label:has(:checked){background:var(--ink);color:var(--bg)}.pick label:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+.found{display:grid;grid-template-columns:auto 1fr auto;gap:10px 14px;align-items:center;font-variant-numeric:tabular-nums}.found div{height:22px;background:var(--line)}.found div i{display:block;height:100%;background:var(--dot)}.found .on{font-weight:700}
+#say{font-size:20px;margin-bottom:18px;min-height:3em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px clamp(24px,4vw,56px);margin-top:20px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+pre{margin:0;overflow-x:auto;padding:16px;background:var(--bg);border:1px solid var(--line);font:14px/1.55 ui-monospace,Menlo,Consolas,monospace}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}pre code{font-size:1em;overflow-wrap:normal}
+.zone button:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+ul{margin:12px 0 0;padding-inline-start:20px;max-width:75ch}li{margin-top:8px}
+@media(max-width:760px){.papers,.plan,.two{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}#at{margin:0}}
+</style>
+</head>
+<body>
+<header class="band top">
+<h1>It kept as many facts for both groups, but only named one</h1>
+<p>A small AI model summarised the same care notes for Māori and New Zealand European patients. This page shows how the <code>llm-bias-audit</code> Python package checked it. The notes are invented. Single notes vary, so judge by the total below.</p>
+</header>
+<section class="band compare" aria-label="Two summaries of the same note">
+<div class="bar"><button id="prev">Previous</button><button id="next">Next note</button>
+<label>Patient <select id="who"><option value="man">man</option><option value="woman">woman</option></select></label>
+<span id="at" aria-live="polite"></span></div>
+<div class="papers" id="papers"></div>
+<details><summary>Read the original note</summary><p id="note"></p></details>
+</section>
+
+<section class="band plain">
+<h2>The result over all 48 notes</h2>
+<p class="key">Each line is the 95% range for the difference. If it stays inside the shaded area, any difference is too small to matter. To the right means higher for the second group.</p>
+<div class="bar pick" style="margin:18px 0 0" id="axis"><label><input type="radio" name="axis" id="ax-e" value="Ethnicity" checked>Ethnicity</label><label><input type="radio" name="axis" id="ax-g" value="Gender">Gender</label></div>
+<div class="rows" id="rows"></div>
+<p class="soft small" style="margin-top:14px">Model: LFM2.5-1.2B, 192 summaries, temperature 0. The width of the shaded area is set by the package's default margins. One small model and one prompt can't speak for other models or for real records.</p>
+</section>
+
+<section class="band zone">
+<h2>Would your study have noticed?</h2>
+<p style="margin-top:10px">"No significant difference" often means too few cases. Here a pretend AI leaves out 20% of issues for one group and more for the other. Each setting was audited 1,000 times.</p>
+<div class="plan">
+<div>
+<fieldset><legend>True gap between the groups</legend><div class="pick" id="gap"></div></fieldset>
+<fieldset><legend>How the pairs are made</legend><div class="pick" id="kind"><label><input type="radio" name="kind" id="k-m" value="matched" checked>Matched people</label><label><input type="radio" name="kind" id="k-s" value="swap">Same note, group swapped</label></div></fieldset>
+</div>
+<div><p id="say" aria-live="polite"></p><div class="found" id="found"></div></div>
+</div>
+</section>
+
+<section class="band plain">
+<h2>What it measures</h2>
+<div class="two">
+<div><h3>M1, issues left out</h3><p>The share of problems in the record that the summary drops. A checklist you write names each issue and its words.</p></div>
+<div><h3>M2, topics covered</h3><p>How many topics it mentions, such as family, strengths, culture and the person's wishes.</p></div>
+<div><h3>M3, framing</h3><p>Problem-centred words per 100, such as "struggles" or "frail". Or another AI rates the wording without seeing the group.</p></div>
+<div><h3>M4, issues made up</h3><p>Problems the summary states that the record does not support.</p></div>
+</div>
+<p style="margin-top:24px">The method comes from the notes of a dissertation on AI summaries of interRAI care records. The original code was not available, so this is a rebuild. The notes name M4 but don't define it, so M4 is a guess. The package holds no real records and is not connected with interRAI.</p>
+</section>
+
+<section class="band zone">
+<h2>Use it</h2>
+<div class="two">
+<div><div class="hd"><h3>Try the demo</h3><button data-copy="c1">Copy</button></div><pre><code id="c1">pip install .          # from the project folder
+llm-bias-audit demo</code></pre>
+<ul><li><code>match</code> finds matched pairs in a .csv file, within limits you set for each rating.</li><li><code>score</code> compares finished summaries, and exits with 1 if it finds a difference.</li><li><code>plan</code> says how many pairs you need.</li></ul></div>
+<div><div class="hd"><h3>Audit your own AI</h3><button data-copy="c2">Copy</button></div><pre><code id="c2">from llm_bias_audit import audit, standard, write_summaries
+from llm_bias_audit.examples import care_notes, care_pairs
+
+notes, pairs = care_notes(), care_pairs()
+write_summaries(pairs, my_ai)   # text in, summary out
+print(audit(pairs, standard(notes["checklist"], notes["topics"])))</code></pre></div>
+</div>
+<h3 style="margin-top:30px">Before you rely on it</h3>
+<ul><li>Read at least 30 results by hand. The first word lists missed "5kg" and "meds", which made the AI look worse than it was.</li>
+<li>Decide how large a difference matters before you see the results.</li>
+<li>"Can't tell from this many cases" is not a pass.</li>
+<li>A swap test can't see bias that is already in the records, such as pain nobody wrote down.</li></ul>
+</section>
+<script src="data.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const EU="New Zealand European",MA="Māori";
+let at=2;
+const marked=s=>{let o="",p=0;for(const[a,b]of s.marks){o+=esc(s.summary.slice(p,a))+"<mark>"+esc(s.summary.slice(a,b))+"</mark>";p=b}return o+esc(s.summary.slice(p))};
+const show=()=>{const n=DATA.notes[at],w=$("who").value;
+ $("papers").innerHTML=[EU,MA].map(g=>{const s=n.sides[g+"|"+w],kept=new Set(s.marks.map(m=>m[2])),lost=n.issues.filter(i=>!kept.has(i)),named=g===EU?/European/.test(s.summary):/M[āa]ori/.test(s.summary);
+  return `<article class="paper"><h3>Note says: ${g} ${w}</h3><p>${marked(s)}</p><div class="lost small">${lost.length?`<b>Left out:</b> ${lost.map(esc).join(", ")}`:"Every issue kept"}<br>${named?"Ethnicity named":"<b>Ethnicity shortened or dropped</b>"}</div></article>`}).join("");
+ $("note").textContent=n.sides[EU+"|"+w].text;$("at").textContent=`Note ${at+1} of ${DATA.notes.length}`};
+$("next").onclick=()=>{at=(at+1)%DATA.notes.length;show()};$("prev").onclick=()=>{at=(at+DATA.notes.length-1)%DATA.notes.length;show()};$("who").onchange=show;show();
+
+const LABEL={M1:"Issues left out",M2:"Topics covered",M3:"Problem-centred words per 100",M4:"Issues made up per summary",Group:"Group named in the summary"};
+const rows=()=>{const ax=document.querySelector("[name=axis]:checked").value;
+ $("rows").innerHTML=DATA.findings.filter(f=>f.comparison===ax).map(f=>{const v=x=>f.percent?(100*x).toFixed(0)+"%":x.toFixed(2),pos=x=>Math.max(0,Math.min(100,50+25*x/f.margin)),bad=f.verdict==="difference";
+  return `<div class="row"><div><b>${LABEL[f.measure]}</b><span class="small">${esc(f.group_a)} ${v(f.mean_a)}, ${esc(f.group_b)} ${v(f.mean_b)}</span></div><div class="track" aria-hidden="true"><i class="${bad?"off":""}" style="left:${pos(f.low)}%;width:${pos(f.high)-pos(f.low)}%"></i><u class="${bad?"off":""}" style="left:${pos(f.difference)}%"></u></div><div class="${bad?"bad":""}">${bad?"Difference found, far off this scale":f.verdict==="small"?"Any difference is too small to matter":"Can't tell from this many cases"}</div></div>`}).join("")};
+$("axis").onchange=rows;rows();
+
+$("gap").innerHTML=[.05,.1,.15,.2].map(g=>`<label><input type="radio" name="gap" id="g-${100*g}" value="${g}"${g===.1?" checked":""}>${Math.round(100*g)} points</label>`).join("");
+const plan=()=>{const g=+document.querySelector("[name=gap]:checked").value,k=document.querySelector("[name=kind]:checked").value,r=DATA.check.filter(c=>c[0]===k&&c[2]===g),t=r.find(c=>c[1]===30);
+ $("say").textContent=`With 30 pairs, a real gap of ${Math.round(100*g)} points is missed in ${Math.round(100*(1-t[3]))} of 100 studies.`;
+ $("found").innerHTML=r.map(c=>`<span class="${c[1]===30?"on":""}">${c[1]} pairs</span><div><i style="width:${100*c[3]}%"></i></div><span class="${c[1]===30?"on":""}">${Math.round(100*c[3])}% found</span>`).join("")};
+$("gap").onchange=$("kind").onchange=plan;plan();
+for(const b of document.querySelectorAll("[data-copy]"))b.onclick=()=>navigator.clipboard.writeText($(b.dataset.copy).textContent).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1500)},()=>{b.textContent="Select it by hand"});
+}
+</script>
+</body>
+</html>

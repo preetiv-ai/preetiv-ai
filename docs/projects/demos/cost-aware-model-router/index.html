@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cost-aware model router</title>
+<meta name="claude:search" content="An interactive page about routing AI prompts between a cheap and an expensive model. A person types a prompt, sees which model it goes to and why, and drags a slider to trade quality against cost. Charts show results on 6,630 test prompts. Pink newspaper-style layout with teal and claret. Also known as an LLM router or model cascade demo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#fbe9e3);--soft:light-dark(#5e4a45,#cdb3aa);--cheap:light-dark(#0b6771,#5cc4cf);--exp:light-dark(#990f3d,#ff7fa5);--line:light-dark(#d9b5ab,#54413a);--card:light-dark(#fff3ef,#2a201c);--on:light-dark(#fff,#1c1512)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(26px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+.band+.band{border-top:3px solid var(--ink)}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;margin:0 0 14px;max-width:21ch;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,34px);line-height:1.12;font-weight:800;margin:0 0 10px;max-width:30ch;letter-spacing:-.01em;text-wrap:balance}
+p{margin:0 0 12px;max-width:66ch}.soft{color:var(--soft)}small,.small{font-size:14px}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px 48px;align-items:start}
+#chart{width:100%;height:390px;display:block}
+#chart text{fill:var(--ink);font:600 13px "Libre Franklin",sans-serif}#chart .t{fill:var(--soft);font-weight:400}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+.figs b{display:block;font-size:clamp(24px,3vw,34px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.figs span{font-size:14px;color:var(--soft);line-height:1.3;display:block}
+label{font-weight:600;display:block;margin-bottom:6px}
+input[type=range]{width:100%;height:44px;accent-color:var(--exp);margin:0}
+button,select{font:600 15px "Libre Franklin",sans-serif;color:var(--ink);background:none;border:2px solid var(--ink);min-height:44px;padding:8px 14px;cursor:pointer}
+select{font-size:16px;background:var(--bg);max-width:100%}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--exp);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+textarea{width:100%;min-height:150px;font:16px/1.5 "Libre Franklin",sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--ink);padding:12px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:start}
+#pick{color:var(--on);padding:20px 22px;margin-bottom:14px}#pick b{display:block;font-size:clamp(24px,3vw,34px);font-weight:800;line-height:1.1}#pick span{display:block;margin-top:6px}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 0;margin:0}dt,dd{margin:0;border-bottom:1px solid var(--line);padding-bottom:6px}dd{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+#samples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;margin-top:22px;border-top:1px solid var(--line)}
+#samples button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);padding:10px 0;text-align:left;font-weight:400}
+#samples i{font-style:normal;font-weight:600;font-size:14px;color:var(--on);padding:3px 9px}
+#samples span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kind{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,6fr) minmax(0,2fr);gap:6px 24px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.bar i{display:block;height:14px;flex:none}
+.kind .n{font-size:26px;font-weight:800;line-height:1.1}.kind .n span{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.scroll,pre{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 0 9px 14px;border-bottom:1px solid var(--line)}th{font-size:14px;line-height:1.3;vertical-align:bottom}th:first-child,td:first-child{text-align:left;padding-left:0}
+ul{padding-left:20px;margin:0;max-width:66ch}li{margin-bottom:8px}
+a{color:var(--exp)}
+@media(max-width:860px){.top,.two{grid-template-columns:minmax(0,1fr)}#samples{grid-template-columns:minmax(0,1fr)}#chart{height:330px}}
+@media(max-width:600px){table{font-size:13px}th{font-size:13px}th,td{padding-left:8px}.kind{grid-template-columns:minmax(0,1fr) auto}.kind .bars{grid-column:1/-1;grid-row:2}}
+</style></head><body>
+
+<section class="band"><div class="in top">
+<div>
+<h1>Almost all of GPT&#8209;4o's quality for 38% of its cost</h1>
+<p>This router reads each prompt and sends it to GPT-4o mini, unless GPT-4o is likely enough to do better to be worth its price. It was tested on 6,630 prompts it had never seen, all answered by both models.</p>
+<label for="worth">How much is one more right answer worth to you? <span id="worthText"></span></label>
+<input type="range" id="worth" min="0" max="60" value="41">
+<div class="row" id="presets"></div>
+<div class="figs"><div><b id="fq"></b><span>average score, against <span id="fe" style="display:inline"></span> for always GPT-4o</span></div><div><b id="fc"></b><span>of the cost of always using GPT-4o</span></div><div><b id="fs"></b><span>of prompts sent to GPT-4o</span></div></div>
+</div>
+<div><svg id="chart" role="img" aria-label="Average score against cost for the router, a router that looks at difficulty only, and random choice"></svg>
+<p class="small soft">Each line starts at always GPT-4o mini and ends at always GPT-4o. Higher and further left is better.</p></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Try your own prompt</h2>
+<p>The router runs in this page. Your prompt is not sent anywhere, and no model is called. The slider above changes these choices too.</p>
+<div class="two">
+<div><label for="prompt">Prompt</label><textarea id="prompt"></textarea>
+<label for="pair" style="margin-top:12px">Models and prices</label><select id="pair"><option value="gpt">GPT-4o mini or GPT-4o (tested)</option><option value="claude">Claude Haiku 5.5 or Claude Opus 5.6 (not tested)</option></select></div>
+<div><div id="pick" role="status"><b>Loading the router</b><span id="load">8 MB to fetch</span></div><dl id="why"></dl></div>
+</div>
+<div id="samples"></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>The hard questions are not always the ones worth paying for</h2>
+<p>The router can tell when the cheap model will struggle. But the expensive model often struggles with the same prompts, so sending every hard prompt to it wastes money. What pays is knowing which kinds of question it does better on.</p>
+<div id="kinds"></div>
+<p class="small soft" style="margin-top:14px">Average score out of 100 on the test prompts. The last column is the share the balanced setting sent to GPT-4o. Within one kind of question, the router is only slightly better than chance at picking the right prompts.</p>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>It does not carry over to 2026 models without retraining</h2>
+<p>The same router was scored on 252 long, open questions answered by newer models. The prompts it would pay for gained about as much as the rest, so its choices were no better than chance. A router has to be trained on results from the two models you use.</p>
+<div class="scroll"><table><thead><tr><th>Cheap and expensive model</th><th>Score out of 5</th><th>Cost per 1,000</th><th>Gain where router pays</th><th>Gain elsewhere</th></tr></thead><tbody id="modern"></tbody></table></div>
+<p class="small soft" style="margin-top:14px">For the first pair the better move is no router at all: the cheap model scores nearly the same for about a twentieth of the cost. "Where router pays" is the 30% of prompts it rates highest.</p>
+</div></section>
+
+<section class="band"><div class="in two">
+<div><h2>How it decides</h2>
+<ul><li>It turns the prompt into 267 numbers: 256 for meaning and 11 for shape, such as length, digits and answer options.</li>
+<li>From those it estimates the expensive model's likely gain and what each answer will cost.</li>
+<li>It pays for the expensive model only when the gain, times what a right answer is worth to you, is more than the extra cost.</li></ul></div>
+<div><h2>What to keep in mind</h2>
+<ul><li>The answers date from 2024 to early 2025, and were scored by another AI model against a reference answer.</li>
+<li>Costs use $0.15 and $0.60 per million tokens for GPT-4o mini, and $2.50 and $10.00 for GPT-4o.</li>
+<li>The Claude option uses real prices, but its gains are guesses carried over from the GPT-4o pair.</li>
+<li>Data: <a href="https://huggingface.co/datasets/CARROT-LLM-Routing/SPROUT">SPROUT</a> and the <a href="https://huggingface.co/datasets/AutoBench/router-benchmark-2026-10">Autobench Router Benchmark</a> (CC BY 4.0). Word vectors: <a href="https://huggingface.co/minishlab/potion-base-8M">potion-base-8M</a> (MIT).</li></ul></div>
+</div></section>
+
+<script type="module">
+import { Encoder, Router } from "./router.js";
+const $ = id => document.getElementById(id), pct = v => Math.round(v * 100) + "%", score = v => (v * 100).toFixed(1);
+const usd = v => "$" + (v < 0.01 ? v.toFixed(5) : v.toFixed(3)), money = v => v < 0.995 ? (v * 100).toFixed(1) + " cents" : "$" + v.toFixed(2);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const PAIRS = { gpt: { cheap: "GPT-4o mini", expensive: "GPT-4o" }, claude: { cheap: "Claude Haiku 5.5", expensive: "Claude Opus 5.6", prices: { cheap: [0.1, 0.5], expensive: [4, 20] } } };
+const SAMPLES = ["What is the capital of Peru?",
+  "A patient has low sodium, high urine osmolality and normal volume status. Which diagnosis is most likely?\nA. Diabetes insipidus\nB. SIADH\nC. Addison's disease\nD. Primary polydipsia",
+  "Write a friendly email asking my landlord to fix a leaking tap.",
+  "Find all real x such that $\\sqrt{x+7} = x - 5$.",
+  "A bond pays a 6% coupon and trades above par. Which statement is true?\nA. Its yield is above 6%\nB. Its yield is below 6%\nC. Its yield is exactly 6%\nD. It cannot be determined",
+  "Give me three ideas for a rainy day with two kids in Wellington.",
+  "Summarise this in one sentence: The council will close the bridge for repairs from Monday to Friday next week, and buses will run on a detour.",
+  "Explain how a hash map handles collisions, with a short Python example."];
+const get = async url => { const r = await fetch(url); if (!r.ok) throw new Error(url); return r; };
+const [data, modern] = await Promise.all(["results.json", "modern.json"].map(async u => (await get(u)).json()));
+let router = null;
+const setting = () => data.settings[+$("worth").value], presets = Object.entries(data.presets);
+let exact = "quality";
+const worth = () => exact ? data.presets[exact].worth : setting()[0];
+const now = () => { if (exact) { const p = data.presets[exact]; return { sent: p.sent, q: p.quality, c: p.cost_share }; } const s = setting(); return { sent: s[1], q: s[2], c: s[3] }; };
+const nearest = w => data.settings.reduce((b, s, i) => Math.abs(Math.log(s[0] / w)) < Math.abs(Math.log(data.settings[b][0] / w)) ? i : b, 0);
+
+function chart() {
+  const svg = $("chart"), W = svg.clientWidth, H = svg.clientHeight, L = 34, R = 14, T = 26, B = 44, lo = .8, hi = .855;
+  const X = v => L + v * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const path = pts => "M" + pts.map(p => X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("L");
+  const a = data.always, start = [a.cheap.usd_per_1000 / a.expensive.usd_per_1000, a.cheap.quality], end = [1, a.expensive.quality], p = now();
+  const text = (x, y, s, cls = "", anchor = "start") => `<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}">${s}</text>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = [.80, .81, .82, .83, .84, .85].map(v => `<path d="M${L} ${Y(v)}H${W - R}" stroke="var(--line)"/>` + text(0, Y(v) + 4, Math.round(v * 100), "t")).join("")
+    + text(0, 14, "Average score out of 100", "t")
+    + [.25, .5, .75, 1].map(v => text(X(v), H - 22, pct(v), "t", v === 1 ? "end" : "middle")).join("") + text(W - R, H - 4, "Cost, as a share of always using GPT-4o", "t", "end")
+    + `<path d="${path([start, end])}" stroke="var(--soft)" stroke-width="2" stroke-dasharray="5 5" fill="none"/>`
+    + `<path d="${path(data.lines.difficulty.curve)}" stroke="var(--cheap)" stroke-width="2.5" fill="none"/>`
+    + `<path d="${path(data.lines.router.curve)}" stroke="var(--exp)" stroke-width="4" fill="none"/>`
+    + text(X(.66), Y(.8245), "Random choice", "t") + text(X(.44), Y(.8325), "Hardest first", "", "start")
+    + text(X(.17), Y(.8478), "This router")
+    + `<circle cx="${X(start[0])}" cy="${Y(start[1])}" r="5" fill="var(--ink)"/>` + text(X(start[0]) + 10, Y(start[1]) + 14, "Always GPT-4o mini")
+    + `<circle cx="${X(1)}" cy="${Y(end[1])}" r="5" fill="var(--ink)"/>` + text(X(1), Y(end[1]) - 14, "Always GPT-4o", "", "end")
+    + `<circle cx="${X(p.c)}" cy="${Y(p.q)}" r="9" fill="var(--exp)" stroke="var(--bg)" stroke-width="3"/>`;
+}
+function decide() {
+  if (!router) return;
+  const pair = PAIRS[$("pair").value], text = $("prompt").value, colour = u => `background:var(--${u === "cheap" ? "cheap" : "exp"})`;
+  $("samples").innerHTML = SAMPLES.map((s, i) => { const u = router.route(s, worth(), pair.prices).use; return `<button data-i="${i}"><span>${esc(s)}</span><i style="${colour(u)}">${pair[u]}</i></button>`; }).join("");
+  if (!text.trim()) { $("pick").style = "background:var(--ink);color:var(--bg)"; $("pick").innerHTML = "<b>Type a prompt</b><span>The choice appears here as you type.</span>"; $("why").innerHTML = ""; return; }
+  const d = router.route(text, worth(), pair.prices), extra = d.expensiveCost - d.cheapCost;
+  $("pick").style = colour(d.use);
+  $("pick").innerHTML = `<b>${pair[d.use]}</b><span>${d.use === "cheap" ? (d.gain <= 0.001 ? `${pair.expensive} is not expected to do better here.` : `The likely gain is too small for the extra cost.`) : `The likely gain is worth the extra cost.`}</span>`;
+  $("why").innerHTML = [[`Chance ${pair.cheap} gets it right`, pct(d.cheapSuccess)], [`Likely gain from ${pair.expensive}`, (Math.max(d.gain, 0) * 100).toFixed(1) + " points"],
+    [`Expected cost, ${pair.cheap}`, usd(d.cheapCost)], [`Expected cost, ${pair.expensive}`, usd(d.expensiveCost)],
+    ["Pays off if a right answer is worth", d.gain > 0.001 ? money(extra / d.gain) + " or more" : "no amount"]].map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("");
+}
+function update() {
+  const p = now();
+  $("worthText").textContent = money(worth()); $("fq").textContent = score(p.q); $("fe").textContent = score(data.always.expensive.quality); $("fc").textContent = pct(p.c); $("fs").textContent = pct(p.sent);
+  $("worth").setAttribute("aria-valuetext", money(worth()));
+  for (const b of $("presets").children) b.setAttribute("aria-pressed", b.dataset.p === exact);
+  chart(); decide();
+}
+$("presets").innerHTML = presets.map(([k]) => `<button data-p="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("");
+$("kinds").innerHTML = data.kinds.map(k => `<div class="kind"><b>${k.kind}</b><div class="bars">${[["cheap", "cheap", "GPT-4o mini"], ["expensive", "exp", "GPT-4o"]].map(([s, c, n]) => `<div class="bar"><i style="width:${k[s] * 62}%;background:var(--${c})"></i>${n} ${Math.round(k[s] * 100)}</div>`).join("")}</div><div class="n">${k.sent < .01 ? "under 1%" : pct(k.sent)}<span>sent to GPT-4o</span></div></div>`).join("");
+const NAMES = { "Gpt-5.6-luna": "GPT-5.6 Luna", "Gpt-5.6-sol": "GPT-5.6 Sol", "Deepseek-v4-flash-0731": "DeepSeek V4 Flash", "Gemma-4-31b-it": "Gemma 4 31B", "Claude-sonnet-5": "Claude Sonnet 5", "Qwen3.5-9b": "Qwen3.5 9B" };
+$("modern").innerHTML = modern.map(m => `<tr><td>${NAMES[m.cheap]}, ${NAMES[m.expensive]}</td><td>${m.cheap_score.toFixed(2)}, ${m.expensive_score.toFixed(2)}</td><td>$${m.cheap_usd_per_1000.toFixed(2)}, $${m.expensive_usd_per_1000.toFixed(2)}</td><td>${m.gain_where_router_pays.toFixed(2)}</td><td>${m.gain_elsewhere.toFixed(2)}</td></tr>`).join("");
+$("prompt").value = SAMPLES[1];
+$("worth").value = nearest(worth());
+$("worth").addEventListener("input", () => { exact = null; update(); });
+$("presets").addEventListener("click", e => { const p = e.target.dataset.p; if (p) { exact = p; $("worth").value = nearest(worth()); update(); } });
+$("prompt").addEventListener("input", decide); $("pair").addEventListener("change", decide);
+$("samples").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { $("prompt").value = SAMPLES[b.dataset.i]; decide(); $("prompt").scrollIntoView({ block: "center" }); } });
+const ro = new ResizeObserver(chart); ro.observe($("chart"));
+update();
+window.claude?.hot?.snapshot(() => ({ prompt: $("prompt").value, pair: $("pair").value, worth: $("worth").value, exact }));
+const restore = s => { if (s?.prompt === undefined) return; $("prompt").value = s.prompt; $("pair").value = s.pair; $("worth").value = s.worth; exact = s.exact; update(); };
+window.claude?.hot?.ready?.(restore);
+try {
+  const r = await get("model/embeddings.bin"), reader = r.body.getReader(), parts = []; let got = 0;
+  for (let c; !(c = await reader.read()).done;) { parts.push(c.value); got += c.value.length; $("load").textContent = (got / 1e6).toFixed(1) + " of 7.7 MB"; }
+  const [vocab, weights] = await Promise.all([get("model/vocab.txt").then(r => r.text()), get("model/router.json").then(r => r.json())]);
+  router = new Router(weights, new Encoder(vocab, await new Blob(parts).arrayBuffer()));
+  decide();
+} catch { $("pick").innerHTML = "<b>The router did not load</b><span>Reload the page to try again. The results on this page still work.</span>"; }
+</script>
+</body></html>

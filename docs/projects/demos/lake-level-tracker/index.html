@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>NZ lake level tracker</title>
+<meta name="claude:search" content="Interactive tracker of water levels in three New Zealand hydro lakes, Pūkaki, Tekapo and Hāwea, measured from Sentinel-2 satellite images since 2018. Pick a lake, drag through time or press play to watch the shoreline move on a satellite photo, and read the level chart. Also known as a reservoir level or lake storage monitor.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band">
+  <h1>Three hydro lakes, measured from space</h1>
+  <p>Satellite images show the shoreline creep in and out. This page turns that into a water level for each lake, on <b id="count"></b> days since 2018.</p>
+  <nav id="tabs" role="group" aria-label="Lake"></nav>
+</header>
+<main>
+  <section class="band stage">
+    <figure id="mapbox">
+      <canvas id="map" role="img"></canvas>
+      <figcaption id="mapnote"></figcaption>
+    </figure>
+    <div class="side">
+      <p id="day"></p>
+      <p id="level"></p>
+      <p id="extra"></p>
+      <div class="play">
+        <button id="play">Play</button>
+        <input id="when" type="range" min="0" step="1" aria-label="Date">
+      </div>
+      <div class="head">
+        <h2 id="charttitle"></h2>
+        <div id="modes" role="group" aria-label="Chart view">
+          <button data-m="all">All years</button><button data-m="season">Season by season</button>
+        </div>
+      </div>
+      <div id="chart"></div>
+      <p id="key"></p>
+    </div>
+  </section>
+  <section class="band tint">
+    <h2>How far to trust it</h2>
+    <div class="cols" id="trust"></div>
+  </section>
+  <section class="band">
+    <h2>How it works</h2>
+    <ol class="cols">
+      <li><b>Find the water.</b> Sentinel-2 passes every few days. Water is nearly black in shortwave infrared light and land is not, so each 20 m square is marked wet, dry or hidden by cloud.</li>
+      <li><b>Learn the order in which the shore floods.</b> Low ground floods first. Hundreds of images reveal the order for every square, so even a half-cloudy image shows how full the lake is.</li>
+      <li><b>Turn area into height.</b> Official gauge readings from 2018 to 2022 show what level goes with how much flooded shore. After that, the images are enough.</li>
+    </ol>
+  </section>
+  <section class="band tint">
+    <h2>What it cannot tell you</h2>
+    <ul id="limits"></ul>
+    <p class="src">Sources: Copernicus Sentinel-2 (via Element 84 on AWS). Laser survey: Mackenzie LiDAR 2015 and 2026, LINZ and Environment Canterbury, CC BY 4.0. Lake outlines: JRC Global Surface Water. Gauge records and storage curves: <a href="https://www.emi.ea.govt.nz/Environment/Datasets/HydrologicalModellingDataset">Electricity Authority, Hydrological Modelling Dataset</a>.</p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Projects · Preeti Verma</title>
+  <meta name="description" content="AI projects by Preeti Verma, most with a demo that runs in your browser: search, agents, vision, maps, MLOps and responsible AI." />
+  <meta property="og:title" content="AI projects · Preeti Verma" />
+  <meta property="og:description" content="Search, agents, vision, maps, MLOps and responsible AI. Most have a demo that runs in your browser." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2305070d'/><circle cx='30' cy='30' r='9' fill='%2322d3ee'/><circle cx='70' cy='50' r='9' fill='%238b5cf6'/><circle cx='30' cy='72' r='9' fill='%2322d3ee'/><path d='M30 30L70 50L30 72' stroke='%23e2e8f0' stroke-width='4' fill='none'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="hub.css" />
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="../"><span class="logo-mark">◆</span> preeti<span class="dim">.ai</span></a>
+    <div class="nav-actions">
+      <a class="btn ghost small" href="../">Resume</a>
+      <a class="btn ghost small" href="https://github.com/preetiv-ai" target="_blank" rel="noopener">GitHub ↗</a>
+      <button class="icon-btn" id="theme" aria-label="Toggle light or dark theme">◐</button>
+    </div>
+  </header>
+
+  <main>
+    <h1 class="hub-title">AI projects</h1>
+    <p class="hub-lede" id="lede"></p>
+
+    <section id="picks" aria-labelledby="picksTitle">
+      <h2 id="picksTitle">Start with these five</h2>
+      <div class="picks" id="picksGrid"></div>
+    </section>
+
+    <section id="all" aria-labelledby="allTitle">
+      <h2 id="allTitle">Everything</h2>
+      <div class="tools">
+        <input id="search" type="search" placeholder="Search projects, e.g. satellite, fairness, agents" autocomplete="off" aria-label="Search projects" />
+        <label class="only"><input type="checkbox" id="only" /> Only with a demo</label>
+      </div>
+      <div class="filters" id="cats" role="group" aria-label="Topic"></div>
+      <p class="muted count" id="count" role="status"></p>
+      <div id="list"></div>
+    </section>
+  </main>
+
+  <footer class="foot mono"><a href="credits.html">Data and photo credits</a></footer>
+
+  <dialog id="viewer" aria-labelledby="viewerTitle">
+    <div class="v-bar">
+      <button class="btn ghost small" id="close">← Back</button>
+      <strong id="viewerTitle"></strong>
+      <a class="btn ghost small" id="full" target="_blank" rel="noopener">New tab ↗</a>
+    </div>
+    <iframe id="frame" title="Demo" allow="microphone; camera; clipboard-write; fullscreen"></iframe>
+  </dialog>
+
+  <script src="projects.js"></script>
+  <script src="hub.js"></script>
+</body>
+</html>

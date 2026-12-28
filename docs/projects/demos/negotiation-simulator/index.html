@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Negotiation simulator</title>
+<meta name="claude:search" content="An interactive negotiation simulator. Neighbours sharing one river bargain over spring, summer and autumn water using strategies such as hardliner, mirror and learner. You pick a strategy for each side or play one yourself, step through every offer, see each side's score and the best possible deals, and compare strategies in a tournament. Blue river diagrams split between the parties. Also known as a bargaining or game theory simulation.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a24);--ink:light-dark(#10222e,#e8f0f4);--soft:light-dark(#4b5f6b,#a5b8c3);--line:light-dark(#d5dee3,#29404e);--deep:light-dark(#0b3d5c,#082c43);--wash:light-dark(#e6f1f7,#122a39);--p0:light-dark(#1f6fb5,#4a97dc);--p1:light-dark(#e0662b,#e0713a);--p2:light-dark(#2f9e6e,#2fa274)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,46px);line-height:1.05}h2{font-size:clamp(25px,3.4vw,34px);line-height:1.12;text-wrap:balance}h3{font-size:18px}
+.soft{color:var(--soft)}.lede{max-width:68ch;margin-top:10px}
+header{background:var(--deep);color:#fff}header .lede{margin-inline:auto;max-width:1240px}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:22px!important;align-items:end}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+select,button{font:inherit;font-size:16px;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px;width:100%}
+button{font-weight:600;cursor:pointer;width:auto}button.main{background:var(--p1);border-color:var(--p1);color:#1a0b03}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--p1);outline-offset:2px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--p0)}
+.seasons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,40px);margin-top:18px!important}
+.season svg{display:block;width:100%;height:150px}.season ul{list-style:none;margin:8px 0 0;padding:0;font-size:15px}
+.season li{display:flex;gap:8px;align-items:baseline;justify-content:space-between}.season li b{font-variant-numeric:tabular-nums}
+.key::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--c);margin-right:7px}
+.player{display:flex;gap:10px;align-items:center;margin-top:18px!important}.player input{flex:1}
+#say{font-size:19px;line-height:1.4;min-height:2.8em}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.wash{background:var(--wash)}
+.score{margin-top:16px}.score .top{display:flex;justify-content:space-between;gap:10px}.score .top b{font-size:22px;line-height:1.1}
+.track{position:relative;height:14px;border-radius:4px;background:light-dark(#cddfe9,#1e3b4d);margin-top:6px}.track i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--c)}
+.track u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+#chart{display:block;width:100%;height:360px;margin-top:10px}#chart text{font:13px "Hanken Grotesk",system-ui,sans-serif;fill:var(--soft)}#chart .strong{fill:var(--ink);font-weight:600}
+#tip{min-height:1.5em;font-size:14px}
+#hand{border:2px solid var(--p1);border-radius:8px;padding:18px;margin-top:20px!important}#hand .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px 24px;margin:10px 0}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+details{margin-top:20px!important}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}summary::before{content:"+";width:1.2em}details[open] summary::before{content:"\2013"}
+.wants{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px 40px}.wants label{grid-template-columns:7.5em 1fr 2.5em;align-items:center;font-weight:400;font-size:15px}
+.scroll{overflow-x:auto}table{border-collapse:separate;border-spacing:2px;width:100%;font-variant-numeric:tabular-nums}
+th{font-weight:600;font-size:14px;text-align:center;padding:6px 4px}th.name{text-align:left;white-space:nowrap;padding-right:10px}td{text-align:center;padding:9px 6px;border-radius:3px;font-size:15px;min-width:52px}
+.rank{display:grid;grid-template-columns:7.2em 1fr;gap:4px 10px;align-items:center;margin-top:14px}.rank .bar{display:flex;align-items:center;gap:8px}.rank .bar i{height:20px;border-radius:0 4px 4px 0;background:var(--p0);opacity:.55}.rank .top i{opacity:1}
+.styles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px 32px;margin-top:18px!important}
+[hidden]{display:none!important}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.seasons{gap:14px}.season svg{height:120px}.season li{font-size:14px;flex-wrap:wrap;gap:0 6px}#chart{height:310px}th.name{position:sticky;left:0;background:var(--bg)}.player button{padding:8px 10px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Negotiation simulator</h1>
+  <p class="lede">Neighbours share one river and must agree who gets the water in spring, summer and autumn. Nobody knows what the others care about. Pick how each side bargains, or play a side yourself.</p>
+  <div class="setup" id="setup"></div>
+</header>
+<main>
+<section class="band" aria-label="The negotiation">
+  <p id="say" aria-live="polite"></p>
+  <div class="seasons" id="seasons"></div>
+  <div class="player" id="player">
+    <button id="back" aria-label="Previous turn">Back</button>
+    <input type="range" id="step" min="0" value="0" aria-label="Turn">
+    <button id="next" aria-label="Next turn">Next</button>
+    <button id="play">Play</button>
+  </div>
+  <div id="hand" hidden></div>
+  <details id="edit"><summary>Change what each side cares about</summary><div class="wants" id="wants"></div></details>
+</section>
+<section class="band wash">
+  <div class="two">
+    <div><h3 id="chartTitle"></h3><svg id="chart" role="img"></svg><p id="tip" class="soft"></p></div>
+    <div><h3 id="scoreTitle">What this offer is worth</h3><div id="scores"></div><p id="verdict" style="margin-top:20px"></p><div id="guess" style="margin-top:20px"></div></div>
+  </div>
+</section>
+<section class="band">
+  <h2>Learning what the other side wants scored highest</h2>
+  <p id="tourText" style="margin:12px auto 26px;max-width:1240px;text-wrap:pretty"></p>
+  <div class="two">
+    <div><h3>Average score of each style (left) against each opponent (top)</h3><div class="scroll" style="margin-top:12px"><table id="cells"></table></div></div>
+    <div><h3>Average score across all opponents</h3><div id="ranks"></div>
+      <h3 style="margin-top:28px">Who survives if winners multiply</h3><p class="soft" style="font-size:15px">Share of the population after 300 generations, starting equal.</p><div id="evo"></div></div>
+  </div>
+</section>
+<section class="band wash">
+  <div class="two">
+    <div><h2>A small AI language model did worse than simple rules</h2><p style="margin-top:12px">Qwen2.5-1.5B-Instruct (4-bit) played 28 games, and Firm and Learner then took its seat in the same games. The model reached a deal in 50% of them, against 96% for Learner. More than a third of its replies broke the rules, such as asking for 44 units out of 10. This is a small model and a small sample, so read it as a first look.</p></div>
+    <div><h3>Average score in the same 28 games</h3><div class="rank"><span>Learner</span><span class="bar top"><i style="width:54%"></i><b>54</b></span><span>Firm</span><span class="bar"><i style="width:52%"></i><b>52</b></span><span>AI model</span><span class="bar"><i style="width:37%"></i><b>37</b></span></div></div>
+  </div>
+</section>
+<section class="band">
+  <h2>The styles</h2>
+  <div class="styles" id="styles"></div>
+  <p class="lede soft" style="margin-top:26px;margin-inline:auto;max-width:1240px">The farms and their needs are invented. Scores run from 0 (no water) to 100 (all of it), weighted by how much a side cares about each season. Each side takes turns to accept the offer on the table or replace it, and gets its fallback score if time runs out.</p>
+</section>
+</main>
+<script src="engine.js"></script>
+<script src="scenarios.js"></script>
+<script src="strategies.js"></script>
+<script src="results.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

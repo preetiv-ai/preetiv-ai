@@ -1,0 +1,40 @@
+:root{color-scheme:dark;--bg:#251a2e;--deep:#1a1121;--ink:#f7eff5;--soft:#c5b3c6;--line:#4b3a56;--over:#ff7d6b;--under:#4fb8d8;--near:#efe3ea;--hit:#f7eff5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sora,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(16px,calc((100vw - 1240px)/2),4vw)}
+.deep{background:var(--deep)}
+header.band{background:#6b2f5c;padding-block:clamp(20px,3vw,36px)}
+h1{font-size:clamp(28px,4vw,46px);line-height:1.08;margin:0 0 12px;max-width:34ch;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,31px);line-height:1.15;margin:0 0 12px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 10px}
+p{max-width:66ch;margin:0 0 14px}header p{margin:0}
+.note{font-size:14px;color:var(--soft)}.src{margin:32px 0 0;max-width:none}
+.stage{background:#140c1a;display:grid;grid-template-columns:minmax(0,1fr) 340px}
+#map{position:relative;height:min(80vh,860px);min-height:460px}
+#cv{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#wait{position:absolute;inset:45% 0 auto;text-align:center;margin:auto}
+button{font:600 16px/1 Sora,Arial,sans-serif;min-width:44px;min-height:44px;border:0;background:var(--ink);color:#251a2e;cursor:pointer}
+button:hover{background:#e5cfe0}
+:focus-visible{outline:3px solid #ffc3ba;outline-offset:2px}#cv:focus-visible{outline-offset:-3px}
+#zoom{position:absolute;right:16px;top:16px;display:grid;gap:2px;border-radius:6px;overflow:hidden}#zoom button{padding:0 8px}
+#key{position:absolute;left:16px;top:16px;background:#251a2ee6;border-radius:6px;padding:10px 12px;font-size:13px;display:grid;gap:4px}
+.k{display:inline-block;width:12px;height:12px;border-radius:3px;border:2px solid;margin-right:8px;vertical-align:-1px}.over{color:var(--over)}.near{color:var(--near)}.under{color:var(--under)}
+aside{padding:20px;background:var(--bg)}
+label{font-weight:600;display:block;margin-bottom:6px}
+#find{font:16px Sora,Arial,sans-serif;height:44px;padding:0 12px;border:0;border-radius:6px;background:var(--ink);color:#251a2e;width:100%}
+#card h3{font-size:26px;line-height:1.15;margin:20px 0 0}#card .big{font-size:46px;font-weight:700;line-height:1;margin:18px 0 4px;font-variant-numeric:tabular-nums}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:18px 0;border-top:1px solid var(--line);padding-top:14px}dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}dt{color:var(--soft)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(28px,5vw,72px);align-items:start}.wide{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+#plot{width:100%;height:480px;display:block}#plot text{fill:var(--soft);font-size:13px}#plot .name{fill:var(--ink);font-weight:600}#plot .grid{stroke:var(--line)}#plot .same{stroke:var(--ink);stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round}
+#plot circle.d{stroke:var(--bg);stroke-width:1.5;cursor:pointer}#plot circle.sel{fill:none;stroke:var(--ink);stroke-width:2;pointer-events:none}
+#ranges div{border-top:1px solid var(--line);padding:12px 0}#ranges strong{display:block;font-size:22px;line-height:1.3}
+.bars .row{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 5.5em;gap:12px;align-items:center;min-height:40px;font-size:15px}
+.bars i{display:block;height:16px;border-radius:0 4px 4px 0;background:#9a7ea6}.bars .best i{background:var(--over)}.bars b{font-variant-numeric:tabular-nums;text-align:right}
+input[type=range]{width:100%;height:44px;margin:0 0 8px;accent-color:var(--over)}
+#c-out strong{font-size:40px;line-height:1.1;display:block}
+#spots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:0 32px}
+#spots button{font-weight:400;font-size:15px;line-height:1.45;background:none;color:inherit;text-align:left;padding:14px 0;border-top:1px solid var(--line)}
+#spots button:hover strong{text-decoration:underline}#spots strong{display:block;font-size:19px}#spots span{color:var(--soft)}
+ul{margin:0;padding-left:1.1em}li{margin-bottom:12px;max-width:62ch}
+@media(max-width:860px){.stage,.two{grid-template-columns:minmax(0,1fr)}#map{height:66vh}#plot{height:400px}}
+@media(max-width:480px){.bars .row{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 4.8em;gap:8px}}

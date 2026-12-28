@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SHAP, LIME and counterfactuals</title>
+<meta name="claude:search" content="An interactive comparison of three ways to explain one machine-learning decision: SHAP, LIME and counterfactual explanations. Pick or edit a credit card customer and see all three explain the same prediction live, then read how they scored on faithfulness, stability and speed. Dark green header, white panels, coral and teal bars.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a18);--ink:light-dark(#10211e,#eaf3f0);--soft:light-dark(#566863,#a3b6b1);--line:light-dark(#d8e0dd,#294039);--up:light-dark(#d9472f,#e8604a);--down:light-dark(#008774,#1f9e8c);--track:light-dark(#eef2f0,#182c28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3,.fig{font-family:"Inter Tight",Inter,Helvetica,Arial,sans-serif;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,52px);max-width:19em}h2{font-size:clamp(26px,3vw,34px)}h3{font-size:20px}
+p{max-width:68ch}.soft{color:var(--soft)}.small{font-size:14px}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.green{background:#00463c;color:#fff}.green .lead{margin-top:16px;font-size:18px}.lead span{display:block;max-width:68ch}
+:focus-visible{outline:3px solid var(--up);outline-offset:2px}a{color:inherit}
+.months{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(28px,5vw,72px);margin-top:36px}
+.months h3{padding-bottom:10px;border-bottom:1.5px solid #ffffff59}
+.r{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;align-items:center;margin-top:14px}
+.r div{display:flex;align-items:center;gap:10px}.r i{height:30px;background:#e6f5c8;border-radius:0 4px 4px 0;flex:none}.r .real i{background:#fff}.r .bad i{background:#ff6f59}
+.r .fig{font-size:28px;font-weight:700}
+.green .note{margin-top:26px;color:#d3e4df}
+label{font-weight:600}select,button{font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--soft);border-radius:4px;min-height:44px;padding:6px 12px;max-width:100%}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ink)}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;margin-top:22px}.top label{display:grid;gap:4px}
+.try{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(28px,4vw,60px);margin-top:26px}
+.s{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;font-size:15px}.s label{font-weight:400}.s output{font-weight:600;font-variant-numeric:tabular-nums}
+.s input{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:var(--down)}
+.verdict{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;padding-bottom:18px;border-bottom:1px solid var(--line)}.verdict .fig{font-size:52px;font-weight:700;font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(24px,3vw,44px);margin-top:22px}
+.pair h3+p,.cf h3+p{margin-top:4px}
+.w{display:grid;grid-template-columns:minmax(0,1fr) 104px 40px;gap:8px;align-items:center;font-size:14px;min-height:31px;border-bottom:1px solid var(--line)}
+.w.first{font-weight:600}.w u{position:relative;height:14px;text-decoration:none;background:linear-gradient(var(--soft),var(--soft)) 50%/1.5px 100% no-repeat}
+.w i{position:absolute;top:0;height:14px}.w .up{left:50%;background:var(--up);border-radius:0 4px 4px 0}.w .dn{right:50%;background:var(--down);border-radius:4px 0 0 4px}
+.w b{font-weight:inherit;text-align:right;font-variant-numeric:tabular-nums}
+#shap,#lime{margin-top:8px}.opt{margin-top:14px;display:grid;gap:4px;font-size:15px}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:14px;font-size:14px;color:var(--soft)}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px}
+.cf{margin-top:30px;padding-top:22px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:14px 32px}
+.steps{list-style:none;padding:0;margin:12px 0 0;font-size:19px;line-height:1.4}.steps li{padding:8px 0;border-bottom:1px solid var(--line)}.steps b{white-space:nowrap}
+.scroll{overflow-x:auto;margin-top:20px}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:14px 18px 14px 0;border-bottom:1px solid var(--line)}th{font-weight:600}thead th{font-family:"Inter Tight",Inter,sans-serif;font-size:19px;border-bottom:1.5px solid var(--ink)}
+td .fig{display:block;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}td small{display:block;font-size:14px;color:var(--soft)}tbody th{width:34%}tbody th small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px)}.two p{margin-top:12px}
+.b{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;margin-top:14px}.b div{grid-column:1/-1;background:var(--track);height:18px;border-radius:0 4px 4px 0}.b i{display:block;height:100%;background:var(--down);border-radius:0 4px 4px 0}.b b{font-variant-numeric:tabular-nums}
+.pick dt{font-weight:600;margin-top:18px}.pick dd{margin:2px 0 0;max-width:68ch}ul{margin:12px 0 0;padding-left:1.1em}.lims li{margin-top:8px;max-width:68ch}
+@media(max-width:860px){.try{grid-template-columns:minmax(0,1fr)}.sl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px}}
+@media(max-width:640px){.months,.pair,.two,.cf{grid-template-columns:minmax(0,1fr)}.r{grid-template-columns:104px minmax(0,1fr)}
+.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack tbody th{width:auto;border:0;padding:0 0 6px}.stack td{border:0;padding:4px 0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:0 10px}.stack td::before{content:attr(data-l);font-weight:600;grid-row:1/3}.stack td .fig{font-size:21px}.stack td>*{grid-column:2}}
+@media(max-width:420px){.sl{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<section class="band green">
+  <h1>LIME blames one late month as much as two. The model doesn’t.</h1>
+  <p class="lead"><span>I asked three popular methods to explain the same model, which predicts who will miss their next credit card payment. This is how much each says being late now adds to the chance.</span></p>
+  <div class="months" id="months"></div>
+  <p class="note small">Percentage points, average of 150 customers each. “Real” means I set the customer to not late, asked the model again, and took the difference. SHAP measures from a mix of 100 other customers instead, so it sits a little lower.</p>
+</section>
+
+<section class="band">
+  <h2>Explain one customer three ways</h2>
+  <div class="top">
+    <label for="who">Start from<select id="who"></select></label>
+    <button id="reset">Undo my changes</button>
+  </div>
+  <div class="try">
+    <div class="sl" id="sliders"></div>
+    <div>
+      <div class="verdict" aria-live="polite"><span class="fig" id="chance"></span><span id="decision"></span></div>
+      <div class="pair">
+        <div><h3>SHAP</h3><p class="small soft">How far each factor moves this customer from the comparison group’s average.</p><div id="shap"></div>
+          <label class="opt" for="group">Compare with<select id="group"><option value="all">100 customers of all kinds</option><option value="paid">100 who paid on time</option></select></label></div>
+        <div><h3>LIME</h3><p class="small soft" id="limenote">Slopes of a straight-line copy, fitted on 5,000 invented customers.</p><div id="lime"></div>
+          <label class="opt" for="bins">Group values into ranges<select id="bins"><option value="1">Yes, as LIME does by default</option><option value="">No, use the raw numbers</option></select></label></div>
+      </div>
+      <p class="key"><span><i style="background:var(--up)"></i>Raises the chance of a missed payment</span><span><i style="background:var(--down)"></i>Lowers it</span><span>In percentage points. The largest is in bold.</span></p>
+      <div class="cf"><div><h3>Counterfactual</h3><p class="small soft">The smallest change that would clear this customer.</p><ul class="steps" id="cf"></ul><p id="after" style="margin-top:12px"></p></div>
+        <label class="opt" for="now" style="align-content:start">Allowed to change<select id="now"><option value="">Anything but age</option><option value="1">Only this month’s factors</option></select></label></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <h2>How they scored on the same 300 flagged customers</h2>
+  <table class="stack" style="margin-top:18px"><thead><tr><th></th><th>SHAP</th><th>LIME</th><th>Counterfactual</th></tr></thead><tbody id="score"></tbody></table>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="two">
+    <div><h2>A counterfactual can expire</h2>
+      <p>The smallest change lands just under the cutoff. I retrained the model on five fresh samples of the same customers. This is how often the advice still worked.</p>
+      <div id="expire"></div>
+      <p class="small soft" id="dicenote"></p></div>
+    <div><h2>The two bar charts often disagree</h2>
+      <p id="agree"></p><div id="agreebars"></div>
+      <p>LIME picked “Months late now” as the top factor for every one of the 300. A list that never changes doesn’t tell a customer much about their own case.</p></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="two">
+    <div><h2>Which one to use</h2><dl class="pick">
+      <dt>To check what a model relies on: SHAP</dt><dd>It told one late month from two, matched LIME or better on every test of blame, and gives the same answer each time. State who you compared with, because that changes the answer.</dd>
+      <dt>To tell a person what would change the decision: counterfactual</dt><dd>Limit it to things they can still change, leave a margin under the cutoff, and don’t promise that it will hold.</dd>
+      <dt>When SHAP is too slow: LIME</dt><dd>Look at how it groups each factor first. If most customers share one value, as with months late, its ranges can hide the step that matters.</dd></dl></div>
+    <div><h2>What this can’t tell you</h2><ul class="lims">
+      <li>This is one model and one dataset: about 30,000 card customers in Taiwan in 2005. Other models may give another order.</li>
+      <li>All three describe the model, not the world. “Pay more and you’ll be cleared” is about the model’s score, not about what causes missed payments.</li>
+      <li>The “remove the factors” test works much as SHAP does, so it leans SHAP’s way.</li>
+      <li>SHAP is exact here because there are only ten factors. With many more it has to sample too.</li>
+      <li>The counterfactual search tries fixed steps, up to three factors at once. A smaller change may sit between steps.</li></ul>
+      <p class="small soft">The model leaves out sex, education and marital status. Data: <a href="https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients">Default of Credit Card Clients</a>, I-Cheng Yeh, UCI.</p></div>
+  </div>
+</section>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), E = Engine(DATA), R = DATA.results, pts = v => Math.round(100 * v);
+const money = v => 'NT$' + v.toLocaleString('en'), pc = v => v + '%', mo = v => v === 1 ? '1 month' : v + ' months';
+const F = [['Credit limit', money], ['Age', v => v], ['Months late now', mo], ['Worst delay before', mo], ['Earlier months late', v => v + ' of 5'],
+  ['Limit used now', pc], ['Limit used before', pc], ['Last payment', money], ['Usual payment', money], ['Share of bills paid', pc]];
+const cash = [0, 300, 500, 1000, 1500, 2000, 3000, 4000, 5000, 7000, 10000, 15000, 20000, 30000, 50000, 100000], tens = [...Array(21).keys()].map(i => i * 5);
+const steps = [[10000, 20000, 30000, 50000, 80000, 100000, 150000, 200000, 250000, 300000, 400000, 500000, 750000, 1000000], [...Array(55).keys()].map(i => i + 21),
+  [0, 1, 2, 3, 4, 5, 6, 7, 8], [0, 1, 2, 3, 4, 5, 6, 7, 8], [0, 1, 2, 3, 4, 5], tens, tens, cash, cash, tens];
+
+// Header chart
+const say = (name, v, cls = '') => `<div class="r"><span>${name}</span><div class="${cls}"><i style="width:${v / 39 * 68}%"></i><span class="fig">${v.toFixed(0)}</span></div></div>`;
+$('months').innerHTML = [1, 2].map(k => { const r = R.late[k]; return `<div><h3>${k === 1 ? 'One month late' : 'Two months late'}</h3>${say('Real', r.real, 'real')}${say('SHAP', r.shap)}${say('LIME', r.lime, 'bad')}</div>`; }).join('');
+
+// Live customer
+let x, scales, timer;
+$('who').innerHTML = DATA.examples.map(([n], i) => `<option value="${i}">${n}</option>`).join('');
+$('sliders').innerHTML = F.map(([n], i) => `<div class="s"><label for="f${i}">${n}</label><output id="o${i}" for="f${i}"></output><input type="range" id="f${i}" min="0"></div>`).join('');
+function load() {
+  x = DATA.examples[$('who').value][1].slice();
+  scales = steps.map((s, i) => [...new Set([...s, x[i]])].sort((a, b) => a - b));
+  scales.forEach((s, i) => $('f' + i).max = s.length - 1);
+  show();
+}
+function bars(id, w) {
+  const most = Math.max(...w.map(Math.abs)), order = [...w.keys()].sort((a, b) => Math.abs(w[b]) - Math.abs(w[a]));
+  $(id).innerHTML = order.map((i, k) => { const v = pts(w[i]); return `<div class="w${k ? '' : ' first'}"><span>${F[i][0]}</span><u><i class="${w[i] > 0 ? 'up' : 'dn'}" style="width:${50 * Math.abs(w[i]) / most}%"></i></u><b>${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}</b></div>`; }).join('');
+}
+function explain() {
+  const p = E.chance(x), flagged = p >= DATA.cutoff;
+  bars('shap', E.shap(x, $('group').value).weights);
+  bars('lime', E.lime(x, {bins: !!$('bins').value}));
+  $('limenote').textContent = 'Slopes of a straight-line copy, fitted on 5,000 invented customers' + ($('bins').value ? '.' : '. Each is for one typical-sized step up in that factor.');
+  const c = flagged ? E.counterfactual(x, {onlyNow: !!$('now').value}) : null;
+  $('cf').innerHTML = c ? c.map((v, i) => v === x[i] ? '' : `<li>${F[i][0]}: ${F[i][1](x[i])} to <b>${F[i][1](v)}</b></li>`).join('') : '';
+  const past = c && c.some((v, i) => v !== x[i] && [3, 4, 6, 8, 9].includes(i));
+  $('after').textContent = !flagged ? 'Not needed: this customer is already under the cutoff.' : !c ? 'Nothing works. No change to these factors, up to three at once, clears this customer.'
+    : `The chance falls from ${pts(p)}% to ${pts(E.chance(c))}%.` + (past ? ' But this rewrites the past, so the customer can’t act on it. Try “Only this month’s factors”.' : '');
+}
+function show() {
+  const p = E.chance(x);
+  F.forEach(([, f], i) => { $('f' + i).value = scales[i].indexOf(x[i]); $('o' + i).textContent = f(x[i]); $('f' + i).setAttribute('aria-valuetext', f(x[i])); });
+  $('chance').textContent = pts(p) + '%';
+  $('decision').innerHTML = `chance of a missed payment. <b>${p >= DATA.cutoff ? 'Flagged' : 'Not flagged'}</b>, because the cutoff is ${pts(DATA.cutoff)}%.`;
+  clearTimeout(timer); timer = setTimeout(explain, 60);
+}
+F.forEach((_, i) => $('f' + i).addEventListener('input', e => {
+  x[i] = scales[i][e.target.value];
+  if (i === 3 || i === 4) { const o = 7 - i; if (!x[i]) x[o] = 0; else if (!x[o]) x[o] = 1; } // a worst delay needs a late month, and the reverse
+  show();
+}));
+$('who').addEventListener('change', load); $('reset').addEventListener('click', load);
+for (const id of ['group', 'bins', 'now']) $(id).addEventListener('change', explain);
+load(); clearTimeout(timer); explain();
+
+// Scores
+const a = R.agree, t = R.tools, c = R.cost, whole = v => Math.round(v) + '%';
+const rows = [
+  ['Blames factors that matter', `Swap its top three for other customers’ values. How far does the chance fall? Best possible is ${R.remove['best possible']}, three at random ${R.remove.random}.`,
+    [R.remove.shap.toFixed(1) + ' points', ''], [R.remove.lime.toFixed(1) + ' points', ''], ['–', 'It lists changes, not blame']],
+  ['Points to a way out', 'Can changing only its top factor clear the customer?', [whole(R.flip[1].shap), ''], [whole(R.flip[1].lime), ''], [whole(R.flip[1].counterfactual), 'The most any method could reach']],
+  ['Same answer twice', 'Asked ten times, how often are its top three the same?', [whole(R.again.shap[1]), `${whole(R.again.shap_new_comparison_group[1])} if the 100 comparison customers change`], [whole(R.again.lime[1]), `${whole(R.again.lime_500_samples[1])} with 500 samples instead of 5,000`], ['100%', 'It tries every step in order']],
+  ['Stays realistic', 'Share of the customers it invents that contradict themselves, such as a delay with no late month.', [whole(R.invented_impossible.shap), ''], [whole(R.invented_impossible.lime), ''], ['0%', 'My search skips them']],
+  ['Work per answer', 'Model predictions needed. All took under a tenth of a second.', [c['shap, exact'].predictions.toLocaleString('en'), ''], [c.lime.predictions.toLocaleString('en'), ''], ['About ' + (Math.round(c['counterfactual, exhaustive'].predictions / 100) * 100).toLocaleString('en'), 'Far more when it needs three changes']]];
+$('score').innerHTML = rows.map(([h, d, ...r]) => `<tr><th scope="row">${h}<small>${d}</small></th>${r.map(([v, s], i) => `<td data-l="${['SHAP', 'LIME', 'Counterfactual'][i]}"><span class="fig">${v}</span>${s ? `<small>${s}</small>` : ''}</td>`).join('')}</tr>`).join('');
+
+const bar = (n, v, most = 100) => `<div class="b"><span>${n}</span><b>${v}</b><div><i style="width:${parseFloat(v) / most * 100}%"></i></div></div>`;
+const T = k => t[k], lab = (n, k) => bar(`${n}, changes ${T(k).changed.toFixed(1)} factors`, whole(T(k).after_retraining));
+$('expire').innerHTML = lab('Smallest change', 'exhaustive') + lab('Smallest change with 5 points to spare', 'exhaustive, 5 points to spare') + lab('DiCE library, random search', 'dice random') + lab('DiCE library, genetic search', 'dice genetic');
+$('dicenote').textContent = `If only this month’s factors may change, ${whole(T('exhaustive, this month only').found)} of flagged customers have any way out. DiCE’s random search gave ${whole(T('dice random').impossible)} of customers a history that contradicts itself.`;
+$('agree').textContent = `Their top three share ${a.flagged.shared_of_3.toFixed(1)} factors on average, but the top one is often different.`;
+$('agreebars').innerHTML = bar('SHAP and LIME name the same top factor', whole(a.flagged.same_top)) + bar('The smallest change uses SHAP’s top factor', whole(a.cf_uses_shap_top)) + bar('The smallest change uses LIME’s top factor', whole(a.cf_uses_lime_top));
+}
+</script>
+</body>
+</html>

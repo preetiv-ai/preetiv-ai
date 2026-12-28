@@ -1,0 +1,126 @@
+{
+ "finding": "The check raised supported sentences from 45% to 61%",
+ "method": "30 questions from ASQA, a public set of questions with several correct answers, over 89,562 Wikipedia passages. Qwen3 1.7B, a very small model, wrote every report.",
+ "charts": [
+  {
+   "title": "Sentences their cited source supports",
+   "key": "support"
+  },
+  {
+   "title": "Known answers found in the report",
+   "key": "coverage"
+  }
+ ],
+ "rows": [
+  {
+   "name": "One search, then write",
+   "support": 0.464,
+   "coverage": 0.468
+  },
+  {
+   "name": "Agent, before the check",
+   "support": 0.451,
+   "coverage": 0.351
+  },
+  {
+   "name": "Agent, after the check",
+   "support": 0.609,
+   "coverage": 0.368,
+   "chosen": true
+  }
+ ],
+ "caveat": "With a model this small, the agent found fewer of the known answers than one big search over the same number of passages. A separate AI model judged support. It is strict: it accepted only 73% of sentences copied word for word. Claude has not been scored.",
+ "full": {
+  "questions": 30,
+  "systems": {
+   "once": {
+    "coverage": 0.4677777777777778,
+    "coverageRange": [
+     0.34555555555555556,
+     0.59
+    ],
+    "support": 0.463519313304721,
+    "supportRange": [
+     0.36134453781512604,
+     0.569377990430622
+    ],
+    "sentences": 233,
+    "wordsPerReport": 161,
+    "empty": 0
+   },
+   "quotes": {
+    "coverage": 0.2677777777777778,
+    "coverageRange": [
+     0.16666666666666669,
+     0.3761111111111111
+    ],
+    "support": 0.7317073170731707,
+    "supportRange": [
+     0.654320987654321,
+     0.806060606060606
+    ],
+    "sentences": 164,
+    "wordsPerReport": 109,
+    "empty": 0
+   },
+   "draft": {
+    "coverage": 0.3511111111111111,
+    "coverageRange": [
+     0.23444444444444443,
+     0.47333333333333333
+    ],
+    "support": 0.4514285714285714,
+    "supportRange": [
+     0.3389830508474576,
+     0.5611111111111111
+    ],
+    "sentences": 175,
+    "wordsPerReport": 95,
+    "empty": 0
+   },
+   "agent": {
+    "coverage": 0.36777777777777776,
+    "coverageRange": [
+     0.25666666666666665,
+     0.48000000000000004
+    ],
+    "support": 0.6090225563909775,
+    "supportRange": [
+     0.5,
+     0.7094594594594594
+    ],
+    "sentences": 133,
+    "wordsPerReport": 74,
+    "empty": 0
+   }
+  },
+  "agentMinusOnce": {
+   "coverage": -0.10000000000000003,
+   "coverageRange": [
+    -0.18888888888888888,
+    -0.013888888888888867
+   ],
+   "support": 0.14550324308625645,
+   "supportRange": [
+    -0.00917369760278558,
+    0.28078740157480314
+   ]
+  },
+  "agentMinusDraft": {
+   "coverage": 0.016666666666666663,
+   "coverageRange": [
+    0,
+    0.050000000000000044
+   ],
+   "support": 0.15759398496240606,
+   "supportRange": [
+    0.07624951569159233,
+    0.2521336553945249
+   ]
+  },
+  "cut": 53,
+  "rewritten": 3,
+  "passagesPerQuestion": 11.466666666666667,
+  "secondsPerQuestion": 86
+ }
+}

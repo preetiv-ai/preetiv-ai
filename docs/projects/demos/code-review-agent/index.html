@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Code-review agent</title>
+<meta name="claude:search" content="A tool that reviews a code change. Paste a diff or pick a sample, and it marks problems on the exact lines, with severity, an explanation and a suggested fix. Shows a white page with a numbered diff and red comment cards. Also shows a benchmark on real open-source bugs. An AI pull request reviewer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:wght@600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band">
+  <h1>Code-review agent</h1>
+  <p>Give it a change to some code. It marks the lines that will cause trouble and says why.</p>
+</header>
+<main>
+  <section class="band tool" aria-label="Review a change">
+    <div class="controls">
+      <label for="sample">Change to review</label>
+      <select id="sample"></select>
+      <button id="edit" type="button" aria-expanded="false" aria-controls="paste">Paste your own</button>
+      <button id="review" type="button" class="main">Review with Claude</button>
+      <button id="stop" type="button" hidden>Stop</button>
+    </div>
+    <div id="paste" hidden>
+      <label for="diff">Diff, as printed by <code>git diff</code></label>
+      <textarea id="diff" rows="10" spellcheck="false"></textarea>
+    </div>
+    <div id="keybox" hidden>
+      <label for="key">Claude API key. It stays in this tab and is sent only to Anthropic</label>
+      <input id="key" type="password" autocomplete="off">
+    </div>
+    <p id="status" role="status"></p>
+    <div id="summary"></div>
+    <div id="view"></div>
+  </section>
+  <section class="band results">
+    <h2 id="finding"></h2>
+    <div id="bars"></div>
+    <p id="caveat"></p>
+  </section>
+  <section class="band how">
+    <h2>How a review works</h2>
+    <ol>
+      <li><b>Number every line.</b> The diff is split into files and lines, so a comment can only land on a line that is really there.</li>
+      <li><b>Run fixed checks.</b> 15 rules catch things like committed passwords, SQL injection and leftover merge markers, with no AI.</li>
+      <li><b>Investigate.</b> Claude reads the change, opens related files, searches for callers, and records each problem it can explain. On this page it sees only the diff.</li>
+      <li><b>Try to disprove.</b> A second pass checks each comment against the code and drops the ones that don't hold up.</li>
+      <li><b>Post, if you ask.</b> Comments go on the pull request as one review. It never approves or blocks a merge.</li>
+    </ol>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('textarea').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b){e.value=b;for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))}})})</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+[
+ {
+  "id": "pigeon-valley",
+  "name": "Pigeon Valley",
+  "region": "Tasman",
+  "started": "2019-02-05",
+  "days": {
+   "before": "2019-02-04",
+   "after": "2019-02-19",
+   "year": "2020-02-09"
+  },
+  "reported": 2300,
+  "reported_by": "Fire and Emergency NZ investigation report, about",
+  "reported_link": "https://www.fireandemergency.nz/assets/Documents/Files/Pigeon-Valley-Fire-Investigation-Report-part-1.pdf",
+  "burned_ha": 1590,
+  "enclosed_ha": 1728,
+  "classes_ha": {
+   "Unburned or very low": 0,
+   "Low": 214,
+   "Moderate-low": 328,
+   "Moderate-high": 344,
+   "High": 704
+  },
+  "high_share": 0.443,
+  "median_dnbr": 0.595,
+  "median_rbr": 0.385,
+  "background_shift": 0.044,
+  "background_spread": 0.087,
+  "regained_after_a_year": 0.159,
+  "year_view_share": 1.0
+ },
+ {
+  "id": "lake-ohau",
+  "name": "Lake Ōhau",
+  "region": "Mackenzie Basin",
+  "started": "2020-10-04",
+  "days": {
+   "before": "2020-09-24",
+   "after": "2020-10-24",
+   "year": "2021-11-08"
+  },
+  "reported": 5043,
+  "reported_by": "Fire and Emergency NZ",
+  "reported_link": "https://www.fireandemergency.nz/incidents-and-news/news-and-media/lake-ohau-wildfire-investigation-completed/",
+  "burned_ha": 3481,
+  "enclosed_ha": 4637,
+  "classes_ha": {
+   "Unburned or very low": 1,
+   "Low": 556,
+   "Moderate-low": 1192,
+   "Moderate-high": 1218,
+   "High": 514
+  },
+  "high_share": 0.148,
+  "median_dnbr": 0.439,
+  "median_rbr": 0.38,
+  "background_shift": -0.079,
+  "background_spread": 0.125,
+  "regained_after_a_year": 0.874,
+  "year_view_share": 0.942
+ },
+ {
+  "id": "port-hills",
+  "name": "Port Hills",
+  "region": "Christchurch",
+  "started": "2024-02-14",
+  "days": {
+   "before": "2023-12-30",
+   "after": "2024-02-18",
+   "year": "2025-02-22"
+  },
+  "reported": 650,
+  "reported_by": "Fire and Emergency NZ, about",
+  "reported_link": "https://fireandemergency.nz/research-and-reports/operational-reviews-and-reports/2024-port-hills-fire-investigation-report-and-operational-review",
+  "burned_ha": 449,
+  "enclosed_ha": 481,
+  "classes_ha": {
+   "Unburned or very low": 0,
+   "Low": 46,
+   "Moderate-low": 87,
+   "Moderate-high": 148,
+   "High": 168
+  },
+  "high_share": 0.375,
+  "median_dnbr": 0.583,
+  "median_rbr": 0.405,
+  "background_shift": 0.103,
+  "background_spread": 0.119,
+  "regained_after_a_year": 0.938,
+  "year_view_share": 1.0
+ },
+ {
+  "id": "tongariro",
+  "name": "Tongariro",
+  "region": "Central Plateau",
+  "started": "2025-11-08",
+  "days": {
+   "before": "2025-10-17",
+   "after": "2025-11-16",
+   "year": "2026-11-16"
+  },
+  "reported": 2935,
+  "reported_by": "Department of Conservation",
+  "reported_link": "https://www.doc.govt.nz/news/media-releases/2025-media-releases/rahui-extended-across-tongariro-maunga-following-devastating-fire/",
+  "burned_ha": 2864,
+  "enclosed_ha": 2921,
+  "classes_ha": {
+   "Unburned or very low": 0,
+   "Low": 27,
+   "Moderate-low": 58,
+   "Moderate-high": 427,
+   "High": 2352
+  },
+  "high_share": 0.821,
+  "median_dnbr": 0.757,
+  "median_rbr": 0.566,
+  "background_shift": 0.017,
+  "background_spread": 0.062,
+  "regained_after_a_year": 0.382,
+  "year_view_share": 1.0
+ }
+]

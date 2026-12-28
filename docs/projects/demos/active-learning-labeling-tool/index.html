@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Active-learning labeling tool</title>
+<meta name="claude:search" content="A tool for labeling a pile of short texts with help from a small model that learns as you go. It shows one card at a time, picks the texts it is least sure about, tests itself on random check cards, and lets a person approve the rest in groups. Loads your own CSV or text and exports labels. White page with a large yellow card area. Also called text annotation, data labeling or human-in-the-loop tagging.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band">
+  <h1>Label the texts that teach the model most</h1>
+  <p id="intro"></p>
+  <nav><button id="new">Use my own texts</button><button id="restart">Start this pile again</button></nav>
+</header>
+
+<section id="setup" class="band" hidden>
+  <h2>Use my own texts</h2>
+  <div class="two">
+    <div>
+      <label for="paste">Paste one text per line, or a table with a header row</label>
+      <textarea id="paste" rows="8" spellcheck="false"></textarea>
+      <label for="file">Or open a file: .csv, .tsv, .txt, or a session saved here (.json)</label>
+      <input id="file" type="file" accept=".csv,.tsv,.txt,.json">
+    </div>
+    <div>
+      <label for="format">This is</label>
+      <select id="format"><option value="lines">One text per line</option><option value="table">A table (CSV or tab-separated)</option></select>
+      <div id="colbox" hidden><label for="column">Column with the text</label><select id="column"></select></div>
+      <label for="labels">Your labels, separated by commas (you can add more later)</label>
+      <input id="labels" type="text" autocomplete="off">
+      <p id="setupnote" class="note" role="status">Your texts stay in this browser. Nothing is uploaded.</p>
+      <div class="row"><button id="begin" class="main">Start labeling</button><button id="cancel">Cancel</button></div>
+      <p class="note">Starting replaces the pile that is open now. Save that session first if you want to keep it.</p>
+    </div>
+  </div>
+</section>
+
+<main class="desk band">
+  <div class="stage">
+    <div id="card" tabindex="-1" aria-live="polite"></div>
+    <div id="keys"></div>
+    <div class="row tools">
+      <button id="skip">Skip <kbd>S</kbd></button>
+      <button id="undo">Undo <kbd>Z</kbd></button>
+      <button id="auto">Answer 20 cards for me</button>
+      <form id="addform"><input id="addname" type="text" aria-label="New label" placeholder="New label" autocomplete="off"><button>Add</button></form>
+    </div>
+    <p id="autonote" class="note"></p>
+  </div>
+  <aside id="side"></aside>
+</main>
+
+<section class="band" id="approve">
+  <h2>Approve the easy ones in groups</h2>
+  <div class="row"><label for="target">Only offer labels that were right on check cards at least</label>
+    <select id="target"><option value="0.9">90% of the time</option><option value="0.95" selected>95% of the time</option><option value="0.99">99% of the time</option></select></div>
+  <div id="bulk"></div>
+</section>
+
+<section class="band" id="second">
+  <h2>Labels worth a second look</h2>
+  <p>You gave these labels, but a model trained on your other cards expects something else. Some will be slips, some will be the model's mistake.</p>
+  <div id="look"></div>
+</section>
+
+<section class="band" id="done">
+  <h2>Every label, and how it got there</h2>
+  <div class="row">
+    <select id="filter" aria-label="Show"><option value="all">All labels</option><option value="changed">Suggestions you changed</option><option value="check">Check cards</option><option value="bulk">Approved in a group</option></select>
+    <input id="search" type="search" placeholder="Search the texts" aria-label="Search the texts">
+  </div>
+  <div id="table"></div>
+  <h3>Save your work</h3>
+  <div class="row" id="exports">
+    <button data-x="csv" class="main">Labels as CSV</button><button data-x="jsonl">Labels as JSONL</button>
+    <button data-x="corrections">Changed suggestions</button><button data-x="session">Whole session</button><button data-x="copy">Copy CSV</button>
+  </div>
+  <p id="saved" class="note" role="status">The whole-session file holds your texts and answers. Open it here later to carry on.</p>
+</section>
+
+<section class="band" id="proof">
+  <h2>It saves labels when the labels are clear, and not when they are a matter of opinion</h2>
+  <p id="prooftext"></p>
+  <div id="charts"></div>
+  <h3>Why there are check cards</h3>
+  <p id="checktext"></p>
+  <div id="bars"></div>
+  <details><summary>All the numbers</summary><div class="scroll" id="numbers"></div></details>
+  <p class="note">Sample pile: 1,474 messages in 8 of the 77 topics in <a href="https://github.com/PolyAI-LDN/task-specific-datasets">Banking77</a> by PolyAI (CC BY 4.0), with topic names reworded. The tests also use the <a href="https://archive.ics.uci.edu/dataset/228/sms+spam+collection">SMS Spam Collection</a> and <a href="https://github.com/google-research/google-research/tree/master/goemotions">GoEmotions</a>.</p>
+</section>
+<script src="engine.js"></script>
+<script src="session.js"></script>
+<script src="sample.js"></script>
+<script src="results.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

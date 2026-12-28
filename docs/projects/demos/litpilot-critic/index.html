@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LitPilot critic agent</title>
+<meta name="claude:search" content="Marked-up summaries of research papers. LitPilot, a local AI agent, drafts a summary and a second critic agent challenges each sentence with a quote from the paper before it is saved. Pick a paper, press a sentence and read what the critic did. Includes test results on planted errors. White sheet on editor's blue.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band field">
+  <div class="wide">
+    <h1>A second agent checks every sentence before it is saved</h1>
+    <p class="lead">LitPilot summarizes a paper. The critic goes through the summary sentence by sentence and must quote the paper to rule on it. Press a sentence to see what happened.</p>
+    <div class="controls">
+      <label for="paper">Paper</label>
+      <select id="paper"></select>
+      <div class="switch" role="group" aria-label="Which summary">
+        <button id="v-own" type="button">LitPilot's own draft</button>
+        <button id="v-planted" type="button">Summary with planted errors</button>
+      </div>
+    </div>
+    <div class="desk">
+      <article class="sheet">
+        <p class="cite" id="cite"></p>
+        <ol id="sentences"></ol>
+        <p class="outcome" id="outcome"></p>
+      </article>
+      <section class="notes" id="notes" aria-live="polite"></section>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="band">
+    <div class="wide">
+      <h2 id="finding"></h2>
+      <p class="lead" id="test-note"></p>
+      <div class="charts">
+        <div><h3>Planted errors caught (higher is better)</h3><div id="caught"></div></div>
+        <div><h3>Correct sentences challenged (lower is better)</h3><div id="alarms"></div></div>
+      </div>
+      <h3>Errors caught, by type</h3>
+      <div id="kinds"></div>
+    </div>
+  </section>
+  <section class="band tint">
+    <div class="wide two">
+      <div>
+        <h2>What it takes to be saved</h2>
+        <ol class="steps">
+          <li><b>Numbers.</b> Plain code looks up every number. One that is nowhere in the paper is challenged at once.</li>
+          <li><b>Evidence.</b> The critic searches the paper, then accepts or challenges the sentence. Either way it must copy a quote, and code checks that the quote is really there.</li>
+          <li><b>Second look.</b> The critic asks itself if the objection matters, so harmless rewording gets through. An objection to a wrong number always stands.</li>
+          <li><b>Answer.</b> LitPilot corrects the sentence, defends it with its own quote, or drops it. A corrected sentence is checked again.</li>
+          <li><b>Save.</b> The summary is saved only if every sentence was cleared. If the agents still disagree, it waits for you.</li>
+        </ol>
+      </div>
+      <div>
+        <h2>Run it on your own papers</h2>
+        <p>It runs on your computer with <a href="https://ollama.com">Ollama</a>. No key, no cost, and papers stay with you.</p>
+<pre><code>ollama pull qwen3.5:4b
+pip install -e ".[pdf]"
+litpilot add paper.pdf
+litpilot list
+litpilot decide 1</code></pre>
+        <p>To check a summary you already have, use <code>litpilot check paper.pdf summary.txt</code>.</p>
+      </div>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wide">
+      <h2>What this doesn't show</h2>
+      <ul class="limits" id="limits"></ul>
+      <p class="small">The papers are open access under CC BY, from PubMed Central. The summaries with planted errors were written by Claude for this test.</p>
+    </div>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

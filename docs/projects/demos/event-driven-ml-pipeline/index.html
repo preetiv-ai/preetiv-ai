@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Event-driven re-scoring</title>
+<meta name="claude:search" content="An interactive explainer of an event-driven machine learning pipeline built on Redis Streams. You pick a real shop customer and a schedule, add orders on a chart, and see where the saved prediction drifts from the up-to-date one. Below, bars compare schedules by accuracy and work, a crash test and response times. White page with a large orange-red chart and condensed black headlines.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#120d0b,#fbf3ef);--soft:light-dark(#665b56,#b9aaa3);--line:light-dark(#e2dad6,#3a2f2a);--red:light-dark(#ff4a1c,#d63c14);--track:light-dark(#f4eeeb,#241b17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",Arial,sans-serif;font-weight:800;line-height:1.03;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,52px);max-width:21em}h2{font-size:clamp(28px,3.4vw,40px)}h3{font-size:17px}
+p{max-width:66ch}h1+p,h2+p{margin-top:12px}.small{font-size:14px;color:var(--soft)}a{color:inherit}
+.band{padding-block:clamp(26px,3.6vw,52px);padding-inline:max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.top{padding-bottom:0}
+.controls{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;margin-top:22px}
+label,legend{font-weight:600;padding:0}label.pick{display:grid;gap:4px}
+select,button{font:inherit;font-weight:600;color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);border-radius:3px;min-height:44px;padding:6px 14px}
+button{cursor:pointer}button:hover:enabled{background:var(--ink);color:var(--bg)}button:disabled{opacity:.4;cursor:default}
+fieldset{border:0;margin:0;padding:0}.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}.seg span{display:flex;align-items:center;min-height:44px;padding:6px 14px;border:1.5px solid var(--ink);border-radius:3px}
+.seg input:checked+span{background:var(--ink);color:var(--bg)}.seg input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+#chart{display:block;width:100%;height:clamp(290px,42vh,400px);cursor:crosshair;touch-action:pan-y;margin-top:14px}
+svg text{font:600 14px "Instrument Sans",Helvetica,Arial,sans-serif;fill:var(--ink)}
+.under{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px 48px;padding-inline:max(5vw,16px,calc(50% - 620px))}.under>*{margin:0}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--red)}.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.facts b,.big{display:block;font:800 44px/1 "Sofia Sans Condensed","Arial Narrow",Arial,sans-serif;font-variant-numeric:tabular-nums}.facts span{font-size:14px;display:block;margin-top:4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,5vw,72px)}
+.plans{margin-top:22px;display:grid;gap:0}.plan{display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr));gap:20px;padding:12px 0;border-top:1px solid var(--line);align-items:center}.plan.head{font-size:14px;color:var(--soft);border:0;align-items:end;padding-top:0}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 66px;gap:10px;align-items:center}.bar div{background:var(--track);height:20px;border-radius:0 4px 4px 0}.bar i{display:block;height:100%;background:var(--red);border-radius:0 4px 4px 0}.bar b{font-variant-numeric:tabular-nums}
+.plan.ours{background:linear-gradient(var(--track),var(--track));box-shadow:-12px 0 var(--track),12px 0 var(--track)}.plan.ours .bar div{background:var(--bg)}
+.crash{display:grid;gap:14px;margin-top:22px}.crash .bar{margin-top:4px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:22px}.steps div{border-top:4px solid var(--red);padding-top:12px}.steps p{margin-top:6px}
+.speed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:22px}
+.red{background:var(--red);color:#120d0b}.red .small,.red a{color:inherit}ul{margin:14px 0 0;padding-left:1.1em}li{margin-top:8px;max-width:72ch}
+@media(max-width:900px){.under,.two{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.plan{grid-template-columns:minmax(0,1fr);gap:6px}.plan.head{display:none}.plan .bar::before{content:attr(data-l);grid-column:1/-1;font-size:14px;color:var(--soft)}.facts b,.big{font-size:36px}}
+@media(max-width:460px){.steps,.speed{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<section class="band top">
+  <h1>Scoring only when something happens misses the customers who go quiet</h1>
+  <p>This model predicts whether a shop customer will order again within 30 days. The orange shape is what it would say if asked that day. The line is the score on file, which changes only when the schedule says so.</p>
+  <div class="controls">
+    <label class="pick" for="who">Customer<select id="who"></select></label>
+    <fieldset><legend>Work out a new score</legend><div class="seg" id="plans"></div></fieldset>
+  </div>
+</section>
+<svg id="chart" role="img" aria-label="Chart of the up-to-date score and the score on file over 180 days. Use the day slider below to read any day."></svg>
+<section class="band under" style="padding-top:12px">
+  <div>
+    <label for="day" id="dayText"></label>
+    <input type="range" id="day" min="0" max="180" value="120">
+    <div class="btns"><button id="add"></button><button id="undo">Undo</button></div>
+    <p class="small" style="margin-top:10px">Real customers, May to November 2011, picked by rule. “Goes quiet” is the biggest fall among regulars who stopped early. Solid triangles are orders, hollow ones are returns. Click the chart to add an order.</p>
+  </div>
+  <div class="facts" aria-live="polite">
+    <div><b id="f1"></b><span>of days the score on file was wrong by 10 points or more</span></div>
+    <div><b id="f2"></b><span>scores worked out in 180 days</span></div>
+    <div><b id="f3"></b><span>biggest gap, in points</span></div>
+  </div>
+</section>
+
+<section class="band">
+  <h2>Adding timers fixes it for a sixth of the nightly work</h2>
+  <p>The same schedules over <span id="nAsk"></span> moments the model never trained on. Accuracy lost is the drop in AUC, the chance that a customer who ordered again was ranked above one who didn’t, compared with always asking afresh.</p>
+  <div class="plans" id="table"></div>
+  <p class="small" style="margin-top:14px" id="tableNote"></p>
+</section>
+
+<section class="band" style="padding-top:0"><div class="two">
+  <div>
+    <h2>Killing a worker every 0.3 seconds left no wrong scores</h2>
+    <p id="crashText"></p>
+    <div class="crash" id="crash"></div>
+    <p class="small" style="margin-top:14px">Customers with a wrong or missing score at the end. Three runs of this pipeline, one of each simpler design.</p>
+  </div>
+  <div>
+    <h2>A new score lands about a millisecond after the event</h2>
+    <p id="speedText"></p>
+    <div class="speed" id="speed"></div>
+    <p class="small" style="margin-top:18px">Four processor cores, with Redis on the same machine. Across a network, add the travel time.</p>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0">
+  <h2>How it stays right</h2>
+  <div class="steps">
+    <div><h3>Wait in line</h3><p>Each order or return joins a Redis stream. It stays there until its score is saved, so a crash loses nothing.</p></div>
+    <div><h3>Record once</h3><p>Events are stored by id. Sending one twice, or late, gives the same history as sending it once, on time.</p></div>
+    <div><h3>Save and tick off together</h3><p>The score, the next timer and the finished event change in one step. An older score can never replace a newer one.</p></div>
+    <div><h3>Set a timer</h3><p>If nothing else happens, the customer is scored again after 1, 2, 4, 7 days and so on, up to 180.</p></div>
+  </div>
+</section>
+
+<section class="band red">
+  <h2>Before you rely on this</h2>
+  <ul>
+    <li>One shop and one model. The gap depends on how fast your own scores age.</li>
+    <li>A weekly batch costs about the same as events and timers here, and is as good at random moments. It falls behind right after an order.</li>
+    <li>The timer days were set by hand, not tuned.</li>
+    <li>Redis was killed and restarted, but its disk was never lost. That needs a second copy of Redis.</li>
+  </ul>
+  <p class="small" style="margin-top:16px">Orders: <a href="https://archive.ics.uci.edu/dataset/502/online+retail+ii">Online Retail II</a>, Daqing Chen, UCI Machine Learning Repository, CC BY 4.0, summarised to one row per order or return.</p>
+</section>
+<script src="engine.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), E = Engine, D = DATA, DAYS = 180;
+const PLANS = [['event', 'On events'], ['timer', 'On events and timers'], ['night', 'Every night'], ['week', 'Every week']];
+const fmt = n => Math.round(n).toLocaleString('en-NZ'), at = d => D.start + d * E.DAY;
+const pc = p => Math.round(p * 100) + '%';
+let state = {who: 0, plan: 'event', day: 120, added: []}, view;
+
+$('who').innerHTML = D.people.map((p, i) => `<option value="${i}">${p.name}</option>`).join('');
+$('plans').innerHTML = PLANS.map(([v, t]) => `<label><input type="radio" name="plan" id="plan-${v}" value="${v}"><span>${t}</span></label>`).join('');
+
+function work() {
+  const base = D.people[state.who].events, orders = base.filter(e => !e[2]);
+  const usual = orders.reduce((s, e) => s + e[1], 0) / orders.length;
+  // Added orders land at midday.
+  const events = [...base, ...state.added.map(d => [at(d) + E.DAY / 2, usual, 0])].sort((a, b) => a[0] - b[0]);
+  const first = events[0][0], end = at(DAYS), score = t => t < first ? null : E.score(MODEL, E.features(events, t));
+  const updates = E.moments(events, state.plan, D.checks, at(0), end).filter(t => t >= first).map(t => [t, score(t)]);
+  const file = t => { let s = null; for (const u of updates) { if (u[0] > t) break; s = u[1]; } return s; };
+  // Look twice a day, and at each event.
+  const times = [...Array(DAYS * 2 + 1).keys()].map(i => at(i / 2)).concat(events.map(e => e[0]).filter(t => t > at(0) && t < end)).sort((a, b) => a - b);
+  const fresh = times.map(t => [t, score(t)]);
+  const gaps = [...Array(DAYS).keys()].map(d => { const t = at(d + .5), a = score(t); return a === null ? null : Math.abs(a - (file(t) ?? 0)); }).filter(g => g !== null);
+  view = {events, usual, fresh, updates, score, file, gaps, scorings: updates.filter(u => u[0] >= at(0)).length};
+}
+
+function draw() {
+  const svg = $('chart'), W = svg.clientWidth, H = svg.clientHeight, foot = 34, top = 14;
+  if (!W) return;
+  const x = t => (t - at(0)) / (DAYS * E.DAY) * W, y = p => top + (1 - p) * (H - foot - top), base = H - foot;
+  const pts = view.fresh.filter(f => f[1] !== null);
+  const area = `M${x(pts[0][0])},${base}` + pts.map(f => `L${x(f[0]).toFixed(1)},${y(f[1]).toFixed(1)}`).join('') + `L${W},${base}Z`;
+  let line = '', last = null;
+  for (const [t, p] of view.updates) {
+    const X = Math.max(0, x(t)).toFixed(1), Y = y(p).toFixed(1);
+    line = last === null || t <= at(0) ? `M${X},${Y}` : line + `H${X}V${Y}`;
+    last = p;
+  }
+  line += `H${W}`;
+  const marks = view.events.filter(e => e[0] >= at(0)).map(e => `<path d="M${x(e[0])},${base + 4}l5,9h-10z" fill="${e[2] ? 'none' : 'var(--ink)'}" stroke="var(--ink)"/>`).join('');
+  const X = x(at(state.day)), f = view.file(at(state.day)), s = view.score(at(state.day)), side = X > W - 190 ? 'end' : 'start', off = side === 'end' ? -12 : 12;
+  const near = f !== null && Math.abs(y(f) - y(s)) < 44;
+  const fy = f === null ? 0 : near ? Math.min(y(f), y(s)) - 32 : y(f) - 12, sy = near ? fy + 20 : y(s) - 12;
+  const tag = (Y, t) => `<text x="${X + off}" y="${Math.max(16, Y)}" text-anchor="${side}" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">${t}</text>`;
+  svg.innerHTML = `<path d="${area}" fill="var(--red)"/>` +
+    [0, .5, 1].map(p => `<path d="M0,${y(p)}H${W}" stroke="var(--ink)" stroke-opacity="${p ? .16 : 1}"/>`).join('') +
+    [.5, 1].map(p => `<text x="${W - 6}" y="${y(p) + 15}" text-anchor="end" style="font-weight:400">${pc(p)}</text>`).join('') +
+    `<path d="${line}" fill="none" stroke="var(--ink)" stroke-width="3"/>${marks}` +
+    `<path d="M${X},${top}V${base}" stroke="var(--ink)" stroke-dasharray="3 4"/>` +
+    (f === null ? tag(y(.1), 'Not a customer yet') : `<circle cx="${X}" cy="${y(s)}" r="6" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/><circle cx="${X}" cy="${y(f)}" r="6" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>` +
+      tag(Math.max(16, fy), `On file ${pc(f)}`) + tag(near ? Math.max(36, sy) : sy, `Up to date ${pc(s)}`)) +
+    [0, 60, 120].map(d => `<text x="${Math.max(6, x(at(d)))}" y="${H - 4}" style="font-weight:400">${d ? 'Day ' + d : 'Day 0'}</text>`).join('');
+}
+
+function show() {
+  work(); draw();
+  $('who').value = state.who; $('plan-' + state.plan).checked = true; $('day').value = state.day;
+  $('dayText').textContent = `Day ${state.day}`;
+  $('add').textContent = `Add a £${fmt(view.usual)} order on day ${state.day}`;
+  $('add').disabled = state.added.includes(state.day); $('undo').disabled = !state.added.length;
+  $('f1').textContent = pc(view.gaps.filter(g => g >= .1).length / view.gaps.length);
+  $('f2').textContent = view.scorings;
+  $('f3').textContent = Math.round(Math.max(...view.gaps) * 100);
+}
+const set = part => { state = {...state, ...part}; show(); };
+$('who').onchange = e => set({who: +e.target.value, added: []});
+$('plans').onchange = e => set({plan: e.target.value});
+$('day').oninput = e => set({day: +e.target.value});
+$('add').onclick = () => set({added: [...state.added, state.day]});
+$('undo').onclick = () => set({added: state.added.slice(0, -1)});
+const dayAt = e => Math.max(0, Math.min(DAYS, Math.floor(e.offsetX / $('chart').clientWidth * DAYS)));
+$('chart').onpointermove = e => { if (e.pointerType === 'mouse' && dayAt(e) !== state.day) set({day: dayAt(e)}); };
+$('chart').onclick = e => { const day = dayAt(e); set({day, added: state.added.includes(day) ? state.added : [...state.added, day]}); };
+
+const [after, random] = D.policies.uses, get = (u, n) => u.policies.find(p => p.name === n);
+$('nAsk').textContent = fmt(after.asked + random.asked);
+const rows = [['Events only', 'On events'], ['Events and timers', 'On events and timers'], ['Weekly batch', 'Every week'], ['Nightly batch', 'Every night']];
+const most = Math.max(...rows.map(r => get(random, r[0]).scorings)), worst = .04;
+const bar = (label, w, text) => `<div class="bar" data-l="${label}"><div><i style="width:${Math.max(0, w) * 100}%"></i></div><b>${text}</b></div>`;
+const heads = ['Scores worked out in 131 days', 'Accuracy lost at a random moment', 'Accuracy lost a minute after an order'];
+$('table').innerHTML = `<div class="plan head"><span></span>${heads.map(h => `<span>${h}</span>`).join('')}</div>` + rows.map(([n, t]) => {
+  const r = get(random, n), a = get(after, n), loss = p => Math.max(0, -p.change);
+  return `<div class="plan${n === 'Events and timers' ? ' ours' : ''}"><b>${t}</b>${bar(heads[0], r.scorings / most, fmt(r.scorings))}${bar(heads[1], loss(r) / worst, loss(r).toFixed(3))}${bar(heads[2], loss(a) / worst, loss(a).toFixed(3))}</div>`;
+}).join('');
+const range = p => p.range.map(v => Math.abs(v).toFixed(3)).reverse().join(' to ');
+$('tableNote').textContent = `Always fresh scores ${random.policies[0].auc.toFixed(3)} at a random moment and ${after.policies[0].auc.toFixed(3)} after an order. 0.5 is guessing. The 95% range for the ${(-get(random, 'Events only').change).toFixed(3)} loss is ${range(get(random, 'Events only'))}. Losses of 0.001 or less are too small to matter.`;
+
+const C = D.chaos, ours = C.runs.filter(r => r.design === 'This pipeline'), names = {'No check for repeats': 'Same, but no check for repeated events', 'Ticked off before scoring': 'Events ticked off before they are scored'};
+$('crashText').textContent = `${fmt(C.events)} real orders and returns in random order, ${fmt(C.repeats)} of them sent twice, plus ${C.broken} broken ones. Redis itself was killed once too.`;
+$('crash').innerHTML = [['This pipeline', Math.max(...ours.map(r => r.wrong))], ...C.runs.slice(ours.length).map(r => [names[r.design], r.wrong])]
+  .map(([n, w]) => `<div><h3>${n}</h3>${bar('', w / 1200, fmt(w)).replace(' data-l=""', '')}</div>`).join('');
+const S = D.speed, fast = S.respond.at(-1), ratio = S.drain.at(-1);
+$('speedText').textContent = `At a steady ${fmt(fast.asked_rate)} events a second with two workers. Workers can be added while it runs.`;
+$('speed').innerHTML = [[Math.round(fast.p50_ms) + ' ms', 'typical wait for the new score'], [Math.round(fast.p99_ms) + ' ms', '99 in 100 are at least this quick'], [fmt(Math.round(ratio.events_per_second / 100) * 100), `events a second at most, with ${ratio.workers} workers`]]
+  .map(([b, t]) => `<div><b class="big">${b}</b><span>${t}</span></div>`).join('');
+
+const size = new ResizeObserver(() => view && draw()); size.observe($('chart'));
+const hot = window.claude?.hot, start = d => { if (d?.plan) state = {...state, ...d}; show(); };
+hot?.snapshot?.(() => state);
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>

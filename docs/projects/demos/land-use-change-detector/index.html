@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NZ land-use change</title>
+<meta name="claude:search" content="An interactive satellite map of land-use change between Taupō and Rotorua, New Zealand, from 1991 to 2021. Move the year slider, switch between satellite, land type and change layers, zoom in, and click any spot to see its history. Dark forest-green map viewer above pale chart and photo sections. Similar to a Landsat time-lapse or land-cover change viewer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band">
+  <div class="wrap top">
+    <h1>28,100 hectares of forest became farmland</h1>
+    <p>Between Taupō and Rotorua, from 2001 to 2021, as read from Landsat images by a machine-learning model. Trees that were felled and replanted are kept apart, because that land is still forestry.</p>
+  </div>
+  <div class="wrap viewer">
+    <div class="map">
+      <canvas id="map" width="1600" height="1650" tabindex="0" aria-label="Map of the study area. Click a spot to see its history. Use arrow keys to move and plus or minus to zoom."></canvas>
+      <p id="status" role="status">Loading maps</p>
+      <div class="zoom"><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button></div>
+    </div>
+    <div class="side">
+      <div class="layers" role="group" aria-label="Map layer">
+        <button id="layer-photo" aria-pressed="false">Satellite</button>
+        <button id="layer-class" aria-pressed="false">Land type</button>
+        <button id="layer-change" aria-pressed="true">Change</button>
+      </div>
+      <div class="years">
+        <label for="year">Year <output id="year-now" for="year">2021</output></label>
+        <input id="year" type="range" min="0" max="5" step="1" value="5">
+        <div class="ticks" id="ticks"></div>
+        <button id="play">Play the years</button>
+      </div>
+      <ul id="key"></ul>
+      <section aria-live="polite">
+        <h2 id="spot-title">History of one spot</h2>
+        <ol id="history"></ol>
+        <p id="spot-note"></p>
+      </section>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="band pale">
+    <div class="wrap two">
+      <div>
+        <h2>Most of the change came after 2006</h2>
+        <p>Forest that became farmland, by the map in which it first shows as farmland for good.</p>
+        <div id="bars" class="bars"></div>
+        <p class="small">In 2016 the state-owned farmer Landcorp <a href="https://www.rnz.co.nz/news/political/298251/landcorp-confirms-forest-to-dairy-backdown">scaled back</a> its forest-to-dairy work on the Wairakei Estate, inside this area.</p>
+      </div>
+      <div>
+        <h2>What happened to the land, 2001 to 2021</h2>
+        <p>Patches smaller than about 1 hectare are left out.</p>
+        <div id="kinds" class="bars"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Checked against aerial photos: 94% right</h2>
+      <p class="lead">Claude, an AI model, judged 230 random spots from aerial photos taken around 2001 and 2021, without seeing the map's answer. No land surveyor has checked them. The overall score is weighted by area, with a 95% range of 90% to 97%.</p>
+      <div class="facts">
+        <p><strong>90%</strong> of the mapped forest-to-farmland area was right</p>
+        <p><strong>84%</strong> of the real forest-to-farmland area was found</p>
+        <p><strong>25,400 to 34,800 ha</strong> is the likely true amount, judging from the photos</p>
+      </div>
+      <div id="pairs" class="pairs"></div>
+    </div>
+  </section>
+
+  <section class="band pale">
+    <div class="wrap two">
+      <div>
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li><b>Clean pictures.</b> 23 summer Landsat scenes become six pictures with clouds removed. Colours are matched between satellites on land that did not change.</li>
+          <li><b>One model.</b> Gradient-boosted trees learn five land types from 2021 label maps, then read every year.</li>
+          <li><b>One story per spot.</b> A Viterbi step picks the most likely sequence of land types. A felled block that grows trees again counts as forestry, not as change.</li>
+        </ol>
+        <p>Comparing two single-year maps, without the third step, scores 89%, and only 80% of its forest-to-farmland area is right.</p>
+      </div>
+      <div>
+        <h2>Limits</h2>
+        <ul>
+          <li>Land felled just before 2021 is marked "next use unknown". Some of it will be farmland by now.</li>
+          <li>Farmland to forest is the weakest change: 23 of 30 checked spots were right. Several were already trees in 2001.</li>
+          <li>Forest covers both pine plantations and native bush. Scrub usually counts as forest.</li>
+          <li>The 1991 map was not checked against photos.</li>
+          <li>The model was trained and tested only on this area, about 48 by 50 km.</li>
+        </ul>
+        <p class="small">Landsat images courtesy of the U.S. Geological Survey. Labels: © ESA WorldCover project 2021, contains modified Copernicus Sentinel data (2021), and Hansen/UMD/Google/USGS/NASA forest loss, both CC BY 4.0. Aerial photos: Toitū Te Whenua LINZ and the survey owners named in its archive, CC BY 4.0.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

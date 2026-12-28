@@ -255,6 +255,7 @@
     ["Experience & education", "section", go("#log")],
     ["Certifications", "section", go("#certs")],
     ["Contact", "section", go("#contact")],
+    ["See all AI projects and demos", "page", () => { location.href = "projects/"; }],
     ["Open Professional AI Delivery Team", "project", open("https://github.com/preetiv-ai/Software-team-plugins")],
     ["Open Kia Ora Trails", "project", open("https://github.com/preetiv-ai/nz-trails-offline")],
     ["Open GitHub profile", "link", open("https://github.com/preetiv-ai")],

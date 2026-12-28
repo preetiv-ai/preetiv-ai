@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fairness metrics compared</title>
+<meta name="claude:search" content="An interactive dashboard that compares eight fairness metrics, such as demographic parity, equalized odds and calibration, on the public COMPAS court risk scores. You pick two groups, move each group's cutoff, and see which gaps close and which open. Dark blue header, white panels, blue and magenta dots for the two groups.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#070f26);--ink:light-dark(#0f1a33,#eef2fb);--soft:light-dark(#53607c,#a9b5d1);--line:light-dark(#d6dce8,#2a3759);--a:light-dark(#1c6fd1,#4f96ec);--b:light-dark(#e0115f,#f0437f);--mid:light-dark(#eceef2,#1b2747);--track:light-dark(#e3e7ef,#223055)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:"Red Hat Display",Helvetica,Arial,sans-serif;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,50px);max-width:23em}h2{font-size:clamp(26px,3vw,34px)}h3{font-size:19px;line-height:1.25}
+p{max-width:68ch}.soft{color:var(--soft)}.small{font-size:14px}
+.band{padding-block:clamp(26px,3.6vw,56px);padding-inline:max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.navy{background:#0b1f4b;color:#fff}.navy p{margin-top:14px;font-size:18px}.lead{display:block;max-width:68ch}
+a{color:inherit}:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+label{font-weight:600}
+select,button{font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--soft);border-radius:4px;min-height:44px;padding:6px 12px;max-width:100%}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ink)}button:disabled{opacity:.55;cursor:default}
+.controls{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end}.controls label:not(.check){display:grid;gap:4px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px}.check input{width:22px;height:22px;accent-color:var(--a);margin:0}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px clamp(24px,4vw,56px);margin-top:22px}
+.pair h3{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.pair output{font-variant-numeric:tabular-nums}
+.hist{position:relative;display:flex;align-items:end;height:120px;margin-top:10px;border-bottom:1.5px solid var(--soft)}
+.hist span{flex:1;display:flex;flex-direction:column;justify-content:end;height:100%;padding-inline:var(--gap)}
+.hist i,.hist b{display:block}.hist i{background:color-mix(in srgb,var(--c) 34%,var(--bg));margin-bottom:1px}.hist b{background:var(--c)}
+.hist .off{opacity:.38}.hist u{position:absolute;top:0;bottom:0;border-left:2.5px solid var(--ink)}
+.g0{--c:var(--a)}.g1{--c:var(--b)}
+input[type=range]{display:block;height:44px;accent-color:var(--c);margin:0 0 0 calc(100%/var(--n) - 8px);width:calc(100%*(var(--n) - 2)/var(--n) + 16px)}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:4px;color:var(--soft);font-size:14px}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;background:var(--soft)}.key .pale{opacity:.36}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;align-items:end}.names{display:flex;gap:18px;font-weight:600}
+.names i{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--c);margin-right:7px}
+.m{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) 116px 132px 118px;gap:6px 22px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.m:first-child{border-top:1px solid var(--line)}#rows{margin-top:18px}
+.dots{position:relative;height:34px}.dots::before{content:"";position:absolute;inset:16px 0 auto;height:2px;background:var(--track)}
+.dots s{position:absolute;top:14px;height:6px;background:var(--soft)}.dots i{position:absolute;top:9px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--bg)}
+.vals{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-variant-numeric:tabular-nums}.vals span{border-bottom:3px solid var(--c);text-align:center}
+.gap b{font:700 22px/1.1 "Red Hat Display",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}.gap span{display:block}
+.none .gap b{color:var(--soft)}
+.scale{position:relative;height:20px;color:var(--soft);font-size:13px}.scale span{position:absolute;transform:translateX(-50%)}.scale span:first-child{transform:none}.scale span:last-child{transform:translateX(-100%)}
+.m.axis{border:0;padding:4px 0 0}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:4px;font-size:14px;max-width:min(320px,90vw)}
+.scroll{overflow-x:auto;margin-top:20px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top}
+.grid{border-collapse:separate;border-spacing:2px;min-width:860px;table-layout:fixed}.grid th{font-weight:600;font-size:14px;line-height:1.25;padding:6px 8px 6px 0;vertical-align:bottom}.grid .name{width:250px;vertical-align:middle;background:var(--bg)}.grid .name small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.grid td{height:62px;text-align:center;vertical-align:middle;font-variant-numeric:tabular-nums;font-weight:600;border-radius:3px}.grid td.aim{outline:2.5px solid var(--ink);outline-offset:-2.5px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px)}.two p{margin-top:12px}
+.big{display:flex;gap:32px;margin-top:20px;flex-wrap:wrap}.big div{border-left:0}.big b{display:block;font:700 46px/1 "Red Hat Display",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.big span{display:block;margin-top:6px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin-top:14px}.bar div{grid-column:1/-1;background:var(--track);height:20px;border-radius:0 4px 4px 0}.bar i{display:block;height:100%;background:var(--a);border-radius:0 4px 4px 0}.bar b{font-variant-numeric:tabular-nums}
+.pick th,.pick td{padding:12px 16px 12px 0;border-bottom:1px solid var(--line)}.pick{margin-top:18px}
+ul{margin:12px 0 0;padding-left:1.1em}li{margin-top:8px;max-width:68ch}
+@media(max-width:900px){.m{grid-template-columns:minmax(0,1fr) 116px 118px}.m .txt{grid-column:1/3}.m .dots,.m .scale{grid-column:1/-1;order:5}.m button{grid-column:3;grid-row:1}.m .gap{grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}.m .vals{grid-column:3;grid-row:3}.m .dots{grid-column:1/3!important;grid-row:3}.m .scale{grid-column:1/3!important}#m-odds .dots,#m-odds .vals{display:none}}
+@media(max-width:700px){.pair,.two{grid-template-columns:minmax(0,1fr)}.grid .name{position:sticky;left:0;width:36vw}.grid{min-width:780px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td:first-child{font-weight:600}}
+</style>
+</head>
+<body>
+<section class="band navy">
+  <h1>One cutoff wrongly flags Black defendants almost twice as often as White ones. Fixing that doubles a different gap.</h1>
+  <p><span class="lead">COMPAS is a risk score that some US courts use to predict who will be charged with a new crime. This page measures it with eight fairness metrics at once. Move the cutoffs, or make any one metric equal, and watch what happens to the others.</span></p>
+</section>
+
+<section class="band">
+  <div class="controls">
+    <label for="score">Score<select id="score"></select></label>
+    <label for="who">Groups<select id="who"></select></label>
+    <label class="check" for="lock"><input type="checkbox" id="lock"> Same cutoff for both</label>
+    <button id="reset">Reset cutoffs</button>
+  </div>
+  <div class="pair" id="pair"></div>
+  <p class="key"><span><i></i>Charged again within two years</span><span><i class="pale"></i>Not charged again</span><span>Bars show people at each score. Everyone right of the line is flagged as high risk.</span></p>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="head"><h2>Eight ways to ask if it is fair</h2><div class="names" id="names"></div></div>
+  <div id="rows"></div>
+  <p class="small soft" style="margin-top:14px">Gaps are in percentage points, with the 95% range in brackets. “Could be chance” means the range includes zero. It does not prove the groups are treated equally.</p>
+</section>
+
+<section class="band" style="padding-top:0">
+  <h2>Close one gap and see where the others go</h2>
+  <p style="margin-top:12px">Each row picks the two cutoffs that bring the outlined metrics closest to equal, while flagging about as many people overall. Colour shows which group has the higher rate.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Gaps under each rule"><table class="grid" id="grid"></table></div>
+</section>
+
+<section class="band navy">
+  <div class="two">
+    <div>
+      <h2>Why they can't all be equal</h2>
+      <p id="why"></p>
+      <div class="big" id="forced"></div>
+      <p>This is arithmetic, not a flaw in one model. Only a perfect score, or groups with the same rate of new charges, avoids it.</p>
+    </div>
+    <div style="--track:#24386e;--a:#6fb0ff">
+      <h2>Leaving race out doesn't close the gap</h2>
+      <p>I trained two models on the same people. All three scores flag about 45% of Black and White defendants here. The bars show how much more often Black defendants are wrongly flagged.</p>
+      <div id="three"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <h2>Which gap should you care about?</h2>
+  <table class="pick stack"><thead><tr><th>If the main worry is</th><th>Look at</th><th>For example</th></tr></thead><tbody>
+    <tr><td>Being flagged by mistake does serious harm</td><td>Wrongly flagged</td><td>Bail, fraud investigations</td></tr>
+    <tr><td>Being missed does serious harm</td><td>Cases caught</td><td>Medical screening, extra support for students</td></tr>
+    <tr><td>Both mistakes matter</td><td>Worst mistake gap</td><td>Hiring filters</td></tr>
+    <tr><td>Someone acts on each flag and must trust it equally</td><td>Flags that were right, and same score</td><td>Loan officers, case workers</td></tr>
+    <tr><td>The past outcomes themselves can't be trusted</td><td>Share flagged</td><td>Records shaped by unequal policing or access</td></tr>
+  </tbody></table>
+</section>
+
+<section class="band" style="padding-top:0"><div class="two">
+  <div><h2>About the data</h2>
+  <p><span id="n"></span> people scored in Broward County, Florida, in 2013 and early 2014, collected by <a href="https://github.com/propublica/compas-analysis">ProPublica</a>. The page holds only counts, no names or individual records.</p>
+  <p>I left out people scored after 1 April 2014. The public file keeps only those who were charged again after that date, which <a href="https://arxiv.org/abs/1906.04711">inflates the rate of new charges</a>. ProPublica's published figures include them, so some numbers here differ.</p></div>
+  <div><h2>Limits</h2><ul>
+  <li>“Charged again” is not the same as “committed a crime”. If one group is policed more, the outcome is biased too, and no metric here can see that.</li>
+  <li>The best cutoffs are chosen on the same people they are measured on, so a real rollout would probably do a little worse.</li>
+  <li>Different cutoffs by race or sex can be unlawful. They are here to show the trade-off, not as advice.</li>
+  <li>Asian, Native American and “Other” defendants are left out of the comparisons because there are too few, or the group is too mixed.</li></ul></div>
+</div></section>
+<div id="tip" hidden></div>
+
+<script src="engine.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), {metrics, equalize, clear, sum} = Fair;
+const PAIRS = [['Black', 'White'], ['Black', 'Hispanic'], ['White', 'Hispanic'], ['Men', 'Women'], ['Under 25', 'Over 45'], ['Under 25', '25 to 45'], ['25 to 45', 'Over 45']];
+const M = [
+  ['flagged', 'Share flagged', 'Demographic parity. Of everyone, how many are flagged?', 'people'],
+  ['caught', 'Cases caught', 'Equal opportunity. Of those charged again, how many were flagged?', 'people charged again'],
+  ['wrongly_flagged', 'Wrongly flagged', 'Predictive equality. Of those not charged again, how many were flagged?', 'people not charged again'],
+  ['odds', 'Worst mistake gap', 'Equalized odds. The larger of the two gaps above.'],
+  ['flag_right', 'Flags that were right', 'Predictive parity. Of those flagged, how many were charged again?', 'flagged people'],
+  ['pass_wrong', 'Misses among the unflagged', 'False omission. Of those not flagged, how many were charged again?', 'unflagged people'],
+  ['accuracy', 'Overall accuracy', 'Accuracy equality. Of everyone, how many calls were right?', 'people'],
+  ['same_score', 'Same score, same outcome', 'Calibration. At the same score, are both groups charged again equally often?']
+];
+const S = {score: 0, pair: 0, a: 4, b: 4, lock: true};
+const score = () => FAIR.scores[S.score], groups = () => PAIRS[S.pair].map(g => score().groups[g]);
+const pct = v => Math.round(v * 100) + '%', num = n => n.toLocaleString('en');
+const pts = v => {const t = Math.abs(v * 100).toFixed(1); return t === '0.0' ? '0' : t;};
+const signed = v => {const t = pts(v); return t === '0' ? '0' : (v > 0 ? '+' : '−') + t;};
+const from = c => score().id === 'compas' ? c + 1 + ' and up' : c * 100 / score().levels + '% and up';
+const s10 = j => score().id === 'compas' ? j + 1 : `${j * 100 / score().levels}% to ${(j + 1) * 100 / score().levels}%`;
+
+$('score').innerHTML = FAIR.scores.map((s, i) => `<option value="${i}">${s.name}</option>`).join('');
+$('who').innerHTML = PAIRS.map((p, i) => `<option value="${i}">${p[0]} and ${p[1]}</option>`).join('');
+$('n').textContent = num(FAIR.people);
+$('rows').innerHTML = M.map(([k, n, q]) => `<div class="m" id="m-${k}"><div class="txt"><h3>${n}</h3><p class="small soft">${q}</p></div><div class="dots" data-k="${k}"></div><div class="vals"></div><div class="gap"></div>${k === 'same_score' ? '<span class="small soft">Cutoffs can\'t change this</span>' : `<button data-eq="${k}" aria-label="Make equal: ${n}">Make equal</button>`}</div>`).join('')
+  + '<div class="m axis"><span class="txt"></span><div class="scale"><span style="left:0">0%</span><span style="left:50%">50%</span><span style="left:100%">100%</span></div></div>';
+
+// Draws the two histograms; called when the score or groups change.
+function layout() {
+  const L = score().levels;
+  $('pair').innerHTML = PAIRS[S.pair].map((g, i) => {
+    const h = groups()[i], all = h[0].map((v, j) => v + h[1][j]), top = Math.max(...all), p = sum(h[1]) / sum(all);
+    return `<div class="g${i}" style="--n:${L};--gap:${L > 20 ? .5 : 2}px"><h3><span>${g}</span><output for="cut${i}" id="out${i}"></output></h3>
+      <p class="small soft">${num(sum(all))} people, ${pct(p)} charged again</p>
+      <div class="hist" id="h${i}">${all.map((n, j) => `<span data-bar="${i},${j}"><i style="height:${100 * h[0][j] / top}%"></i><b style="height:${100 * h[1][j] / top}%"></b></span>`).join('')}<u></u></div>
+      <input type="range" id="cut${i}" min="1" max="${L - 1}" aria-label="Cutoff for ${g}"></div>`;
+  }).join('');
+  $('names').innerHTML = PAIRS[S.pair].map((g, i) => `<span class="g${i}"><i></i>${g}</span>`).join('');
+  matrix(); why();
+}
+
+function draw() {
+  const s = score(), [A, B] = groups(), m = metrics(A, S.a, B, S.b, s.band), [ga, gb] = PAIRS[S.pair];
+  $('score').value = S.score; $('who').value = S.pair; $('lock').checked = S.lock;
+  [S.a, S.b].forEach((c, i) => {
+    $('cut' + i).value = c;
+    $('cut' + i).setAttribute('aria-valuetext', 'Flagged: ' + from(c));
+    $('out' + i).textContent = 'Flagged: ' + from(c);
+    $('h' + i).querySelector('u').style.left = 100 * c / s.levels + '%';
+    $('h' + i).querySelectorAll('span').forEach((e, j) => e.classList.toggle('off', j < c));
+  });
+  for (const [k] of M) {
+    const r = m[k], el = $('m-' + k), [dots, vals, gap] = ['.dots', '.vals', '.gap'].map(q => el.querySelector(q));
+    el.classList.toggle('none', !clear(r));
+    if (!r) { dots.innerHTML = vals.innerHTML = ''; gap.innerHTML = '<span class="small">No one to measure at this cutoff</span>'; continue; }
+    const has = 'a' in r;
+    dots.style.visibility = has ? '' : 'hidden';
+    if (has) dots.innerHTML = `<s style="left:${100 * Math.min(r.a, r.b)}%;width:${100 * Math.abs(r.gap)}%"></s><i class="g0" style="left:${100 * r.a}%"></i><i class="g1" style="left:${100 * r.b}%"></i>`;
+    vals.innerHTML = has ? `<span class="g0" aria-label="${ga} ${pct(r.a)}">${pct(r.a)}</span><span class="g1" aria-label="${gb} ${pct(r.b)}">${pct(r.b)}</span>` : '';
+    gap.innerHTML = `<b>${pts(r.gap)}</b>` + (has ? `<span class="small soft">(${signed(r.low)} to ${signed(r.high)})</span>` : '') + `<span class="small">${clear(r) ? (r.gap > 0 ? ga : gb) + ' higher' : 'Could be chance'}</span>`;
+  }
+  tips = m;
+  window.claude?.hot?.snapshot?.(() => S);
+}
+let tips = {};
+
+function matrix() {
+  const s = score(), [A, B] = groups(), rules = [{keys: [], a: s.cutoff, b: s.cutoff}];
+  for (const [k] of M.slice(0, 7)) {
+    const e = equalize(k, A, B, s.levels, s.band, s.cutoff), same = e && rules.find(r => r.a === e.a && r.b === e.b);
+    if (same) same.keys.push(k); else if (e) rules.push({keys: [k], a: e.a, b: e.b});
+  }
+  const name = Object.fromEntries(M.map(x => [x[0], x[1].toLowerCase()]));
+  $('grid').innerHTML = '<thead><tr><th class="name">Goal</th>' + M.map(x => `<th scope="col">${x[1]}</th>`).join('') + '</tr></thead><tbody>' + rules.map((r, i) => {
+    const m = metrics(A, r.a, B, r.b, s.band), cut = `${PAIRS[S.pair][0]} ${from(r.a)}, ${PAIRS[S.pair][1]} ${from(r.b)}`;
+    const title = i ? 'Closest to equal: ' + r.keys.map(k => name[k]).join(', ') : 'One cutoff for everyone';
+    return `<tr><th class="name" scope="row">${title}<small>${cut}</small></th>` + M.map(([k]) => {
+      const v = m[k]; if (!v) return '<td>–</td>';
+      const q = clear(v) ? Math.min(62, 12 + Math.abs(v.gap) * 130) : 0;
+      return `<td class="${r.keys.includes(k) ? 'aim' : ''}" style="background:color-mix(in srgb,var(${v.gap > 0 ? '--a' : '--b'}) ${q}%,var(--mid))" data-cell="${v.gap > 0 ? 0 : 1},${clear(v) ? 1 : 0}">${pts(v.gap)}</td>`;
+    }).join('') + '</tr>';
+  }).join('') + '</tbody>';
+}
+
+function why() {
+  const s = score(), G = groups(), [ga, gb] = PAIRS[S.pair], c = s.cutoff;
+  const add = i => G[0][i].map((v, j) => v + G[1][i][j]), t = Fair.counts([add(0), add(1)], c);
+  const right = t.tp / (t.tp + t.fp), caught = t.tp / (t.tp + t.fn), p = G.map(g => sum(g[1]) / (sum(g[0]) + sum(g[1])));
+  const f = p.map(x => x / (1 - x) * (1 - right) / right * caught);
+  $('why').textContent = `${pct(p[0])} of the ${ga} group and ${pct(p[1])} of the ${gb} group were charged again. Suppose flags were right ${pct(right)} of the time and caught ${pct(caught)} of cases in both groups. The share wrongly flagged would then have to be:`;
+  $('forced').innerHTML = f.map((v, i) => `<div><b>${pct(v)}</b><span>${[ga, gb][i]}</span></div>`).join('');
+}
+
+$('three').innerHTML = FAIR.scores.map(s => {
+  const g = metrics(s.groups.Black, s.cutoff, s.groups.White, s.cutoff, s.band).wrongly_flagged.gap;
+  return `<div class="bar"><span>${s.name}</span><b>${pts(g)} points</b><div><i style="width:${100 * g / .25}%"></i></div></div>`;
+}).join('');
+
+const start = () => { S.a = S.b = score().cutoff; S.lock = true; };
+$('score').onchange = e => { S.score = +e.target.value; start(); layout(); draw(); };
+$('who').onchange = e => { S.pair = +e.target.value; start(); layout(); draw(); };
+$('lock').onchange = e => { S.lock = e.target.checked; if (S.lock) S.b = S.a; draw(); };
+$('reset').onclick = () => { start(); draw(); };
+$('pair').oninput = e => {
+  const v = +e.target.value, k = e.target.id === 'cut0' ? 'a' : 'b';
+  S[k] = v; if (S.lock) S.a = S.b = v; draw();
+};
+$('rows').onclick = e => {
+  const k = e.target.closest('button')?.dataset.eq; if (!k) return;
+  const s = score(), [A, B] = groups(), r = equalize(k, A, B, s.levels, s.band, s.cutoff); if (!r) return;
+  S.lock = r.a === r.b; S.a = r.a; S.b = r.b; draw();
+};
+const tip = $('tip');
+addEventListener('pointermove', e => {
+  const d = e.target.closest?.('[data-k],[data-bar],[data-cell]'), [ga, gb] = PAIRS[S.pair]; let t = '';
+  if (d?.dataset.k) {
+    const r = tips[d.dataset.k], of = M.find(x => x[0] === d.dataset.k)[3];
+    if (r?.na) t = `${ga}: ${num(r.ka)} of ${num(r.na)} ${of}. ${gb}: ${num(r.kb)} of ${num(r.nb)}.`;
+    else if (r && 'a' in r) t = 'Average over score bands, weighted by the number of people in each.';
+  } else if (d?.dataset.bar) {
+    const [i, j] = d.dataset.bar.split(',').map(Number), h = groups()[i];
+    t = `Score ${s10(j)}: ${num(h[1][j])} charged again, ${num(h[0][j])} not.`;
+  } else if (d) {
+    const [i, c] = d.dataset.cell.split(',').map(Number);
+    t = c ? `${[ga, gb][i]} higher by ${d.textContent} points` : 'Could be chance';
+  }
+  tip.hidden = !t; if (!t) return;
+  tip.textContent = t;
+  tip.style.left = Math.max(8, Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8)) + 'px';
+  tip.style.top = (e.clientY > innerHeight - 90 ? e.clientY - tip.offsetHeight - 12 : e.clientY + 16) + 'px';
+});
+
+const boot = d => {
+  if (d && FAIR.scores[d.score] && PAIRS[d.pair]) Object.assign(S, d); else start();
+  const top = score().levels - 1; S.a = Math.min(Math.max(1, S.a | 0), top); S.b = Math.min(Math.max(1, S.b | 0), top);
+  layout(); draw();
+};
+if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

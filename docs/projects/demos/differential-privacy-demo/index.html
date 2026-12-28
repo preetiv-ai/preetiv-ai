@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Differential privacy trade-off</title>
+<meta name="claude:search" content="An interactive demo of differential privacy in machine learning. You pick a privacy level and a number of people, and a small handwritten-digit reader trains in the browser with DP-SGD beside an ordinary one, so you can watch noise fill what it learned. Charts below show accuracy against epsilon, a membership inference attack, and what happens to a rare digit. Yellow band, white ground, blue and red digit pictures.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16140e);--ink:light-dark(#17150f,#f4f0e4);--soft:light-dark(#625d4e,#b5ae9b);--line:light-dark(#dcd8cc,#3b372b);--band:light-dark(#ffd43b,#3a3110);--a:light-dark(#1f5fd6,#5b93f5);--b:light-dark(#d6361f,#f0664f);--g:light-dark(#8b8676,#8f8976);--track:light-dark(#efece2,#2a271d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2{font-weight:800;line-height:1.07;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(32px,4.2vw,48px);max-width:24em}h2{font-size:clamp(25px,3vw,34px);max-width:26em}h3{font-size:17px}
+p{max-width:68ch}h2+p{margin-top:12px}.soft{color:var(--soft)}.small{font-size:14px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.yellow{background:var(--band)}.yellow h1+p{margin-top:14px;font-size:18px;max-width:none}.yellow h1+p span{display:block;max-width:66ch}
+a{color:inherit}:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+select,button{font:inherit;font-weight:600;color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);border-radius:4px;min-height:44px;padding:6px 14px}
+button{cursor:pointer}button:hover{background:var(--ink);color:var(--bg)}
+.controls{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px 28px;align-items:end;margin-top:26px}
+label{font-weight:600;display:grid;gap:4px}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--ink)}
+.ticks{display:flex;justify-content:space-between;font-weight:400;font-size:14px;font-variant-numeric:tabular-nums}.ticks span{width:16px;display:flex;justify-content:center;white-space:nowrap}
+.row{display:grid;grid-template-columns:170px minmax(0,1fr);gap:20px;align-items:center;margin-top:20px}
+.row b{display:block;font-size:40px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;background:#fff;border-radius:2px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:26px;border-top:1.5px solid var(--ink);padding-top:16px}.facts b{font-size:20px;display:block}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,5vw,72px)}
+svg{display:block;width:100%;height:340px;margin-top:20px;overflow:visible}svg text{fill:var(--soft);font-size:14px;font-family:inherit}svg .v{fill:var(--ink);font-weight:600}
+.bars{margin-top:22px}.bars h3{margin-top:22px}.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 58px;gap:12px;align-items:center;margin-top:8px}
+.bar div{position:relative;height:22px;background:var(--track);border-radius:0 4px 4px 0}.bar i{display:block;height:100%;border-radius:0 4px 4px 0}.bar u{position:absolute;top:-3px;bottom:-3px;border-left:2px solid var(--ink)}.bar b{font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:14px;font-size:14px;color:var(--soft)}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:22px}.steps p{margin-top:6px}
+ul{margin:14px 0 0;padding-left:1.1em}li{margin-top:8px;max-width:72ch}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin-top:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 0 8px 14px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0}
+summary{cursor:pointer;font-weight:600;min-height:44px;padding-block:10px}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:4px;font-size:14px;max-width:min(280px,90vw)}
+@media(max-width:860px){.two,.facts{grid-template-columns:minmax(0,1fr)}.facts{gap:14px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.controls{grid-template-columns:1fr 1fr}.controls label:first-child{grid-column:1/-1}.row{grid-template-columns:minmax(0,1fr);gap:10px}.row>div:first-child{display:flex;gap:12px;align-items:baseline}.tiles{grid-template-columns:repeat(5,minmax(0,1fr))}.bar{grid-template-columns:104px minmax(0,1fr) 50px}}
+@media(max-width:460px){.steps{grid-template-columns:minmax(0,1fr)}table{font-size:13px}}
+</style>
+</head>
+<body>
+<section class="band yellow">
+  <h1>Strong privacy costs this digit reader 5 points of accuracy. Make one digit rare, and that digit loses 35.</h1>
+  <p><span>Differential privacy limits how much anyone can learn from a model about whether your data was used. It does this by adding noise. Strong here means epsilon 1. Pick a privacy level and watch a small model learn to read handwriting, with and without it.</span></p>
+  <div class="controls">
+    <label for="eps">Privacy level (epsilon)<input type="range" id="eps" min="0" max="6" step="1" value="3"><span class="ticks" id="ticks"></span></label>
+    <label for="people">Digits to learn from<select id="people"><option value="500">500</option><option value="1000">1,000</option><option value="2000">2,000</option><option value="4000" selected>4,000</option></select></label>
+    <button id="again">Train again</button>
+  </div>
+  <div class="row"><div><b id="accP">–</b><span>right, private</span></div><div class="tiles" id="tP"></div></div>
+  <div class="row"><div><b id="accO">–</b><span>right, ordinary</span></div><div class="tiles" id="tO"></div></div>
+  <p class="small" style="margin-top:12px">What each model looks for in the digits 0 to 9. Blue ink counts for the digit, red counts against. Accuracy is on 1,000 other digits.</p>
+  <div class="facts">
+    <div><b id="f1"></b><span id="f1t"></span></div>
+    <div><b id="f2"></b><span>is the most one digit can move the model in a step. Bigger pushes are shrunk to that size.</span></div>
+    <div><b id="f3"></b><span id="f3t"></span></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="two">
+    <div>
+      <h2>More privacy, less accuracy</h2>
+      <p>A larger model trained on 50,000 digits. Each point is the average of five runs.</p>
+      <svg id="trade" role="img" aria-label="Line chart of accuracy at each privacy level. The numbers are in the table below."></svg>
+    </div>
+    <div>
+      <h2>The rare digit pays the most</h2>
+      <p id="rareText"></p>
+      <svg id="rare" role="img" aria-label="Line chart of accuracy on the rare digit 8 and on the other digits. The numbers are in the table below."></svg>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="two">
+    <div>
+      <h2>What the noise buys: the snoop goes blind</h2>
+      <p>I attacked the models to find out which digits they had been trained on. Bars show how many the attack caught when allowed to wrongly accuse 1 in 100. The line marks pure guessing.</p>
+      <div class="bars" id="attack"></div>
+      <p class="small soft" style="margin-top:16px" id="attackNote"></p>
+    </div>
+    <div>
+      <h2>Privacy is cheap only with plenty of data</h2>
+      <p>The noise stays about the same size however many digits there are, so a bigger crowd drowns it out.</p>
+      <div class="bars" id="sizes"></div>
+      <p class="key"><span><i style="background:var(--g)"></i>Ordinary</span><span><i style="background:var(--a)"></i>Private, epsilon 1</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <h2>How DP-SGD works</h2>
+  <div class="steps">
+    <div><h3>Draw by chance</h3><p>Each step uses a random few of the digits, so you can't be sure anyone was in it.</p></div>
+    <div><h3>Shrink the big pushes</h3><p>Each digit's pull on the model is measured on its own and cut to a fixed limit.</p></div>
+    <div><h3>Add noise</h3><p>Random noise, sized to that limit, hides whether any one digit was there.</p></div>
+    <div><h3>Count the cost</h3><p>Every step leaks a little. The total over all steps is epsilon. Lower is more private.</p></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <h2>Before you rely on this</h2>
+  <ul>
+    <li>Settings were chosen on 10,000 separate digits (2,000 for the live demo). That choice also uses private data and isn't counted in epsilon.</li>
+    <li>The noise comes from an ordinary random generator. Real protection needs a secure one, so use a maintained library such as Opacus.</li>
+    <li>One attack failing doesn't prove a model is private. The proof is the epsilon calculation. The attack only checks it.</li>
+    <li>Privacy here covers one digit. Someone who wrote 100 of them is protected far less.</li>
+    <li>There is a 1 in 100,000 allowance (delta) for the promise to fail.</li>
+  </ul>
+  <details><summary>All the numbers</summary><div class="scroll"><table id="table"></table></div></details>
+  <p class="small soft" style="margin-top:14px">Digits: <a href="https://yann.lecun.com/exdb/mnist">MNIST</a>, by Yann LeCun, Corinna Cortes and Christopher Burges, from handwriting by US Census Bureau staff and school students. The live demo's copy is shrunk to 14 by 14 pixels. Method: <a href="https://arxiv.org/abs/1607.00133">Deep Learning with Differential Privacy</a>. Attack: <a href="https://arxiv.org/abs/2112.03570">LiRA</a>. Guidance: <a href="https://csrc.nist.gov/pubs/sp/800/226/final">NIST SP 800-226</a>.</p>
+</section>
+<div id="tip" hidden></div>
+<script src="engine.js"></script>
+<script src="digits.js"></script>
+<script src="results.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), E = Engine, R = RESULTS;
+const LEVELS = [0.1, 0.25, 0.5, 1, 2, 4, 8];
+const pct = (v, d = 1) => (v * 100).toFixed(d) + '%';
+const train = E.unpack(DIGITS.train.x, DIGITS.train.y), test = E.unpack(DIGITS.test.x, DIGITS.test.y);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('ticks').innerHTML = LEVELS.map(e => `<span>${e}</span>`).join('');
+for (const id of ['tP', 'tO']) $(id).innerHTML = [...Array(10).keys()].map(d => `<canvas width="14" height="14" role="img" aria-label="Pattern learned for ${d}"></canvas>`).join('');
+
+function paint(id, w) {
+  const all = Array.from(w.subarray(0, E.PIXELS * E.OUT), Math.abs).sort((a, b) => a - b);
+  const top = all[Math.floor(all.length * 0.985)] || 1;
+  [...$(id).children].forEach((c, d) => {
+    const g = c.getContext('2d'), im = g.createImageData(14, 14);
+    for (let p = 0; p < E.PIXELS; p++) {
+      const v = Math.max(-1, Math.min(1, w[p * E.OUT + d] / top)), to = v > 0 ? [20, 70, 190] : [214, 54, 31];
+      for (let k = 0; k < 3; k++) im.data[p * 4 + k] = 255 + (to[k] - 255) * Math.abs(v);
+      im.data[p * 4 + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+  });
+}
+
+let timer = 0, seed = 1;
+function play() {
+  cancelAnimationFrame(timer);
+  const eps = LEVELS[$('eps').value], n = +$('people').value;
+  const s = R.browser.private.find(r => r.n === n && r.eps === eps), o = R.browser.plain.find(r => r.n === n);
+  const sure = Math.exp(eps) / (1 + Math.exp(eps));
+  $('eps').setAttribute('aria-valuetext', 'epsilon ' + eps);
+  $('f1').textContent = `At most ${sure > 0.999 ? '99.9' : (sure * 100).toFixed(sure > 0.98 ? 1 : 0)}% sure`;
+  $('f1t').textContent = `is where a snoop who starts at 50-50 can end up about whether you were in the data.${eps >= 4 ? ' That promise is weak.' : ''}`;
+  $('f2').textContent = '1 unit';
+  $('f3').textContent = `${s.sigma.toFixed(1)} units of noise`;
+  $('f3t').textContent = `added to every weight at each of ${s.steps} steps. About ${(n * s.q).toLocaleString('en')} digits share a step.`;
+  const P = E.trainer({ data: train, ...s, clip: 1, seed: seed * 2 }), O = E.trainer({ data: train, ...o, sigma: 0, clip: null, seed: seed * 2 + 1 });
+  const show = () => {
+    paint('tP', P.w); paint('tO', O.w);
+    $('accP').textContent = pct(E.accuracy(P.w, test)); $('accO').textContent = pct(E.accuracy(O.w, test));
+  };
+  const go = () => {
+    const until = performance.now() + (still ? 1e9 : 24);
+    do {
+      if (P.done < P.steps && P.done / P.steps <= O.done / O.steps) P.step();
+      else if (O.done < O.steps) O.step();
+    } while ((P.done < P.steps || O.done < O.steps) && performance.now() < until);
+    show();
+    if (P.done < P.steps || O.done < O.steps) timer = requestAnimationFrame(go);
+  };
+  go();
+}
+$('eps').addEventListener('input', play);
+$('people').addEventListener('change', play);
+$('again').addEventListener('click', () => { seed++; play(); });
+
+// ---- charts ----
+const tip = $('tip');
+function hint(ev, text) {
+  tip.hidden = !text; if (!text) return;
+  tip.textContent = text;
+  tip.style.left = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px';
+  tip.style.top = Math.max(8, ev.clientY - tip.offsetHeight - 12) + 'px';
+}
+function lines(id, { min, max, ticks, series, note }) {
+  const svg = $(id), W = svg.clientWidth, H = 340, L = 46, B = 296, T = 14, Rr = W - 18;
+  if (!W) return;
+  const x = i => L + 14 + (Rr - L - 28) * i / 6, y = v => B - (B - T) * (v - min) / (max - min);
+  let h = ticks.map(t => `<line x1="${L}" x2="${Rr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(t) + 5}" text-anchor="end">${Math.round(t * 100)}%</text>`).join('');
+  h += LEVELS.map((e, i) => `<text x="${x(i)}" y="${B + 22}" text-anchor="middle">${e}</text>`).join('') + `<text x="${L + 14}" y="${B + 42}">More private</text><text x="${Rr - 14}" y="${B + 42}" text-anchor="end">Less private (epsilon)</text>`;
+  for (const s of series) {
+    if (s.plain) h += `<line x1="${L}" x2="${Rr}" y1="${y(s.plain)}" y2="${y(s.plain)}" stroke="${s.color}" stroke-width="2" stroke-dasharray="6 5"/><text class="v" x="${L + 14}" y="${y(s.plain) + (s.under ? 20 : -8)}">${s.plainName}</text>`;
+    if (s.v) h += `<polyline fill="none" stroke="${s.color}" stroke-width="2.5" points="${s.v.map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>` + s.v.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="${s.color}" stroke="var(--bg)" stroke-width="2"/>`).join('') + `<text class="v" x="${x(s.at)}" y="${y(s.v[s.at]) + s.dy}" text-anchor="${s.anchor || 'middle'}">${s.name}</text>`;
+  }
+  svg.innerHTML = h;
+  svg.onpointermove = ev => {
+    const i = Math.max(0, Math.min(6, Math.round((ev.clientX - svg.getBoundingClientRect().left - L - 14) / ((Rr - L - 28) / 6))));
+    hint(ev, note(i));
+  };
+  svg.onpointerleave = () => hint();
+}
+const T = R.tradeoff.filter(r => r.eps), T0 = R.tradeoff.find(r => !r.eps), Q = R.rare.filter(r => r.eps), Q0 = R.rare.find(r => !r.eps);
+$('rareText').textContent = `Same training, but with only ${R.rareCount[1].toLocaleString('en')} examples of the digit 8 instead of ${R.rareCount[0].toLocaleString('en')}. Noise is meant to hide any one digit, and a very small group is not much louder than one digit.`;
+const draw = () => {
+  lines('trade', { min: 0.84, max: 0.98, ticks: [0.84, 0.88, 0.92, 0.96],
+    series: [{ plain: T0.acc, plainName: `Ordinary training, ${pct(T0.acc)}`, color: 'var(--g)' }, { v: T.map(r => r.acc), name: `${pct(T[3].acc)} at epsilon 1`, at: 3, dy: 30, anchor: 'start', color: 'var(--a)' }],
+    note: i => `Epsilon ${T[i].eps}: ${pct(T[i].acc)} right (runs from ${pct(T[i].low)} to ${pct(T[i].high)})` });
+  lines('rare', { min: 0, max: 1.06, ticks: [0, 0.25, 0.5, 0.75, 1],
+    series: [{ v: Q.map(r => r.rest), name: 'Other digits', at: 1, dy: -14, color: 'var(--a)' }, { plain: Q0.rare, plainName: `Rare 8, ordinary training, ${pct(Q0.rare, 0)}`, color: 'var(--b)', under: true }, { v: Q.map(r => r.rare), name: `Rare 8, ${pct(Q[3].rare, 0)} at epsilon 1`, at: 3, dy: 34, anchor: 'start', color: 'var(--b)' }],
+    note: i => `Epsilon ${Q[i].eps}: rare 8 ${pct(Q[i].rare)}, other digits ${pct(Q[i].rest)}` });
+};
+const bar = (name, v, color, mark, d = 0) => `<div class="bar"><span>${name}</span><div><i style="width:${v * 100}%;background:${color}"></i>${mark ? `<u style="left:${mark * 100}%"></u>` : ''}</div><b>${pct(v, d)}</b></div>`;
+const A = R.attack, who = { wrong: 'Digits with a wrong label, which a model has to memorise', normal: 'Normal digits' };
+const lev = e => e ? `Epsilon ${e}` : 'Ordinary';
+$('attack').innerHTML = Object.keys(who).map(g => `<h3>${who[g]}</h3>` + A.filter(r => r.group === g).map(r => bar(lev(r.eps), r.tpr, r.eps ? 'var(--a)' : 'var(--b)', 0.01, 1)).join('')).join('');
+const acc = e => pct(A.find(r => r.eps === e).test, 0), one = A.find(r => r.eps === 1);
+$('attackNote').textContent = `128 models per level, each trained on about 2,000 of 4,000 digits. With so little data, accuracy was ${acc(null)}, ${acc(8)} and ${acc(1)}. At epsilon 1 the maths allows no attack to catch more than ${pct(one.limit)}.`;
+$('sizes').innerHTML = [500, 2000, 10000, 50000].map(n => `<h3>${n.toLocaleString('en')} digits</h3>` + [null, 1].map(e => bar(lev(e), R.sizes.find(r => r.n === n && r.eps === e).acc, e ? 'var(--a)' : 'var(--g)', 0, 0)).join('')).join('');
+$('table').innerHTML = '<thead><tr><th>Epsilon</th><th>Accuracy</th><th>Noise</th><th>Rare 8</th><th>Normal 8</th></tr></thead><tbody>' + R.tradeoff.map((r, i) => `<tr><td>${r.eps || 'None'}</td><td>${pct(r.acc)}</td><td>${r.sigma ? r.sigma.toFixed(2) : '0'}</td><td>${pct(R.rare[i].rare)}</td><td>${pct(R.rare[i].normal)}</td></tr>`).join('') + '</tbody>';
+const ro = new ResizeObserver(draw); ro.observe($('trade')); ro.observe($('rare'));
+play();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

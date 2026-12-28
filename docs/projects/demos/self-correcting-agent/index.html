@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Self-correcting agent</title>
+<meta name="claude:search" content="Results explorer for an AI agent that critiques and retries its own failed tool calls. Compares five ways of handling a failed call by recovery rate, and replays each task step by step so you can open any call, error or critique. White page with a sky blue band and orange highlights.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#eaf3fb);--soft:light-dark(#4a5b70,#a9bbcf);--band:light-dark(#4fb3e8,#123a5c);--on:light-dark(#10223a,#fff);--track:light-dark(#e7eef4,#1b2d42);--bar:light-dark(#10223a,#8fd0f5);--hot:light-dark(#ff7a1a,#ff8a35);--fail:light-dark(#fff,#0b1726);--line:light-dark(#b9c8d6,#38506a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+select{color-scheme:inherit}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+.top{background:var(--band);color:var(--on)}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);max-width:20ch}h2{font-size:28px}h3{font-size:18px}
+p{max-width:68ch;margin:12px 0}
+.rows{display:grid;gap:12px;margin-top:28px}
+.row{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 62px 96px;gap:14px;align-items:center}
+.track{height:30px;background:color-mix(in srgb,var(--on) 14%,transparent)}.track i{display:block;height:100%;background:var(--on)}
+.row.best .track i{background:var(--hot)}
+.row b{font:600 24px Outfit,system-ui,sans-serif;text-align:right}.head{font-size:14px;align-items:end}.head span:nth-child(2){grid-column:2/4}.row span:last-child{text-align:right}
+.pick{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:20px 0}
+label{font-weight:600}
+select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:0 10px;width:100%}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.lane{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 130px;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.steps button{font:600 13px Inter,system-ui,sans-serif;min-height:44px;padding:0 10px;border-radius:4px;border:2px solid var(--bar);background:var(--bar);color:var(--bg);cursor:pointer}
+.steps button.bad{background:var(--fail);color:var(--ink);border:2px dashed var(--hot)}
+.steps button[aria-pressed=true]{outline:3px solid var(--hot);outline-offset:2px}
+.end{font-weight:600}.end small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+#detail{background:var(--track);padding:18px;margin-top:8px;border-radius:4px}
+#detail dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 14px;margin:12px 0 0}
+dt{font-weight:600}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}code{font-size:14px}
+table{border-collapse:collapse;width:100%;margin-top:18px}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--soft)}
+.scroll{overflow-x:auto}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 48px;margin-top:18px}.two p{margin:6px 0}
+.note{color:var(--soft);font-size:14px}
+@media(max-width:640px){.lane{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) 56px 64px;gap:4px 12px}.row span:first-child{grid-column:1/-1}.head span:nth-child(2){grid-column:1/3}#detail dl{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:8px}.scroll table{min-width:560px}}
+</style></head><body>
+<header class="band top"><div class="in">
+<h1>Showing an agent its error beat asking it to critique itself</h1>
+<p>An AI agent runs a made-up gear hire shop by calling tools, and gets many calls wrong. This compares six ways to handle a failed call, on 40 jobs.</p>
+<div class="pick" style="max-width:340px"><label for="model">Model</label><select id="model"></select></div>
+<div class="rows"><div class="row head"><span></span><span>Failed calls later fixed</span><span>Jobs finished</span></div><div class="rows" id="bars" style="margin:0"></div></div>
+<p id="basis"></p>
+</div></header>
+<main>
+<section class="band"><div class="in">
+<h2>Same mistake, six ways to handle it</h2>
+<p>Pick a job. Every row makes the same calls until the first one fails, then goes its own way. Dashed steps failed. Select any step to read the call, the error and the critique.</p>
+<div class="pick"><label for="task">Job</label><select id="task"></select></div>
+<div id="lanes"></div>
+<div id="detail" aria-live="polite"></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="in">
+<h2>Which failures it recovers from</h2>
+<p>Jobs finished correctly, out of those that hit a failed call.</p>
+<div class="scroll"><table id="kinds"></table></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="in">
+<h2>What this shows</h2>
+<div class="two"><div><h3>Show the agent the real error message</h3><p>This mattered most. The larger model fixed 81% of failed calls when it saw the error and 4% when it was only told the call failed. If you build tools for an agent, write errors that say what to do next.</p></div><div><h3>Critiquing itself made both models worse</h3><p>Naming the mistake first cut the larger model from 24 finished jobs to 17. In 9 jobs only the plain retry worked, and in 2 only the critique did. The critique often patched the text and missed the real fix: told that a customer ID looks like C-1234, it sent “C-Aroha Ngata” and never looked the customer up.</p></div><div><h3>Leave outages to code</h3><p>With guards, the larger model finished 6 of 8 outage jobs, up from 2. Code resends the call with a key, so a booking whose reply got lost is not made twice.</p></div><div><h3>Recovering can do damage</h3><p>With the plain retry, the larger model made a wrong or extra change in 10 of 40 jobs, such as sending a text when the request said email. A call that works is not always the right call, so check important changes before they happen.</p></div></div>
+<h2 style="margin-top:40px">How far to trust it</h2>
+<p>These are two small models, 40 jobs and one wording of the critique. A gap of one or two jobs means nothing, and larger models may well critique themselves better. The tools and jobs are made up and were written by the same author. The guards had a bug in the first scored run: they blocked a retry that had become valid. I fixed it and reran both models on the same jobs. The Claude option has not been run.</p>
+</div></section>
+</main>
+<script src="results/data.js"></script>
+<script>
+{
+const D=window.DATA,$=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const json=v=>typeof v==='string'?v:JSON.stringify(v,null,1);
+const pct=r=>Math.round(100*r.streaks_fixed/(r.streaks||1));
+let M=D.models[0];
+$('model').innerHTML=D.models.map((m,i)=>`<option value="${i}">${esc(m.model)}</option>`).join('');
+const bars=()=>{
+  const best=Math.max(...M.summary.map(pct)),q=M.summary[0];
+  $('bars').innerHTML=M.summary.map(r=>`<div class="row ${pct(r)===best?'best':''}"><span>${esc(r.label)}</span><div class="track"><i style="width:${pct(r)}%"></i></div><b>${pct(r)}%</b><span>${r.recovered} of ${r.failed_runs}</span></div>`).join('');
+  $('basis').textContent=`At least one call failed in ${q.failed_runs} of ${q.tasks} jobs. A failed call counts as fixed when the same tool later works in that job. A job counts as finished only if exactly the right changes were made.`;
+};
+const KIND={format:'Wrong format',order:'Missing step',adapt:'Plan B needed',outage:'Tool outage',stop:'Impossible job'};
+const run=(t,s)=>M.runs.find(r=>r.task===t&&r.strategy===s);
+const failed=t=>M.runs.some(r=>r.task===t&&r.steps.some(s=>!s.ok||s.auto));
+$('task').innerHTML=Object.entries(KIND).map(([k,n])=>`<optgroup label="${n}">`+Object.entries(D.tasks).filter(([,t])=>t.kind===k).map(([id,t])=>`<option value="${id}">${esc(t.text)}</option>`).join('')+'</optgroup>').join('');
+let pick;
+const show=(s,i)=>{
+  pick=[s,i];const r=run($('task').value,s),x=r.steps[i];
+  const row=(a,b)=>`<dt>${a}</dt><dd>${esc(b)}</dd>`;
+  $('detail').innerHTML=`<h3>${esc(M.summary.find(q=>q.strategy===s).label)}, step ${i+1}: ${esc(x.tool)}</h3><dl>`
+    +(x.critique?row('Critique','Wrong: '+json(x.critique.wrong??'not given')+'\nRight: '+json(x.critique.right??'not given')):'')
+    +row('Sent',json(x.args))
+    +(x.auto?row('Code retried',x.auto.join('\n')):'')
+    +(x.error?row('Error',x.error+(s==='blind'?'\n(the agent was only told that the call failed)':'')):'')
+    +(x.result?row('Result',json(x.result)):'')+'</dl>';
+  document.querySelectorAll('.steps button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s&&+b.dataset.i===i));
+};
+const same=r=>JSON.stringify([...r.writes].map(String).sort())===JSON.stringify([...r.expected].map(String).sort());
+const why=r=>r.correct?'':!same(r)&&r.writes.length>r.expected.length?'Changed too much':r.end!=='finished'?r.end:same(r)?'Wrong answer':r.writes.length?'Made the wrong change':'Nothing was changed';
+const lanes=()=>{
+  const t=$('task').value;
+  $('lanes').innerHTML=M.summary.map(q=>{const r=run(t,q.strategy);
+    return `<div class="lane"><b>${esc(q.label)}</b><div class="steps">${r.steps.map((x,i)=>`<button type="button" data-s="${q.strategy}" data-i="${i}" class="${x.ok?'':'bad'}" aria-label="Step ${i+1}, ${esc(x.tool)}, ${x.ok?'worked':'failed'}">${esc(x.tool)}${x.auto?' (retried)':''}</button>`).join('')}</div><div class="end">${r.correct?'Done right':'Not done right'}<small>${esc(why(r))}</small></div></div>`}).join('');
+  const s=M.summary.some(q=>q.strategy==='critique')?'critique':M.summary[0].strategy,i=run(t,s).steps.findIndex(x=>x.critique);
+  show(s,Math.max(i,0));
+};
+$('lanes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.s,+b.dataset.i)});
+$('task').addEventListener('change',lanes);
+const kinds=()=>{$('kinds').innerHTML='<thead><tr><th>After a failed call</th>'+Object.values(KIND).map(n=>`<th>${n}</th>`).join('')+'</tr></thead><tbody>'
+ +M.summary.map(r=>`<tr><td>${esc(r.label)}</td>`+Object.keys(KIND).map(k=>`<td>${r.kinds[k]?r.kinds[k].join(' of '):'none failed'}</td>`).join('')+'</tr>').join('')+'</tbody>'};
+const all=()=>{bars();lanes();kinds()};
+$('model').addEventListener('change',e=>{M=D.models[+e.target.value];all()});
+const first=Object.keys(D.tasks).find(t=>!run(t,'blind').correct&&run(t,'error').correct!==run(t,'critique').correct);
+if(first)$('task').value=first;
+all();
+}
+</script></body></html>

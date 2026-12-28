@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Text-adventure agent</title>
+<meta name="claude:search" content="A replay viewer for AI agents playing text adventure games. Pick a player and a game, step through each thought and command on a room map, or type commands and play it yourself. Bars show whether every move helped, and a results section compares a ReAct agent, an act-only agent, a scripted explorer and random moves. Similar to Zork or TextWorld with a planning score.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band top">
+  <h1>Text-adventure agent</h1>
+  <p>Writing out its thoughts did not help this small model win: 13 of 24 games with them, 14 without. In 8 games it wrote that it had found the item, then walked off without picking it up. Below, it unlocks the right chest and leaves without opening it.</p>
+</header>
+
+<main class="band stage">
+  <form id="choose">
+    <label>Player <select id="who"></select></label>
+    <label>Game <select id="game"></select></label>
+  </form>
+  <p id="task"></p>
+  <div class="cols">
+    <section aria-label="Map">
+      <div id="pane" tabindex="0" aria-label="Map, scrolls sideways if wide"><svg id="map" role="img" aria-label="Map of the rooms"></svg></div>
+      <p id="bag"></p>
+    </section>
+    <section class="tale" aria-label="Game text">
+      <div id="log" tabindex="0"></div>
+      <form id="type" hidden>
+        <label for="cmd">Your command</label>
+        <div><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="open cupboard"><button>Enter</button></div>
+        <div class="row"><button type="button" id="undo">Undo</button><button type="button" id="hint">Best move (spoiler)</button><button type="button" id="again">Start again</button></div>
+        <p class="small">go, look, take, open, unlock … with …, put … on …, light, read, examine, inventory</p>
+      </form>
+    </section>
+  </div>
+  <div id="replay">
+    <div class="row"><button type="button" id="back">Back</button><button type="button" id="run">Play</button><button type="button" id="next">Next</button><output id="where"></output></div>
+  </div>
+  <p class="small" id="stripname">Moves left to win if played perfectly from here. Pick a bar to jump to that move.</p>
+  <div id="strip"></div>
+  <ul id="key" class="key"></ul>
+</main>
+
+<section class="band results">
+  <h2>How the players did</h2>
+  <div id="wins"></div>
+  <h2>What their moves were worth</h2>
+  <div id="kinds"></div>
+</section>
+
+<section class="band notes">
+  <h2>How it works</h2>
+  <div class="three">
+    <div><h3>The games</h3><p>Rooms, locked doors, chests, a dark room and a lantern are placed at random from a seed. Easy games need 5 to 9 moves, medium 11 to 16 and hard 19 to 28. A player sees only the text of the game.</p></div>
+    <div><h3>The players</h3><p>The ReAct agent writes a thought, then a command, reads the reply, and repeats. The act-only agent is the same model without the thought. The scripted explorer follows fixed rules using only what it has seen.</p></div>
+    <div><h3>The grading</h3><p>After every move, a search finds the shortest way to win from there. That shows whether the move got closer, found something new, went in a circle or did nothing.</p></div>
+  </div>
+  <p id="limits">Read this as a first look. It is 24 games on one small model, Qwen3.5 4B, run on a computer without a graphics card. Replies were capped in length, and about a quarter of the thoughts were cut off, which may have hurt the ReAct agent. A bigger model could turn the result around.</p>
+</section>
+
+<script src="engine.js"></script>
+<script src="grade.js"></script>
+<script src="results.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

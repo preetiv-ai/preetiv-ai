@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-library docs search</title>
+<meta name="claude:search" content="A demo of a router that decides whether a coding question belongs to the Python, NumPy, pandas or Requests docs, then shows the pages a hybrid search found. Pick any of 452 test questions, switch the router on or off and compare the results. Also known as a library router or multi-source RAG.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Source+Code+Pro:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10192b);--ink:light-dark(#13213c,#eef2fa);--soft:light-dark(#4c5a75,#aebad0);--line:light-dark(#d5dbe6,#33415c);
+--top:light-dark(#ffd43b,#1c3f66);--on:light-dark(#13213c,#fff);--card:light-dark(#fff,#10192b);--bar:light-dark(#306998,#ffd43b);--rest:light-dark(#e6ebf3,#26334d);--good:light-dark(#0a6b45,#7fdcae)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1180px;margin:auto;padding:0 20px}
+header{background:var(--top);color:var(--on);padding:36px 0 44px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;margin:0 0 10px;text-wrap:balance}
+h2{font-size:26px;line-height:1.15;font-weight:800;margin:0 0 14px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:68ch}a{color:inherit}
+:focus-visible{outline:3px solid light-dark(#306998,#fff);outline-offset:2px}
+.tool{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);background:var(--card);color:var(--ink);border-radius:10px;margin-top:22px;overflow:hidden}
+.pick{padding:18px;border-right:1px solid var(--line);display:flex;flex-direction:column}
+label{font-weight:600}
+input,select,button{font:inherit;color:inherit;background:var(--bg);border:1px solid light-dark(#7c8aa5,#5d6d8c);border-radius:6px;min-height:44px;padding:8px 12px}
+input,select{width:100%;margin:4px 0 12px}button{cursor:pointer}
+#list{list-style:none;margin:0;padding:0;height:0;flex:1 0 386px;overflow-y:auto;border-top:1px solid var(--line)}
+#list button{width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);border-radius:0;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+#list button:hover{background:var(--rest)}#list button[aria-current]{background:var(--bar);color:light-dark(#fff,#13213c)}
+.count{font-size:14px;color:var(--soft);margin:0 0 8px}
+.show{padding:22px 24px}
+#q{font-size:22px;line-height:1.25;font-weight:600;margin:0 0 16px;overflow-wrap:anywhere}
+.lane{display:grid;grid-template-columns:84px minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:15px;padding:3px 0;color:var(--soft)}
+.lane.on{color:var(--ink);font-weight:600}
+.lane i{display:block;height:16px;background:var(--rest);border-radius:3px;overflow:hidden}.lane i::before{content:"";display:block;height:100%;width:var(--w);background:light-dark(#9fb0c8,#5d6d8c)}
+.lane.on i::before{background:var(--bar)}.lane span:last-child{text-align:end;font-variant-numeric:tabular-nums}
+.said{margin:10px 0 16px;font-size:15px}
+.switch{display:flex;border:1px solid light-dark(#7c8aa5,#5d6d8c);border-radius:6px;overflow:hidden;margin-bottom:6px}
+.switch button{flex:1;border:0;border-radius:0}.switch button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+#hits{margin:0;padding:0;list-style:none}
+#hits li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+#hits a{font:500 15px/1.4 "Source Code Pro",monospace;overflow-wrap:anywhere}
+#hits small{font-size:14px;color:var(--soft)}#hits p{margin:2px 0 0;font-size:14px;color:var(--soft)}
+.good{color:var(--good);font-weight:600;font-size:14px}
+section{padding:46px 0 0}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px}
+.row{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr) 5.5rem;gap:12px;align-items:center;padding:6px 0;font-size:15px}
+.row i{display:block;height:24px;background:var(--rest);border-radius:3px}.row i::before{content:"";display:block;height:100%;width:var(--w);background:light-dark(#9fb0c8,#5d6d8c);border-radius:3px}
+.row.us{font-weight:600}.row.us i::before{background:var(--bar)}.row span:last-child{text-align:end;font-variant-numeric:tabular-nums}
+ol.how{padding-left:22px;margin:0}ol.how li{margin-bottom:8px}
+footer{padding:40px 0 50px;font-size:14px;color:var(--soft)}
+@media(max-width:800px){.tool,.two{grid-template-columns:minmax(0,1fr)}.pick{border-right:0;border-bottom:1px solid var(--line)}#list{height:220px;flex:none}.show{padding:18px}}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr) 5.5rem}.row i{grid-column:1/-1;grid-row:2;height:14px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>Which docs hold the answer?</h1>
+<p>A coding question can belong to Python, NumPy, pandas or Requests, or to two of them at once. A router picks the docs first, then a search finds the page. These are the 452 questions it was tested on, with what it really found.</p>
+<div class="tool">
+<div class="pick">
+<label for="group">Questions</label>
+<select id="group">
+<option value="">All 452</option>
+<option>Stack Overflow</option><option>Requests</option><option>Two libraries</option><option>Not in these docs</option>
+</select>
+<label for="find">Find one</label>
+<input id="find" type="search" placeholder="csv, sort, timeout" autocomplete="off">
+<p class="count" id="count" role="status">Loading the questions</p>
+<ul id="list"></ul>
+</div>
+<div class="show">
+<p id="q"></p>
+<h3>How likely each library is</h3>
+<div id="lanes"></div>
+<p class="said" id="said"></p>
+<div class="switch" role="group" aria-label="Which search to show">
+<button type="button" id="on" aria-pressed="true">With the router</button><button type="button" id="off" aria-pressed="false">All docs at once</button>
+</div>
+<ol id="hits"></ol>
+</div>
+</div>
+</div></header>
+
+<main class="in">
+<section>
+<h2>The right page is in the first five for 256 of 432 questions</h2>
+<div id="bars"></div>
+<p style="margin-top:14px">The router sent 97% of questions to the right docs. That lifted the search from 241 to 256: 27 questions gained and 12 lost. For questions that need two libraries it found both halves 11 times out of 20, up from 6.</p>
+</section>
+<section class="two">
+<div>
+<h2>How it works</h2>
+<ol class="how">
+<li>The docs are split into 16,643 entries: one per function, class or section.</li>
+<li>The router reads the question and gives each library its own chance. A library named in the question is always searched.</li>
+<li>ChromaDB searches the chosen docs by meaning and BM25 searches them by words.</li>
+<li>Pages for functions that people use often get a small lift, so “delete a file” finds <code>os.remove</code> before <code>ftplib.FTP.delete</code>.</li>
+<li>A cross-encoder reads the question with each of the best 30 pages and puts them in order.</li>
+</ol>
+</div>
+<div>
+<h2>What to keep in mind</h2>
+<p>The lift for common functions did more than the router. Without it, Stack Overflow questions drop from 228 found to 120. Those counts come from other Stack Overflow answers, so they suit this test better than they would suit unusual questions.</p>
+<p>A Stack Overflow question counts as found only when the search shows a function its own answer used. A page that solves it another way counts as a miss, so the real rate is probably higher.</p>
+<p>Of 20 questions that these docs do not cover, 15 were flagged as such.</p>
+</div>
+</section>
+<footer>To ask your own question, run the All RAG projects app from <a href="https://github.com/preetiv-ai/All_RAG_Projects">GitHub</a>. Docs: Python 3.15.3, NumPy 2.5.5, pandas 3.1.2, Requests 2.34.2, each © its authors. Stack Overflow questions come from <a href="https://conala-corpus.github.io/">CoNaLa</a>. The two-library and off-topic questions, and 6 of the 24 Requests ones, were written for this test.</footer>
+</main>
+<script>
+{
+const $ = (id) => document.getElementById(id), NAMES = ['Python', 'NumPy', 'pandas', 'Requests'];
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const and = (list) => list.map((i) => NAMES[i]).join(' and ');
+let data, now, routed = true;
+
+for (const [name, n, us] of [['Keywords only', 177], ['Meaning only', 243], ['Both merged', 243], ['Merged, then cross-encoder', 241], ['The same with the router', 256, 1], ['If the router were perfect', 261]]) {
+  const row = el('div', { className: us ? 'row us' : 'row' }, el('span', { textContent: name }), el('i'), el('span', { textContent: `${n} of 432` }));
+  row.children[1].style.setProperty('--w', `${n / 4.32}%`);
+  $('bars').append(row);
+}
+
+function show(q) {
+  now = q;
+  $('q').textContent = q.q;
+  $('lanes').replaceChildren(...NAMES.map((name, i) => {
+    const row = el('div', { className: q.sent.includes(i) ? 'lane on' : 'lane' }, el('span', { textContent: name }), el('i'), el('span', { textContent: `${q.chance[i]}%` }));
+    row.children[1].style.setProperty('--w', `${q.chance[i]}%`);
+    return row;
+  }));
+  const off = q.match < -6, all = q.sent.length === 4;
+  $('said').textContent = (all ? 'Not sure, so it searched all four.' : `Searched ${and(q.sent)}.`)
+    + (q.named.length ? ` The question names ${and(q.named)}.` : '')
+    + (off ? ' The best page fits badly, so it says these docs probably do not cover this.' : '');
+  $('on').ariaPressed = routed; $('off').ariaPressed = !routed;
+  $('hits').replaceChildren(...(routed ? q.hits : q.plain).map(([p, good]) => {
+    const [url, name, lib, text] = data.pages[p];
+    return el('li', {}, el('a', { href: url, target: '_blank', rel: 'noopener', textContent: name }), ' ', el('small', { textContent: NAMES[lib] }),
+      good ? el('span', { className: 'good', textContent: '  Right page' }) : '', text ? el('p', { textContent: text.replaceAll('`', '') }) : '');
+  }));
+  for (const b of $('list').querySelectorAll('button')) b.toggleAttribute('aria-current', b.row === q);
+}
+
+function filter() {
+  const words = $('find').value.toLowerCase().split(/\s+/).filter(Boolean), group = $('group').value;
+  const found = data.questions.filter((q) => (!group || q.group === group) && words.every((w) => q.q.toLowerCase().includes(w)));
+  $('count').textContent = found.length === 1 ? '1 question' : `${found.length} questions`;
+  $('list').replaceChildren(...found.map((q) => el('li', {}, Object.assign(el('button', { type: 'button', textContent: q.q, onclick: () => show(q) }), { row: q }))));
+  if (found.length && !found.includes(now)) show(found[0]);
+  else if (now) show(now);
+}
+
+$('find').oninput = $('group').onchange = () => data && filter();
+$('on').onclick = () => { routed = true; if (now) show(now); };
+$('off').onclick = () => { routed = false; if (now) show(now); };
+fetch('questions.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+  data = d;
+  now = d.questions.find((q) => q.q.startsWith('post a DataFrame as JSON'));
+  filter();
+  $('list').querySelector('[aria-current]')?.parentElement.scrollIntoView?.({ block: 'nearest' });
+  scrollTo(0, 0);
+}).catch(() => { $('count').textContent = 'The questions did not load. Reload the page to try again.'; });
+}
+</script>
+</body>
+</html>

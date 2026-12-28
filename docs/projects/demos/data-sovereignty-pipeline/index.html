@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Data sovereignty pipeline</title>
+<meta name="claude:search" content="An interactive demo of a data pipeline that follows the CARE principles for Indigenous data governance. Pick who is asking, for which made-up dataset and why, and watch each record get released, blurred, held for the community or refused. Then act as a community guardian: approve requests, change rules, withdraw data and check the log. Plum header, white board of coloured dots. Also called consent-based or purpose-based access control.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gabarito:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#170a17);--ink:light-dark(#241023,#f6edf5);--soft:light-dark(#6b566a,#bfa9bd);--line:light-dark(#e2d6e1,#48304a);--plum:light-dark(#431341,#350f34);--tint:light-dark(#f8eff7,#251326);--act:light-dark(#8a1f7d,#f09be4);--on:light-dark(#fff,#241023);--heron:light-dark(#2f7de1,#6aa8f5);--stone:light-dark(#dd6b0a,#f79445);--reeds:light-dark(#0e9179,#3fc7ab)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gabarito,Figtree,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,48px);max-width:18em}h2{font-size:clamp(25px,3.4vw,34px)}h3{font-size:19px}
+p{margin:0;max-width:68ch}
+.band{padding:clamp(28px,4vw,52px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+header{background:var(--plum);color:#fff}header p{margin-top:12px;color:#ecd9ea}
+.tint{background:var(--tint)}
+.row{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end}
+label{display:grid;gap:4px;font-weight:600;font-size:14px}label.tick{display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px;font-weight:400}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--act)}
+select,button{font:inherit;min-height:44px;border-radius:8px;padding:8px 12px;max-width:100%}
+select{background:var(--bg);color:var(--ink);border:1px solid var(--soft)}
+button{border:1px solid var(--act);background:transparent;color:var(--act);font-weight:600;cursor:pointer}
+button.main{background:var(--act);color:var(--on)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--stone);outline-offset:2px}
+header .row{margin-top:24px}header select{border-color:#fff}header button.main{background:#fff;color:#431341;border-color:#fff}header :focus-visible{outline-color:#fff}
+.lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:2px solid var(--ink);margin-top:20px}
+.lane{padding:16px 16px 20px 0}.lane+.lane{border-left:1px solid var(--line);padding-left:16px}
+.lane b{display:block;font:700 40px/1 Gabarito,sans-serif}.lane span.s{color:var(--soft);font-size:14px;display:block;margin-bottom:12px;min-height:3em}
+.dots{display:flex;flex-wrap:wrap;gap:0}
+.dot{min-height:0;border:0;padding:4px;background:none;line-height:0;border-radius:4px}.dot i{display:block;width:14px;height:14px}.dot[aria-pressed=true]{background:var(--ink)}
+.heron{background:var(--heron);border-radius:50%}.stone{background:var(--stone)}.reeds{background:var(--reeds);clip-path:polygon(50% 0,100% 100%,0 100%)}.both{background:var(--soft);transform:rotate(45deg) scale(.8)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:4px}.key span{display:flex;gap:7px;align-items:center}.key i{width:13px;height:13px;display:block}
+#why{margin-top:14px;padding:14px 16px;background:var(--tint);border-radius:8px}#why ul{margin:6px 0 0;padding-left:20px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px;margin-top:20px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--soft);font-weight:600}
+.big{font:700 40px/1 Gabarito,sans-serif;margin:14px 0 6px}
+ul.list{list-style:none;padding:0;margin:10px 0 0}ul.list li{padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}ul.list li>div{flex:1 1 240px}
+.quiet{color:var(--soft);font-size:15px}.warn{color:light-dark(#b3261e,#ff9d94);font-weight:600}
+#say{min-height:1.5em;margin-top:14px;color:#fff;font-weight:600}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:12px}.rules select{width:100%}.rules label{align-content:end}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.lanes{grid-template-columns:repeat(2,minmax(0,1fr))}.lane:nth-child(3){border-left:0;padding-left:0}.lane:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td:first-child{font-weight:600}}
+</style></head><body>
+<header class="band">
+<h1>The community decides who uses its data</h1>
+<p>Choose who is asking and why. Every dot below is one record, and it moves to wherever its community's own rules send it. The communities, places, people and rules are all made up.</p>
+<form class="row" id="ask">
+<label>Who is asking<select id="who"></select></label>
+<label>For what data<select id="dataset"></select></label>
+<label>To do what<select id="purpose"></select></label>
+<label>In what form<select id="shape"><option value="records">Single records</option><option value="counts">Counts only</option></select></label>
+<label class="tick"><input type="checkbox" id="giveBack" checked> Promises to report back</label>
+<button class="main" id="send">Send request</button>
+</form>
+<p id="say" role="status"></p>
+</header>
+<main>
+<section class="band">
+<div class="key" id="key"></div>
+<div class="lanes" id="lanes"></div>
+<div id="why" role="status"></div>
+</section>
+<section class="band tint">
+<h2>What the person asking would get</h2>
+<div class="two">
+<div><h3>With this pipeline</h3><p class="big" id="n1"></p><div class="scroll" id="rows"></div><div id="told"></div></div>
+<div><h3>With ordinary role-based access</h3><p class="big" id="n2"></p><p id="role"></p></div>
+</div>
+</section>
+<section class="band">
+<h2>The community's desk</h2>
+<div class="row" style="margin-top:16px">
+<label>Act as the guardian of<select id="community"></select></label>
+<label>Today's date<select id="today"></select></label>
+<button type="button" id="reset">Start over</button>
+</div>
+<div class="two">
+<div><h3>Waiting for an answer</h3><ul class="list" id="pending"></ul></div>
+<div><h3>Data that has gone out</h3><ul class="list" id="out"></ul></div>
+</div>
+<div style="margin-top:32px"><h3 id="rulesFor"></h3><p class="quiet">Changes apply at once. Changing any rule cancels earlier approvals for this data, and refusing a purpose recalls what went out for it.</p><div class="rules" id="rules"></div></div>
+<div style="margin-top:32px"><h3>The community's own log</h3><p class="quiet" id="logSay" role="status" style="margin-top:6px"></p>
+<div class="row" style="margin:10px 0"><button type="button" id="tamper">Secretly change line 1</button><button type="button" id="mend">Undo that change</button></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Line</th><th>Date</th><th>What happened</th><th>Hash</th></tr></thead><tbody id="log"></tbody></table></div></div>
+</section>
+<section class="band tint">
+<h2>Where each CARE principle sits in the code</h2>
+<table class="stack" style="margin-top:14px"><thead><tr><th>Principle</th><th>What the pipeline does</th><th>What code can't do</th></tr></thead><tbody>
+<tr><td>Collective benefit</td><td>A community can require a report back. Miss the date and it releases nothing more to you.</td><td>Judge whether the report was any use to the community.</td></tr>
+<tr><td>Authority to control</td><td>Only a community's guardian can change its rules or approve a request. Administrators can't. Outsiders need a yes from every community that shares a record.</td><td>Know who truly speaks for a community. People have to settle that first.</td></tr>
+<tr><td>Responsibility</td><td>Every request goes in the log of each community it touches, including refused ones.</td><td>See what happens to a copy once it has left.</td></tr>
+<tr><td>Ethics</td><td>Each new purpose is a new question. Places and names are blurred, small counts dropped, and withdrawing a record recalls anything made from it.</td><td>Delete data from someone else's computer, or stop a harmful story being told with it.</td></tr>
+</tbody></table>
+<p class="quiet" style="margin-top:18px">Rules follow the <a href="https://www.nnigovernance.arizona.edu/sites/default/files/resources/CARE%2520Principles_One%2520Pagers%2520FINAL_Oct_17_2019.pdf" style="color:inherit">CARE Principles for Indigenous Data Governance</a> and <a href="https://doaj.org/article/6ca7b6518c0a4fef822a5a3c698dfdf7" style="color:inherit">advice for data repositories</a>. A real system would be designed with the communities, not for them.</p>
+</section>
+</main>
+<script type="module" src="app.js"></script>
+</body></html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Support switchboard</title>
+<meta name="claude:search" content="A customer support demo for a made-up internet provider. Type a message or pick one, and a router connects it to billing, technical or escalation agents, which look things up, make changes and reply. Shows a yellow telephone switchboard with cords that light up. Also shows test results against a single agent. A multi-agent support router.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Support switchboard</h1>
+  <p>A router reads each message and connects it to the specialists it needs. Each one can use only its own tools. The customers and the provider, Paddock Broadband, are made up.</p>
+</header>
+
+<main class="desk">
+  <section class="talk" aria-label="Conversation">
+    <label for="example">Saved example</label>
+    <select id="example"></select>
+    <label for="customer">Customer</label>
+    <select id="customer"></select>
+    <p id="about"></p>
+    <ol id="thread" aria-live="polite"></ol>
+    <form id="form">
+      <label for="message" id="message-label">Write your own message</label>
+      <textarea id="message" rows="3" maxlength="1500"></textarea>
+      <details id="keybox" hidden>
+        <summary>Claude API key</summary>
+        <input id="key" type="password" autocomplete="off" placeholder="sk-ant-..." aria-label="Claude API key">
+        <p>Goes only to Anthropic, and is forgotten when you close the page. Runs are billed to your account.</p>
+      </details>
+      <div class="row"><button id="send">Send</button><button type="button" id="reset" class="quiet">Start over</button></div>
+      <p id="status" role="status"></p>
+    </form>
+  </section>
+
+  <section class="board" id="board" aria-label="Switchboard">
+    <svg id="cords" aria-hidden="true"></svg>
+    <div class="router" id="node-router"><i class="jack"></i><b>Router</b><span id="router-note"></span></div>
+    <div class="panels" id="panels"></div>
+  </section>
+</main>
+
+<section class="log">
+  <div><h2>What each agent did</h2><ol id="steps"></ol></div>
+  <div><h2>What changed on the account</h2><ul id="effects"></ul><p class="small">This list comes from the program's own record, not from what an agent says it did.</p></div>
+</section>
+
+<section class="results">
+  <h2 id="finding"></h2>
+  <div id="bars"></div>
+  <p id="method"></p>
+</section>
+
+<section class="how">
+  <h2>What keeps it safe</h2>
+  <dl>
+    <div><dt>Risk words come first</dt><dd>Smoke, a hacked account or a legal threat goes straight to escalation. The router is not asked.</dd></div>
+    <div><dt>Limits live in code</dt><dd>Refunds need a real double payment or a closed account, and stop at $150. No message can change that.</dd></div>
+    <div><dt>Nobody gets lost</dt><dd>If agents fail or keep passing a message around, a person gets a case.</dd></div>
+  </dl>
+</section>
+<script type="module" src="app.js"></script>
+</body>
+</html>

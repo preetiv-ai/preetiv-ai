@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Approval guardrails</title>
+<meta name="claude:search" content="A demo of a Python library that makes an AI agent ask a person before risky actions. Eight tool calls are listed; the reader approves, changes or rejects three of them and sees what runs, what is blocked and what is logged. White list on a teal page. Also called human-in-the-loop approval or agent guardrails.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Libre+Caslon+Text&display=swap">
+<link rel="stylesheet" href="web/style.css">
+</head>
+<body>
+<main>
+<section class="band top">
+  <header>
+    <h1>The agent asks. You decide.</h1>
+    <p>A research assistant wants to make eight tool calls. The policy settles five of them. Three need a person, and that's you.</p>
+  </header>
+  <div class="desk">
+    <ol id="steps" aria-label="Tool calls"></ol>
+    <aside aria-live="polite">
+      <div class="big" id="count"></div>
+      <p id="summary"></p>
+      <h3>History</h3>
+      <ul id="log"></ul>
+      <button id="reset" type="button">Start again</button>
+    </aside>
+  </div>
+</section>
+<section class="band">
+  <h2>What it guarantees</h2>
+  <div class="ways">
+    <div><h3>The strictest rule wins</h3><p>Rules can allow, ask or deny. Their order doesn't matter, and a call that no rule covers goes to a person.</p></div>
+    <div><h3>You can't approve past a deny</h3><p>Changed arguments are checked again. Try raising the price to 400 above.</p></div>
+    <div><h3>One approval, one run</h3><p>It covers the exact arguments you saw. In the tests, 40 workers grab the same approval at once and it runs once.</p></div>
+    <div><h3>Doubt means no</h3><p>A missing value, a price sent as text or a crashed approver never lets a call through on its own.</p></div>
+  </div>
+</section>
+<section class="band code">
+  <div>
+    <h2>Add it to your own tools</h2>
+    <p>Decorate the function. Calls that need a person can be answered on the spot, or saved and answered later from the command line, even after a restart.</p>
+    <p>Each correction you make can be exported as a training example: what the agent tried, and what you changed it to.</p>
+    <p>This page replays results recorded from the real library. The papers, prices and emails are made up, and nothing is sent.</p>
+  </div>
+  <pre><code>from approval_guardrails import (
+    Guard, Policy, ask_in_terminal)
+
+guard = Guard(Policy.from_toml("policy.toml"),
+              ask_in_terminal)
+
+@guard.tool
+def buy_paper(title: str, price: float):
+    ...
+
+# policy.toml
+[[rules]]
+action = "deny"
+tool = "buy_paper"
+when = { price = { over = 100 } }</code></pre>
+</section>
+</main>
+<script src="web/demo.js"></script>
+<script src="web/app.js"></script>
+</body>
+</html>

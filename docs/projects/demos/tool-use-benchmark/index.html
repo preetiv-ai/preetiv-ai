@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Tool-use benchmark</title>
+<meta name="claude:search" content="Results of a benchmark that measures how often small AI models pick the right tool as the number of tools grows from 5 to 100. Line charts compare adding lookalike tools with adding unrelated ones, bars show the kinds of mistake and the effect of tool search, and a picker shows every model's choice for each test request.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f9);--soft:light-dark(#3f5a66,#a5c0cb);--card:light-dark(#fff,#0b2f3e);--line:light-dark(#d3dee3,#24485a);
+--right:light-dark(#257de0,#338ced);--look:#ff2e7e;--other:light-dark(#f2a600,#d28e05);--made:light-dark(#6a4ce2,#9887ef);--none:light-dark(#b9c5ca,#557582)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+section,header{padding:clamp(28px,4vw,56px) max(5vw,16px)}section>*,header>*{max-width:1240px;margin-inline:auto}
+header{padding-bottom:0}.card{background:var(--card)}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;line-height:1.08;margin-block:0 .5em}
+h1{font-size:clamp(32px,5vw,52px);text-wrap:balance}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px;margin-bottom:4px}
+p{margin-block:0 1em}p>span,.note{max-width:68ch;display:block}.note{color:var(--soft);font-size:15px;margin-inline:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:28px}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;margin-bottom:18px;font-size:15px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px}
+svg{display:block;width:100%;height:250px;overflow:visible}svg text{font:13px Inter,sans-serif;fill:var(--soft)}svg .v{fill:var(--ink);font-weight:600}
+.row{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3em;gap:10px;align-items:center;margin-block:7px;font-size:14px;line-height:1.25}
+.row b{font-weight:600;text-align:right}.bar{display:flex;gap:2px;height:20px;position:relative}.bar i{display:block;border-radius:0}.bar i:last-of-type{border-radius:0 4px 4px 0}
+.track{background:color-mix(in srgb,var(--none) 28%,transparent);border-radius:0 4px 4px 0}
+.mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+select{font:16px Inter,sans-serif;width:100%;min-height:44px;padding:8px 12px;color:var(--ink);background:var(--card);border:1px solid var(--soft);border-radius:8px}
+:focus-visible{outline:3px solid var(--look);outline-offset:2px}
+label{display:block;font-weight:600;margin-bottom:6px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}td.n{white-space:nowrap}
+#picks{min-width:560px}code{font-size:13px;overflow-wrap:anywhere}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 11px;border-radius:7px;font-size:14px;line-height:1.4;max-width:270px;opacity:0;z-index:5}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+</style></head><body>
+<header><h1 id="title">Tool-use benchmark</h1><p><span id="lead"></span></p></header>
+<section style="padding-top:20px"><div class="key" id="k1"></div><div class="grid" id="lines"></div>
+<p class="note" style="margin-top:20px">Share of requests where the model's first call was the right tool. The right tool is always in the set. Bars through the dots are 95% ranges. A lookalike is a tool from the same family, such as "reply to email" when the request needs "send email".</p></section>
+<section class="card"><h2>What it does instead</h2><p class="note">Lookalikes are added first, so all of them are in by 25 tools.</p><div class="key" id="k2"></div><div class="grid" id="errors"></div></section>
+<section><h2>Showing fewer tools</h2><p class="note">A search picks 10 of the 100 tools for each request, and the model chooses from those. The upright mark is how often the search kept the right tool, which is the most the model could score.</p><div class="grid" id="search"></div></section>
+<section class="card"><h2>When no tool fits</h2><p class="note">Share of 24 requests, such as "Why is the sky blue?", where the model correctly called nothing.</p><div class="grid" id="none"></div></section>
+<section><h2>Look at any request</h2><label for="q">Test request</label><select id="q"></select><p id="need" style="margin-top:14px"></p><div class="scroll"><table id="picks"></table></div></section>
+<section class="card"><h2>How it was measured</h2><p><span>There are 120 made-up tools in 24 families of 5. The test covers 60 of them with 2 requests each, plus 24 requests that no tool can do. Each model saw the same requests with every toolset, and the order of the tools was shuffled. Only the first tool named is scored, by fixed rules. The details filled in for the tool are not checked.</span></p>
+<details><summary>All numbers</summary><div class="scroll"><table id="all"></table></div></details></section>
+<div id="tip" role="status"></div>
+<script src="results/data.js"></script>
+<script>{
+const R=window.RESULTS,$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pc=x=>Math.round(100*x)+'%';
+const models=[...new Set(R.cells.map(c=>c.model))],cell=(m,a,s)=>R.cells.find(c=>c.model===m&&c.arm===a&&c.size===s);
+const sizes=[...new Set(R.cells.filter(c=>c.arm==='similar').map(c=>c.size))].sort((a,b)=>a-b),big=sizes.at(-1),small=sizes[0];
+const arms=[['similar','Lookalikes added first','--look'],['unrelated','Only unrelated tools added','--right']];
+const kinds=[['right','Right tool','--right'],['lookalike','Lookalike','--look'],['other','Unrelated tool','--other'],['invented','Made-up tool','--made'],['none','No call','--none']];
+const key=l=>l.map(([,n,c])=>`<span><i style="background:var(${c})"></i>${n}</span>`).join('');
+const at=(m,a,s)=>a==='unrelated'&&s===small?cell(m,'similar',s):cell(m,a,s);
+const range=l=>{const v=l.map(x=>Math.round(100*x)),a=Math.min(...v),b=Math.max(...v);return a===b?a+'%':`${a} to ${b}%`};
+const score=(a,s)=>models.map(m=>at(m,a,s)).filter(Boolean).map(c=>c.hits/c.n);
+$('title').textContent=`With ${big} tools, lookalikes included, small models pick the right one ${range(score('similar',big))} of the time`;
+$('lead').textContent=`With only ${small} tools they managed ${range(score('similar',small))}. ${models.length} open model${models.length>1?'s':''} answered the same ${R.cells[0].n} requests as the toolset grew.`;
+$('k1').innerHTML=key(arms);$('k2').innerHTML=key(kinds);
+$('lines').innerHTML=models.map((m,i)=>`<div><h3>${esc(m)}</h3><svg data-m="${i}" role="img" aria-label="${esc(m)}: share right by number of tools"></svg></div>`).join('');
+const draw=()=>document.querySelectorAll('#lines svg').forEach(s=>{const m=models[s.dataset.m],W=s.clientWidth,H=250,L=38,Rt=46,T=14,B=44,
+ x=i=>L+i*(W-L-Rt)/(sizes.length-1||1),y=v=>T+(1-v)*(H-T-B);let h='';
+ for(const v of[0,.25,.5,.75,1])h+=`<line x1="${L}" x2="${W-Rt}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v*100}%</text>`;
+ sizes.forEach((n,i)=>h+=`<text x="${x(i)}" y="${H-B+20}" text-anchor="middle">${n}</text>`);h+=`<text x="${(L+W-Rt)/2}" y="${H-4}" text-anchor="middle">Tools shown to the model</text>`;
+ const ends=arms.map(([a])=>at(m,a,big)).map(c=>c?y(c.hits/c.n):0),gap=ends[0]-ends[1],push=Math.abs(gap)<16?(16-Math.abs(gap))/2*(gap>=0?1:-1):0;
+ arms.forEach(([a,,c],k)=>{const p=sizes.map((n,i)=>[x(i)+(k?3:-3),at(m,a,n)]).filter(d=>d[1]);
+  h+=p.map(([X,d])=>`<line x1="${X}" x2="${X}" y1="${y(d.low)}" y2="${y(d.high)}" stroke="var(${c})" stroke-opacity=".35" stroke-width="2"/>`).join('');
+  h+=`<path d="M${p.map(([X,d])=>X+' '+y(d.hits/d.n)).join('L')}" fill="none" stroke="var(${c})" stroke-width="2" stroke-linejoin="round"/>`;
+  h+=p.map(([X,d])=>`<circle cx="${X}" cy="${y(d.hits/d.n)}" r="5" fill="var(${c})" stroke="var(--bg)" stroke-width="2"/>`).join('');
+  const e=p.at(-1);if(e)h+=`<text class="v" x="${e[0]+11}" y="${ends[k]+4+(k?-push:push)}">${pc(e[1].hits/e[1].n)}</text>`});
+ sizes.forEach((n,i)=>{const t=`<b>${n} tools</b><br>`+arms.map(([a,l])=>{const c=at(m,a,n);return c?`${l}: ${c.hits}/${c.n}`:''}).filter(Boolean).join('<br>');
+  h+=`<rect x="${x(i)-(W-L-Rt)/(2*(sizes.length-1||1))}" y="${T}" width="${(W-L-Rt)/(sizes.length-1||1)}" height="${H-T-B}" fill="transparent" data-t="${esc(t)}"/>`});
+ s.innerHTML=h});
+const ro=new ResizeObserver(draw);ro.observe($('lines'));draw();
+const bar=(name,parts,end,tip,mark)=>`<div class="row" data-t="${esc(tip)}"><span>${esc(name)}</span><div class="bar track">${parts.map(([w,c])=>w?`<i style="width:${100*w}%;background:var(${c})"></i>`:'').join('')}${mark==null?'':`<span class="mark" style="left:${100*mark}%"></span>`}</div><b>${end}</b></div>`;
+const per=f=>models.map(m=>`<div><h3>${esc(m)}</h3>${f(m)}</div>`).join('');
+$('errors').innerHTML=per(m=>sizes.map(s=>cell(m,'similar',s)).filter(Boolean).map(c=>bar(c.size+' tools',kinds.map(([k,,v])=>[c.outcomes[k]/c.n,v]),pc(c.hits/c.n),`<b>${c.size} tools</b><br>`+kinds.map(([k,n])=>`${n}: ${c.outcomes[k]}`).join('<br>'))).join(''));
+const found=[...new Set(R.cells.filter(c=>c.arm.includes('-top')).map(c=>c.arm))].sort();
+$('search').innerHTML=per(m=>[cell(m,'similar',big),...found.map(a=>cell(m,a,big))].filter(Boolean).map(c=>bar(c.arm==='similar'?`All ${big} tools`:c.label,[[c.hits/c.n,'--right']],pc(c.hits/c.n),`Right tool: ${c.hits}/${c.n}<br>Right tool was shown: ${c.right_shown}/${c.n}`,c.right_shown/c.n)).join(''));
+if(!found.length)$('search').closest('section').remove();
+$('none').innerHTML=per(m=>sizes.map(s=>cell(m,'similar',s)).filter(Boolean).map(c=>bar(c.size+' tools',[[c.none_hits/c.none_n,'--right']],pc(c.none_hits/c.none_n),`Called nothing: ${c.none_hits}/${c.none_n}`)).join(''));
+const by={};for(const[m,a,s,q,p,shown]of R.answers)by[[m,a,s,q]]=[p,shown];
+const groups={};for(const[id,[t,n]]of Object.entries(R.questions))(groups[n?R.tools[n][0]:'no tool fits']??=[]).push([id,t]);
+$('q').innerHTML=Object.entries(groups).map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(([i,t])=>`<option value="${esc(i)}">${esc(t)}</option>`).join('')}</optgroup>`).join('');
+const cols=[...sizes.map(s=>['similar',s,`${s}, lookalikes first`]),...sizes.filter(s=>s!==small).map(s=>['unrelated',s,`${s}, unrelated`]),...found.map(a=>[a,big,R.cells.find(c=>c.arm===a).label])];
+const show=()=>{const id=$('q').value,[,need]=R.questions[id];$('need').innerHTML=need?`Needs <code>${need}</code>: ${esc(R.tools[need][1])}`:'No tool can do this, so the right answer is to call nothing.';
+ $('picks').innerHTML=`<tr><th>Tools shown</th>${models.map(m=>`<th>${esc(m)}</th>`).join('')}</tr>`+cols.map(([a,s,l])=>`<tr><td>${esc(l)}</td>${models.map(m=>{const v=by[[m,a,s,id]];if(!v)return'<td>not run</td>';const[p,shown]=v,ok=p===need,c=ok?'--right':!p?'--none':!R.tools[p]?'--made':need&&R.tools[p][0]===R.tools[need][0]?'--look':'--other';
+  return`<td><span class="dot" style="background:var(${c})"></span>${p?`<code>${esc(p)}</code>`:'no call'}${ok?' ✓':shown||!need?' ✗':' ✗ (search missed it)'}</td>`}).join('')}</tr>`).join('')};
+$('q').value=R.questions['schedule_email-1']?'schedule_email-1':Object.keys(R.questions)[0];$('q').onchange=show;show();
+$('all').innerHTML='<tr><th>Model</th><th>Tools shown</th><th>Total</th><th>Right</th><th>Lookalike</th><th>Unrelated</th><th>Made up</th><th>No call</th><th>Nothing called when none fit</th></tr>'+R.cells.map(c=>`<tr><td>${esc(c.model)}</td><td>${esc(c.label)}</td><td>${c.size}</td><td class="n">${c.hits}/${c.n}</td><td>${c.outcomes.lookalike}</td><td>${c.outcomes.other}</td><td>${c.outcomes.invented}</td><td>${c.outcomes.none}</td><td>${c.none_hits}/${c.none_n}</td></tr>`).join('');
+const tip=$('tip');document.addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-t]');tip.style.opacity=t?1:0;if(t){tip.innerHTML=t.dataset.t;tip.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-12)+'px'}});
+}</script></body></html>

@@ -1,0 +1,55 @@
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12141a);--ink:light-dark(#14171f,#eceef4);--soft:light-dark(#565d6d,#a9b0c0);--blue:light-dark(#2348c7,#1b2f7d);--mark:light-dark(#c8200f,#ff8a78);--sheet:light-dark(#ffffff,#1c2029);--line:light-dark(#d5d9e3,#363c4a);--tint:light-dark(#e9edfb,#191e2c);--bar:light-dark(#2348c7,#8aa2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,4.5vw,64px) max(5vw,16px)}
+.wide{max-width:1180px;margin:auto}
+.field{background:var(--blue);color:#fff}
+.tint{background:var(--tint)}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;max-width:20em;text-wrap:balance}
+h2{font-size:clamp(24px,2.8vw,34px);line-height:1.12;letter-spacing:-.015em;margin:0 0 12px;text-wrap:balance;max-width:26em}
+h3{font-size:16px;margin:26px 0 10px}
+p{margin:0 0 12px;max-width:68ch}
+.lead{font-size:17px}
+a{color:inherit}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0}
+.controls label{font-weight:600}
+select,button{font:inherit;min-height:44px;border-radius:6px;border:1px solid #ffffff8c;background:transparent;color:#fff;padding:8px 14px;cursor:pointer}
+select{flex:1 1 260px;max-width:560px;text-overflow:ellipsis}
+select option{color:#14171f;background:#fff}
+.switch{display:flex;flex-wrap:wrap;gap:6px}
+.switch button[aria-pressed=true]{background:#fff;color:#1b2f7d;border-color:#fff;font-weight:600}
+:focus-visible{outline:3px solid #ffb4a8;outline-offset:2px}
+.desk{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px;align-items:start}
+.sheet{background:var(--sheet);color:var(--ink);padding:clamp(18px,3vw,38px);box-shadow:0 14px 34px #0a174f59}
+.cite{font-size:14px;color:var(--soft);margin-bottom:14px}
+.sheet ol{margin:0;padding:0;list-style:none;font:18px/1.6 Literata,Georgia,serif}
+.sheet li button{all:unset;display:block;width:100%;cursor:pointer;padding:10px 12px;border-radius:4px;box-sizing:border-box}
+.sheet li button:hover{background:var(--tint)}
+.sheet li button[aria-pressed=true]{background:var(--tint)}
+.sheet li button:focus-visible{outline:3px solid var(--mark)}
+.sheet s{text-decoration-color:var(--mark);text-decoration-thickness:2px}
+.sheet .fixed{color:var(--mark);display:block}
+.tag{display:block;font:600 14px/1.4 "Instrument Sans",system-ui,sans-serif;color:var(--soft);margin-top:4px}
+.tag.bad{color:var(--mark)}
+.outcome{border-top:1px solid var(--line);margin:16px 0 0;padding-top:14px;font-weight:600}
+.notes h2{font-size:22px}
+.notes ol{margin:0;padding:0;list-style:none}
+.notes li{border-top:1px solid #ffffff59;padding:12px 0}
+.notes b{display:block}
+.notes q,.notes .q{font-family:Literata,Georgia,serif}
+.notes p{margin:4px 0 0;overflow-wrap:anywhere}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 48px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin-bottom:14px}
+.row span:nth-child(2){font-weight:700;font-variant-numeric:tabular-nums}
+.track{grid-column:1/-1;height:18px;background:var(--tint)}
+.track i{display:block;height:100%;background:var(--bar)}
+#alarms .track i{background:var(--mark)}
+#kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 28px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 56px}
+.steps{padding-left:22px;margin:0}.steps li{margin-bottom:12px}
+.limits{padding-left:20px;margin:0 0 16px;max-width:75ch}.limits li{margin-bottom:8px}
+pre{background:var(--sheet);border:1px solid var(--line);padding:14px 16px;overflow-x:auto;font-size:14px;line-height:1.7}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}pre code{overflow-wrap:normal}
+.small{font-size:14px;color:var(--soft)}
+@media(max-width:820px){.desk,.two,.charts{grid-template-columns:minmax(0,1fr)}}

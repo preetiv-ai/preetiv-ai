@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Self-repairing loan model</title>
+<meta name="claude:search" content="Dashboard of a machine learning pipeline that notices when its loan default predictions go wrong, retrains itself and puts the better model into use. Visitors change a made-up market and watch the error jump and recover against a copy of the first model that is never retrained. Grey instrument-panel look with one large line chart. MLOps, model drift, monitoring, automatic retraining demo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>A loan model that repairs itself</h1>
+  <p id="lede">Change the made-up market below. The pipeline sees only loans that have finished, works out that its model has gone wrong, trains a new one and swaps it in. The orange line is the first model, never retrained.</p>
+  <p id="status" role="status">Loading…</p>
+</header>
+<main>
+  <section id="control" aria-label="Change the market">
+    <div id="shocks"></div>
+    <div id="player" hidden>
+      <button id="play">Pause</button>
+      <input id="seek" type="range" min="1" aria-label="Week in the recording">
+    </div>
+    <p id="note" role="status"></p>
+  </section>
+  <section class="figures">
+    <p><b id="loopNow">–</b><span><i class="k loop"></i>points off, with the loop</span></p>
+    <p><b id="firstNow">–</b><span><i class="k first"></i>points off, first model only</span></p>
+    <p><b id="modelNow">–</b><span>model in use</span></p>
+  </section>
+  <section>
+    <h2>How far predictions are from the true risk</h2>
+    <p>Average gap in percentage points, each simulated week. Shaded weeks: the market has changed. Triangles: a new model went into use.</p>
+    <svg id="miss" class="chart tall" role="img" aria-label="Weekly average gap between predicted and true risk, for the pipeline and for the first model"></svg>
+    <p class="hover" id="hover" aria-live="off"></p>
+  </section>
+  <div class="pair">
+    <section>
+      <h2>What triggers a retrain: wrong outcomes</h2>
+      <p>How surprising the last three weeks of finished loans are if the model is right. Each step up is ten times less likely. Above 4, the loop retrains.</p>
+      <svg id="surprise" class="chart" role="img" aria-label="Evidence that the model is wrong, by week, against the alarm line at 4"></svg>
+    </section>
+    <section>
+      <h2>What doesn't: different applicants</h2>
+      <p>How much the most-moved input differs from the training data (PSI). Above 0.2 counts as a shift, but the model may still be right.</p>
+      <svg id="shift" class="chart" role="img" aria-label="Largest input shift by week, against the usual line at 0.2"></svg>
+    </section>
+  </div>
+  <section>
+    <h2>What the pipeline did</h2>
+    <ol id="events"></ol>
+    <details><summary>Weekly figures as a table</summary><div class="scroll"><table><thead><tr><th>Week</th><th>Market</th><th>Model</th><th>Off, loop</th><th>Off, first</th><th>Surprise</th><th>Shift</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+  </section>
+  <footer>
+    <p>All applicants and loans are simulated. Outcomes arrive four weeks after an application, so the loop is always looking at the past. The true risk is known only because the market is made up; the pipeline never uses it.</p>
+  </footer>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

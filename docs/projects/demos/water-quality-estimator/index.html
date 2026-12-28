@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Rotorua lakes water quality</title>
+<meta name="claude:search" content="Interactive map of the Rotorua lakes in New Zealand, coloured by chlorophyll or turbidity estimated from Sentinel-2 satellite images. Step through 31 clear days from 2019 to 2026, pick a lake to see its history beside field samples, and read how well the estimates did in testing. A remote sensing water quality estimator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band">
+  <h1>How green are the Rotorua lakes?</h1>
+  <p>Water quality estimated from the colour of the water, as seen by the Sentinel-2 satellites. Pick a day, then pick a lake.</p>
+</header>
+
+<main class="band tool">
+  <section class="mapside" aria-label="Map">
+    <div class="controls">
+      <div class="switch" role="group" aria-label="What to map">
+        <button id="showChl" aria-pressed="true">Chlorophyll</button>
+        <button id="showTurb" aria-pressed="false">Turbidity</button>
+      </div>
+      <div class="days">
+        <button id="prev" aria-label="Earlier day">&#8592;</button>
+        <label for="day" id="dayText"></label>
+        <button id="next" aria-label="Later day">&#8594;</button>
+      </div>
+    </div>
+    <input id="day" type="range" min="0" step="1">
+    <div id="map"><canvas id="canvas"></canvas><div id="names"></div></div>
+    <div class="key"><canvas id="ramp" width="256" height="1"></canvas><div id="ticks"></div></div>
+    <p class="note" id="keyNote"></p>
+  </section>
+
+  <section class="lakeside" aria-live="polite">
+    <label for="lake">Lake</label>
+    <select id="lake"></select>
+    <div class="figures">
+      <div><strong id="chlNow"></strong><span>mg/m³ chlorophyll, the green pigment in algae</span></div>
+      <div><strong id="turbNow"></strong><span>NTU turbidity, how cloudy the water is</span></div>
+    </div>
+    <p id="verdict"></p>
+    <h2>Chlorophyll over time, mg/m³</h2>
+    <p class="legend"><span><i class="dot field"></i>Field sample</span><span><i class="dot sat"></i>Satellite estimate</span></p>
+    <div class="plot"><svg id="history" role="img" aria-label="Chlorophyll over time in the chosen lake"></svg><div class="tip" hidden></div></div>
+    <details><summary>Show the estimates as a table</summary>
+      <div class="scroll"><table><thead><tr><th>Day</th><th>Chlorophyll</th><th>Turbidity</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </details>
+  </section>
+</main>
+
+<section class="band test">
+  <h2>How far can you trust it?</h2>
+  <p>The chlorophyll method was set up on 2015 to 2018, then scored once on 57 field samples from 2019 that it had never seen. Each bar shows how far off a typical estimate was.</p>
+  <div class="split">
+    <div>
+      <div id="bars"></div>
+      <p id="cut"></p>
+    </div>
+    <div>
+      <h3>Field sample against estimate, 2019, mg/m³</h3>
+      <div class="plot"><svg id="scatter" role="img" aria-label="Measured and estimated chlorophyll for the 2019 test"></svg><div class="tip" hidden></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band limits">
+  <h2>What to know before using it</h2>
+  <div class="cols">
+    <p><b>Turbidity has not been checked on these lakes.</b> No local measurements were available. The formula is a published one, adjusted and tested on <span id="turbN"></span> readings from <span id="surveys"></span> surveys in other countries, where it was typically <span id="turbErr"></span> off.</p>
+    <p><b>Clear water is below what turbidity can read.</b> Haze left over in the image is worth about 1 NTU, so lower readings are shown only as "under 1".</p>
+    <p><b>Chlorophyll leans on past samples.</b> Each estimate starts from what is usual for that lake and season, and the satellite adjusts it. A change the satellite misses will not show.</p>
+    <p><b>Nothing after 2019 has been checked.</b> The public field samples stop there. Rotokakahi and Rotokawau have too few samples, so they get turbidity only.</p>
+    <p><b>Edges can mislead.</b> A dark rim can be the lake bed showing through shallow water, or light from the shore. Lake Ōkaro is only a few map pixels wide, so its values jump about.</p>
+    <p><b>This is not a swimming guide.</b> It cannot tell toxic algae from harmless algae. For health warnings, use the regional council's advice.</p>
+  </div>
+  <p class="note">Contains modified Copernicus Sentinel data 2015 to 2026. Field samples: Schütt and others 2021, <a href="https://doi.org/10.5281/zenodo.5548095">Zenodo</a>, from Bay of Plenty Regional Council and Eye on Lakes. Global field data: Lehmann and others 2022, <a href="https://doi.org/10.1594/PANGAEA.948492">GLORIA</a>. Both CC BY 4.0. Turbidity formula: Dogliotti and others 2015.</p>
+</section>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

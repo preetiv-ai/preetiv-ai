@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Satellite image preprocessing</title>
+<meta name="claude:search" content="Interactive demo of rasterprep, a Python library that prepares satellite images for a model. Switch five cloudy dates over Farewell Spit, New Zealand on and off, join them into one picture without cloud, and cut it into training tiles. The matching Python code updates as you go. Dark sea-blue page with one large satellite picture.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header class="band">
+  <h1>Five cloudy satellite passes, one clear picture</h1>
+  <p>This is Farewell Spit, at the top of New Zealand's South Island. Turn dates on and off and watch the clouds go. The Python underneath is the library call that does the same.</p>
+</header>
+<main>
+  <section class="tool" aria-label="Demo">
+    <div class="stage"><canvas id="view" role="img" aria-label="Satellite picture of Farewell Spit"></canvas><p id="wait">Loading five satellite images…</p></div>
+    <div class="band controls">
+      <fieldset class="wide"><legend>Dates to use</legend><div id="dates"></div></fieldset>
+      <fieldset><legend>Join them by</legend>
+        <label><input type="radio" name="join" id="joinF" value="first"> First clear look</label>
+        <label><input type="radio" name="join" id="joinM" value="median" checked> Middle value of the clear looks</label>
+        <label><input type="checkbox" id="mask" checked> Remove cloud first</label></fieldset>
+      <fieldset><legend>Cut into tiles</legend>
+        <label><input type="checkbox" id="cut"> Show tiles</label>
+        <label class="range">Tile width <output id="sizeO"></output><input type="range" id="size" min="32" max="160" step="16" value="96"></label>
+        <label class="range">Least clear share <output id="clearO"></output><input type="range" id="clear" min="0" max="100" step="5" value="90"></label></fieldset>
+      <p id="stat" class="wide" aria-live="polite"></p>
+    </div>
+  </section>
+  <section class="band code">
+    <div class="head"><h2>The same thing in Python</h2><button id="copy">Copy</button></div>
+    <pre id="code"></pre>
+    <p>Pictures here are 40 m cells. The tiles in your browser are counted on the joined picture, as the library does.</p>
+  </section>
+  <section class="band sand">
+    <h2>What the library takes care of</h2>
+    <div class="four">
+      <div><h3>Lining layers up</h3><p>Every file goes onto one grid, whatever its zone or cell size. Measurements are averaged. Class codes are never blended.</p></div>
+      <div><h3>Real units</h3><p>Raw Sentinel-2 and Landsat numbers become reflectance, including the Sentinel-2 offset that the archive sometimes mislabels.</p></div>
+      <div><h3>Cloud and gaps</h3><p>Cloud, shadow and missing data become gaps. Several dates fill them, and brightness is matched between dates.</p></div>
+      <div><h3>Fair training data</h3><p>Tiles, seamless predictions, and test areas kept in whole blocks so a model isn't scored on ground next to its training cells.</p></div>
+    </div>
+  </section>
+  <section class="band">
+    <h2>It gives the same answers as the projects it came from</h2>
+    <div class="two">
+      <div id="bars"></div>
+      <div><p>The code was collected from three finished satellite projects. Both versions ran on the same real scenes: four wildfires, three Landsat images and one cloud mask over Auckland. Gaps matched in every cell. The burned areas come out exactly as published.</p>
+      <h3>Limits</h3>
+      <ul>
+        <li>The satellite's own cloud map misses small clouds over water. Choose "First clear look" above to see some left behind. The middle value of three or more dates removes most of them.</li>
+        <li>Dates over a tidal flat were taken at different tides, so a joined picture blends them.</li>
+        <li>The sun-glint and water-depth corrections have only been tested on made-up data.</li>
+      </ul></div>
+    </div>
+    <p class="src">Images: Copernicus Sentinel-2, January to December 2023. Dates are New Zealand time.</p>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

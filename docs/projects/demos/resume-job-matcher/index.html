@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resume to job matcher</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%231d5c63'/><path d='M4 8.5l2.7 2.7L12 5.5' stroke='white' stroke-width='2' fill='none'/></svg>">
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f5;--card:#fff;--ink:#1b2524;--soft:#56625f;--line:#d9dfdb;--accent:#1d5c63;--on:#fff;--yes:#1f6b3a;--yesbg:#e2f1e6;--part:#7a5200;--partbg:#fbefd2;--no:#9a2f22;--nobg:#fae5e1;--chk:#44546a;--chkbg:#e7ebf1}
+@media(prefers-color-scheme:dark){:root{--bg:#131918;--card:#1c2423;--ink:#e8eeec;--soft:#a3b0ac;--line:#33403d;--accent:#7cc4c9;--on:#0e2224;--yes:#8fd6a5;--yesbg:#1c3826;--part:#f0c871;--partbg:#3b2f13;--no:#f3a699;--nobg:#44211c;--chk:#b6c4d8;--chkbg:#29323f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 64px}
+h1{font-size:1.7rem;line-height:1.2;margin:0 0 6px}h2{font-size:1.15rem;margin:32px 0 10px}
+p{margin:0 0 10px}.soft{color:var(--soft)}.small{font-size:.875rem}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+@media(max-width:720px){.inputs{grid-template-columns:1fr}}
+.inputs>div{min-width:0}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;min-height:36px;margin-bottom:6px}
+label{font-weight:600}
+textarea{width:100%;height:300px;resize:vertical;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;font:.9rem/1.5 inherit;font-family:inherit}
+button,select,.file{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:8px;padding:6px 12px;cursor:pointer}
+.file{font-weight:400}.file input{position:absolute;opacity:0;width:1px;height:1px}
+button.main{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600;font-size:1rem;padding:10px 22px}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible,.file:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}
+.warn{background:var(--partbg);color:var(--part);padding:10px 14px;border-radius:8px;margin-top:16px}
+.top{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-top:28px}
+.score{font-size:3rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}.score small{font-size:1rem;font-weight:400;color:var(--soft)}
+.counts{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 300px}
+.v{display:inline-block;justify-self:start;border-radius:6px;padding:2px 9px;font-size:.85rem;font-weight:600;white-space:nowrap}
+.strong{background:var(--yesbg);color:var(--yes)}.partial{background:var(--partbg);color:var(--part)}.gap{background:var(--nobg);color:var(--no)}.check{background:var(--chkbg);color:var(--chk)}
+ul.reqs,ol.lines{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.reqs li,.lines li{padding:14px 16px;border-top:1px solid var(--line)}.reqs li:first-child,.lines li:first-child{border-top:0}
+.reqs li{display:grid;grid-template-columns:104px 1fr auto;gap:4px 14px;align-items:start}
+@media(max-width:560px){.reqs li{grid-template-columns:1fr auto}.reqs .body{grid-column:1/-1;grid-row:2}}
+.reqs .body{min-width:0;overflow-wrap:anywhere}.reqs .req{font-weight:600}
+.reqs li.off .body,.reqs li.off .v{opacity:.45}
+.reqs button{padding:2px 8px;font-size:.8rem}
+blockquote{margin:6px 0 0;padding-left:10px;border-left:3px solid var(--line);overflow-wrap:anywhere}
+.lines li{display:flex;gap:14px}.lines b{flex:0 0 74px;font-variant-numeric:tabular-nums}.lines span{overflow-wrap:anywhere;min-width:0}
+details{margin-top:24px}summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Resume to job matcher</h1>
+<p>Paste a resume and a job ad. Each requirement is checked against the resume, with the line that supports it.</p>
+<p class="small soft">Your text stays in this browser. The first match downloads a 23&nbsp;MB language model, which is then kept for next time.</p>
+<div class="bar" style="justify-content:flex-start;margin-top:14px"><label for="sample">Example</label><select id="sample"></select></div>
+<div class="inputs">
+  <div><div class="bar"><label for="resume">Resume</label><label class="file">Open PDF, Word or text file<input type="file" id="file" accept=".pdf,.docx,.txt,.md"></label></div><textarea id="resume" spellcheck="false"></textarea></div>
+  <div><div class="bar"><label for="job">Job ad</label></div><textarea id="job" spellcheck="false"></textarea></div>
+</div>
+<div class="go"><button class="main" id="go">Compare</button><span id="status" class="soft" role="status"></span></div>
+<div id="out"></div>
+</main>
+<script src="skills.js"></script>
+<script src="engine.js"></script>
+<script src="samples.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Warehouse robot dispatch</title>
+<meta name="claude:search" content="An interactive warehouse simulation. Two copies of the same warehouse get the same orders, and each uses a different way of deciding which robot takes which order, such as oldest first, auction or best match. Change the robots and the order pace, add a burst of orders or break robots, and watch who keeps up. Yellow robots on a grey floor with blue racks. Also known as a multi-agent task allocation, pathfinding or logistics simulation.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15171a);--ink:light-dark(#16181b,#eef0f2);--soft:light-dark(#555c64,#adb4bc);--line:light-dark(#c9ced3,#3b4047);--hi:light-dark(#ffcf24,#f2bf12);--floor:light-dark(#dfe2e4,#2a2e33);--rack:light-dark(#2f5d8c,#3f74aa);--shelf:light-dark(#244a70,#2f5a86);--box:light-dark(#c78f52,#d9a368);--late:light-dark(#d4311c,#ff6a52);--bar:light-dark(#2f5d8c,#4b86c2);--wash:light-dark(#eef0f1,#1e2125)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,44px) max(4vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+h1,h2,h3,p,dl,dd{margin:0}h1,h2,h3,.stats dd{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05}h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;text-wrap:balance}h3{font-size:20px;line-height:1.25}
+.soft{color:var(--soft)}.lede{margin-top:12px}.band>.lede{padding-right:max(0px,100% - 70ch)}
+header{background:var(--hi);color:#16181b}header.band{padding-block:clamp(16px,2.4vw,30px)}header p{margin-top:8px}
+.floors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2.5vw,32px)}
+canvas{display:block;width:100%;aspect-ratio:25/13;border-radius:4px;margin-top:10px;cursor:pointer}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}
+select,button{font:inherit;font-size:16px;font-weight:600;min-height:44px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px}
+select{width:100%}button{cursor:pointer}button.main{background:var(--ink);border-color:var(--ink);color:var(--bg);min-width:92px}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--rack);outline-offset:2px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--rack)}
+.how{min-height:4.5em;margin-top:6px;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}.stats div{display:flex;flex-direction:column-reverse;justify-content:flex-end}.stats dt{font-size:14px;line-height:1.3;color:var(--soft)}.stats dd{font-size:clamp(26px,3.6vw,38px);line-height:1.1;font-variant-numeric:tabular-nums}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px!important}
+.set{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 28px;margin-top:14px!important}
+.set b{font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px;margin-top:14px!important}.key i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.wash{background:var(--wash)}
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px clamp(24px,4vw,56px);margin-top:26px!important}
+.row{display:grid;grid-template-columns:6.6em minmax(0,1fr);gap:10px;align-items:center;margin-top:10px;font-size:15px}
+.track{position:relative;height:34px}.track i{position:absolute;left:0;height:14px;border-radius:0 4px 4px 0}.track .a{top:2px;background:var(--bar)}.track .s{top:18px;background:var(--box)}
+.track span{position:absolute;font-size:14px;line-height:14px;padding-left:6px;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+#fleet{display:block;width:100%;height:330px;margin-top:14px}#fleet text{font:14px Barlow,system-ui,sans-serif;fill:var(--soft)}#fleet .name{fill:var(--ink);font-weight:600}
+#tip{min-height:1.5em;font-size:15px}
+.big{font:700 clamp(48px,7vw,76px)/1 "Barlow Semi Condensed",Barlow,sans-serif;margin-top:14px}
+@media(min-width:1000px){.how{min-height:3em}}
+@media(max-width:820px){.set{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.floors,.panels{grid-template-columns:minmax(0,1fr)}.how{min-height:0}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Warehouse robot dispatch</h1>
+  <p>Both warehouses get the same orders. Only the way robots are given work is different.</p>
+</header>
+<main>
+<section class="band" aria-label="The simulation">
+  <div class="floors" id="floors"></div>
+  <p class="key"><span><i style="background:var(--hi);border:1px solid var(--ink)"></i>Robot</span><span><i style="background:var(--box)"></i>Order waiting or being carried</span><span><i style="background:var(--late)"></i>Waiting on the shelf over 100 steps</span><span class="soft">Select a robot to break it in both warehouses.</span></p>
+  <div class="acts">
+    <button class="main" id="play">Pause</button>
+    <button id="one">One step</button>
+    <button id="burst">Add 20 orders</button>
+    <button id="break">Break 3 robots</button>
+    <button id="fix">Repair all</button>
+    <button id="again">Restart with new orders</button>
+  </div>
+  <div class="set">
+    <label for="robots"><span>Robots: <b id="robotsV"></b></span><input type="range" id="robots" min="2" max="40" value="12"></label>
+    <label for="pace"><span>Orders per 100 steps: <b id="paceV"></b></span><input type="range" id="pace" min="5" max="100" step="5" value="40"></label>
+    <label for="speed"><span>Steps per second: <b id="speedV"></b></span><input type="range" id="speed" min="1" max="60" value="6"></label>
+    <label for="move">When robots block each other<select id="move"><option value="aside">They step aside</option><option value="wait">They stop and wait</option></select></label>
+  </div>
+</section>
+<section class="band wash">
+  <h2>When it is busy, good matching halves delivery time</h2>
+  <p class="lede">With 40 orders per 100 steps, Best match delivers in 37 steps on average, against 76 for Oldest first. When it is quiet, those two are almost the same. In a rush, Best match leaves far-away orders waiting: its slowest 5% take over 640 steps. Patient match cuts that to 313, and its average rises from 143 to 158.</p>
+  <p class="key"><span><i style="background:var(--bar)"></i>Average steps from order to delivery</span><span><i style="background:var(--box)"></i>19 in 20 orders arrive within this many steps</span></p>
+  <div class="panels" id="panels"></div>
+  <p class="soft" style="margin-top:22px;font-size:15px">12 robots, <span id="n"></span> sets of random orders, the same sets for every method. Each panel has its own scale.</p>
+</section>
+<section class="band">
+  <div class="two">
+    <div><h2>Each extra robot helps less, and past 80 they get in the way</h2><svg id="fleet" role="img" aria-label="Deliveries per 100 steps by number of robots. With real traffic it levels off near 145 at 80 robots. Without traffic it keeps rising to 417 at 100 robots."></svg><p id="tip" class="soft">Point at the chart for exact numbers.</p></div>
+    <div><h2>Robots that only wait get stuck</h2><p class="big">0 of <span id="jamN"></span></p><p class="lede">runs were finished with 4 or more robots when a blocked robot simply stopped. Two robots meeting head-on in an aisle never move again. When blocked robots step aside instead, every run finished. Choose “They stop and wait” above to see it happen.</p></div>
+  </div>
+</section>
+<section class="band wash">
+  <h2>What this leaves out</h2>
+  <p class="lede">The warehouse and orders are invented. Robots carry one item, move one square per step, and pick up and drop off instantly. There are no batteries to charge and no people on the floor.</p>
+</section>
+</main>
+<script src="engine.js"></script>
+<script src="strategies.js"></script>
+<script src="results.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

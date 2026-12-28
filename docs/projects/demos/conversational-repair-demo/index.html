@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Conversational repair demo</title>
+<meta name="claude:search" content="A chatbot demo that notices when you are lost or unhappy and changes its next reply. You type one message and two help-desk bots answer side by side, one with repair off and one with repair on, with the signal it read shown under your message. Also shows the ladder of repairs and test results. Yellow page with a chat in two columns. Other names: frustration detection, dialogue breakdown repair.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd338,#2a2205);--ink:light-dark(#1c1633,#fff3c9);--card:light-dark(#fff,#17130a);--line:light-dark(#1c1633,#8d7a3a);--soft:light-dark(#6a6480,#b9ad86);--user:light-dark(#1c1633,#ffd338);--userink:light-dark(#fff,#1c1633);--mend:light-dark(#d1202f,#ff8478);--off:light-dark(#ece9f2,#2b2515);--on:light-dark(#fff3c4,#4a3b08)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}
+.in{max-width:1160px;margin:auto}
+.card{background:var(--card)}
+h1,h2,h3{font-family:"Familjen Grotesk",system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,48px)}h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:10px}h3{font-size:19px}
+p{margin:8px 0 0;max-width:68ch}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:2px solid var(--line);border-radius:22px;background:transparent;cursor:pointer;font-weight:600}
+button:hover{background:var(--on)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--mend);outline-offset:2px}
+.go{background:var(--user);color:var(--userink)}.go:hover{background:var(--mend);color:var(--card)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chat{background:var(--card);border-radius:22px;margin-top:20px;padding:16px clamp(12px,2vw,24px)}
+.heads{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+.heads span{display:block;color:var(--soft);font-size:14px}
+#log{height:min(58vh,540px);overflow-y:auto;padding:4px 4px 16px;overscroll-behavior:contain}
+.me{margin:20px auto 0;width:fit-content;max-width:min(92%,620px);background:var(--user);color:var(--userink);padding:10px 16px;border-radius:18px;overflow-wrap:anywhere}
+.sig{margin:6px auto 0;text-align:center;font-size:14px;color:var(--soft);max-width:620px}
+.sig b{color:var(--mend)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px;align-items:start}
+.bot{padding:12px 16px;border-radius:18px;background:var(--off);overflow-wrap:anywhere;white-space:pre-wrap}
+.right .bot{background:var(--on)}
+.mend .bot{border:2px dashed var(--mend)}
+.tag{display:block;font-size:14px;font-weight:600;color:var(--mend);margin-bottom:4px}
+.lab{display:none}
+form{display:flex;gap:8px;border-top:2px solid var(--line);padding-top:14px}
+input[type=text]{flex:1;min-height:48px;border:2px solid var(--line);border-radius:24px;padding:8px 18px;background:transparent}
+.tools{margin-top:12px;justify-content:space-between}
+.note{font-size:14px;color:var(--soft)}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:22px;align-items:end}
+.steps div{border:2px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.steps p{font-size:15px;margin-top:6px}
+.steps .now{border:3px dashed var(--mend)}
+.steps small{display:block;font-size:14px;font-weight:600}
+.bars{display:grid;gap:14px;margin-top:22px}
+.bar{display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:4px 16px;align-items:center}
+.track{height:40px;background:light-dark(#e9b91c,#40350c);border-radius:8px}
+.fill{height:100%;border-radius:8px;background:var(--user);color:var(--userink);display:flex;align-items:center;justify-content:flex-end;padding:0 12px;font-weight:600;white-space:nowrap}
+.fill.dim{background:light-dark(#7d6a1a,#97865a);color:light-dark(#fff,#17130a)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,56px)}
+.big{font:700 clamp(44px,7vw,76px)/1 "Familjen Grotesk",system-ui,sans-serif}
+li{margin:8px 0;max-width:68ch}ul{padding-left:20px;margin:10px 0 0}
+a{color:inherit}
+@media(max-width:760px){.steps{grid-template-columns:1fr}.cols{grid-template-columns:1fr}.steps div{padding:12px 14px}.bar{grid-template-columns:1fr}}
+@media(max-width:560px){.two{grid-template-columns:1fr;gap:8px}.heads{display:none}.lab{display:block;font-size:13px;color:var(--soft)}.me{margin-right:0}.sig{text-align:right}#log{height:60vh}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>Conversational repair demo</h1>
+<p>Both bots know the same things. The right one notices when you're lost or unhappy, and changes how it answers.</p>
+<div class="chat">
+  <div class="heads"><h3>Repair off <span>gives its answer, whatever you say</span></h3><h3>Repair on <span>reads each message first</span></h3></div>
+  <div id="log" tabindex="0" role="log" aria-label="Chat"></div>
+  <form id="f"><input type="text" id="msg" autocomplete="off" maxlength="400" aria-label="Your message" placeholder="Type any message"><button class="go" id="send">Send</button></form>
+  <div class="row tools">
+    <div class="row" id="try"></div>
+    <div class="row"><button id="undo" type="button">Undo</button><button id="clear" type="button">Start over</button></div>
+  </div>
+  <div class="row tools" id="ai" hidden><span class="note" id="ainote">Replies come from fixed answers for an invented internet company.</span><button id="mode" type="button">Use Claude for the replies</button></div>
+  <p class="note" id="plainnote">Harbour Broadband is invented and its answers are fixed. It knows slow Wi-Fi, no internet, bills, passwords and moving house.</p>
+</div>
+</div></header>
+
+<section class="band card"><div class="in">
+<h2>Each failure in a row moves up one step</h2>
+<p>When a repair fails, the bot tries a different one instead of the same one again. An angry message skips straight to a new approach. One normal message resets it.</p>
+<div class="steps" id="steps">
+  <div data-m="simplify"><small>Lost, first time</small><h3>Say it simpler</h3><p>Same point, everyday words, one example.</p></div>
+  <div data-m="one_step"><small>Still lost</small><h3>One small step</h3><p>Only the first step, then a question.</p></div>
+  <div data-m="check"><small>Unhappy, first time</small><h3>Check and correct</h3><p>Says what it thinks you need, then fixes it.</p></div>
+  <div data-m="switch"><small>Failed again, or angry</small><h3>Try another way</h3><p>Repeats nothing, and offers a person.</p></div>
+  <div data-m="hand_over"><small>Three or four in a row</small><h3>Hand over</h3><p>Stops trying. Passes on what was tried.</p></div>
+</div>
+</div></section>
+
+<section class="band"><div class="in" id="results"><h2>Unhappy messages rarely sound emotional</h2>
+<p>People tell a chatbot “still the same error” and nothing more. A popular emotion model called 66 of 98 unhappy messages neutral. Reading for trouble, not mood, notices twice as many.</p>
+<div class="bars">
+<div class="bar"><b>This demo's reader</b><div class="track"><div class="fill" style="width:64%">64% noticed</div></div></div>
+<div class="bar"><span>Emotion model</span><div class="track"><div class="fill dim" style="width:30%">30%</div></div></div>
+</div>
+<p class="note" style="color:inherit">Share of 146 lost or unhappy messages noticed, when both raise a false alarm on 14% of 274 fine ones. Claude labelled the messages, from chats the reader had never seen.</p>
+<div class="cols" style="margin-top:36px"><div><div class="big">11 to 9</div><p>Do the changed replies help? Not proven. A small local model answered 30 real problem messages both ways. Repair won 11, the plain reply won 9, and 10 were ties.</p></div>
+<div><div class="big">⅓ shorter</div><p>Repair did cut the replies, from about 130 words to 85. The small model often had its facts wrong either way, so a stronger model may differ. That is untested.</p></div></div></div></section>
+
+<section class="band card"><div class="in cols">
+<div><h2>What it still gets wrong</h2><ul id="limits"><li>In ordinary chats, 6% of messages show a problem. It finds about half of those, and fewer than half of its flags are right.</li>
+<li>Puzzled questions that never say “I don't understand” often slip past it.</li>
+<li>It reads English only, and misses sarcasm.</li></ul></div>
+<div><h2>Where it comes from</h2><ul>
+<li>It learned from real ChatGPT conversations in <a href="https://huggingface.co/datasets/microsoft/WildFeedback">WildFeedback</a>, where Microsoft used an AI model to mark the messages that showed a problem. No chat text is on this page.</li>
+<li>Offering options and handing over come from a <a href="https://mohitjaindr.github.io/pdfs/c25-chi-2019.pdf">2019 study of 203 people</a>. They liked options best, and valued passing to a person mainly after a repair had failed.</li>
+<li>What you type is read inside your browser. Only the Claude setting sends it anywhere.</li>
+</ul></div>
+</div></section>
+
+<script src="detector.js"></script>
+<script src="policy.js"></script>
+<script src="bot.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), { Detector, Policy, Plain, Repairing } = Repair;
+const NAMES = { simplify: "Say it simpler", one_step: "One small step", check: "Check and correct", switch: "Try another way", hand_over: "Hand over" };
+const SAID = { lost: "Lost", unhappy: "Unhappy" };
+const CHATS = {
+  "Someone lost": ["My wifi is really slow in the bedroom", "I don't understand any of that", "sorry, still confused", "yes, I can see two"],
+  "Someone angry": ["Why is my bill higher this month?", "That's not what I asked. My internet is down", "it still doesn't work", "THIS IS USELESS"],
+  "Chat going fine": ["How do I change my wifi password?", "ok, and how do I move it to a new address?", "great, thank you"]
+};
+let det = null, turns = [], busy = false, sample = null, useAI = false, run = 0;
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+// Every reply follows from the messages, so undo just plays them again.
+function plans(texts) {
+  const p = new Policy("a person");
+  return texts.map((t, i) => {
+    if (!i) { p.said.push(t); return { move: "answer", label: "ok", reasons: [], instruction: "", first: true, sig: null }; }
+    const sig = det.read(t, texts[i - 1]);
+    return { ...p.next(t, sig), sig };
+  });
+}
+function fixed(texts) {
+  const a = new Plain(), b = new Repairing();
+  return plans(texts).map((plan, i) => ({ text: texts[i], plan, a: a.reply(texts[i], plan), b: b.reply(texts[i], plan) }));
+}
+function reading(t) {
+  const s = el("div", "sig"), p = t.plan;
+  if (p.first) { s.textContent = "First message, so nothing can have gone wrong yet"; return s; }
+  if (p.label === "ok") { s.textContent = p.recovered ? "Back on track, so repair stops" : "Reads as fine"; return s; }
+  s.append(el("b", "", SAID[p.label]));
+  const why = [...p.reasons];
+  if (p.sig.why.length) why.unshift("noticed " + p.sig.why.map(w => "\u201c" + w + "\u201d").join(", "));
+  s.append(why.length ? ": " + why.join(", ") : "");
+  return s;
+}
+function draw() {
+  const log = $("log"); log.replaceChildren();
+  for (const t of turns) {
+    log.append(el("div", "me", t.text), reading(t));
+    const two = el("div", "two"), l = el("div", "left"), r = el("div", "right" + (t.plan.move !== "answer" ? " mend" : ""));
+    l.append(el("span", "lab", "Repair off"), el("div", "bot", t.a));
+    const b = el("div", "bot"); if (t.plan.move !== "answer") b.append(el("span", "tag", NAMES[t.plan.move]));
+    b.append(t.b); r.append(el("span", "lab", "Repair on"), b);
+    two.append(l, r); log.append(two);
+  }
+  if (!turns.length) log.append(el("p", "note", "Say what's wrong with your internet, then react to the answer however you like."));
+  log.scrollTop = log.scrollHeight;
+  const now = turns.length ? turns[turns.length - 1].plan.move : "";
+  document.querySelectorAll("#steps div").forEach(d => d.classList.toggle("now", d.dataset.m === now));
+  $("undo").disabled = $("clear").disabled = !turns.length;
+}
+const SYSTEM = "You are the help-desk chat for Harbour Broadband, a home internet company. Reply in plain text with no Markdown, in under 70 words.";
+function thread(side, text, extra) {
+  const m = [];
+  for (const t of turns.slice(0, -1)) m.push({ role: "user", content: t.text }, { role: "assistant", content: t[side] });
+  m.push({ role: "user", content: text });
+  m[0] = { role: "user", content: SYSTEM + "\n\nThe customer writes:\n" + m[0].content };
+  if (extra) m[m.length - 1] = { role: "user", content: m[m.length - 1].content + "\n\n[Note to the assistant, for this reply only, not from the customer: " + extra + "]" };
+  return m;
+}
+async function send(text) {
+  const texts = [...turns.map(t => t.text), text];
+  if (!useAI) { turns = fixed(texts); draw(); return; }
+  const mine = ++run, t = { text, plan: plans(texts).pop(), a: "Thinking...", b: "Thinking..." };
+  busy = true; $("send").disabled = true; turns.push(t); draw();
+  const ask = async (side, extra) => {
+    try { t[side] = (await sample(thread(side, text, extra), { cache: false })).text || "(empty reply)"; }
+    catch (e) { t[side] = e && e.text || "Claude couldn't answer that. Press Undo and try again."; }
+    if (mine === run) draw();
+  };
+  await Promise.all([ask("a", ""), ask("b", t.plan.instruction)]);
+  if (mine === run) { busy = false; $("send").disabled = false; }
+}
+function reset(list) { run++; busy = false; $("send").disabled = !det; turns = list && list.length ? fixed(list) : []; draw(); save(); }
+function save() { try { localStorage.setItem("repair-chat", JSON.stringify(useAI ? [] : turns.map(t => t.text))); } catch {} }
+
+$("f").addEventListener("submit", async e => {
+  e.preventDefault(); const text = $("msg").value.trim();
+  if (!text || busy || !det) return;
+  $("msg").value = ""; await send(text); save();
+});
+$("undo").addEventListener("click", () => { if (useAI) { run++; busy = false; $("send").disabled = false; turns.pop(); draw(); } else reset(turns.slice(0, -1).map(t => t.text)); });
+$("clear").addEventListener("click", () => { reset([]); $("msg").focus(); });
+for (const [name, list] of Object.entries(CHATS)) {
+  const b = el("button", "", name); b.type = "button";
+  b.addEventListener("click", () => { if (det) { setMode(false); reset(list); } }); $("try").append(b);
+}
+function setMode(on) {
+  useAI = on; $("mode").textContent = on ? "Back to fixed answers" : "Use Claude for the replies";
+  $("ainote").textContent = on ? "Claude writes both replies. Your messages go to Claude and count towards your usage." : "Replies come from fixed answers for an invented internet company.";
+}
+$("mode").addEventListener("click", () => { setMode(!useAI); reset([]); $("msg").focus(); });
+
+$("send").disabled = true; $("log").append(el("p", "note", "Loading the reader (1 MB)..."));
+fetch("model.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(m => {
+  det = new Detector(m);
+  let old = []; try { old = JSON.parse(localStorage.getItem("repair-chat")) || []; } catch {}
+  reset(Array.isArray(old) && old.length && old.every(x => typeof x === "string") ? old.slice(-30) : CHATS["Someone lost"]);
+}).catch(() => { $("log").textContent = "The reader didn't load. Reload the page, or if you opened the file directly, run: python -m http.server"; });
+if (window.claude && claude.use) claude.use("sample").then(s => { if (s) { sample = s; $("ai").hidden = false; $("plainnote").hidden = true; } }).catch(() => {});
+}
+</script>
+</body>
+</html>

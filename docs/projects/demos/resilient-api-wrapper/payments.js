@@ -1,0 +1,1 @@
+const PAY = {"n": 1000, "plain": {"confirmed": 989, "twice": 103, "taken": 999, "requests": 1245}, "careful": {"confirmed": 892, "twice": 0, "taken": 999, "requests": 1121}, "key": {"confirmed": 989, "twice": 0, "taken": 999, "requests": 1245}};

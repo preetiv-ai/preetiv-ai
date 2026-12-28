@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>LLM cost and latency</title>
+<meta name="claude:search" content="A dashboard of calls to large language models: what they cost, how many tokens they used and how long people waited, by feature and by model. Pick a period, feature, model or price list and every chart follows. It also prices the same work on 24 Claude, GPT and Gemini models. Similar to an API usage or observability dashboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e9eeee);--soft:light-dark(#5a6266,#9fabae);--line:light-dark(#d9dddf,#2a3538);
+--deep:light-dark(#0b5d63,#0a3f44);--on:#fff;--onsoft:#cfe4e5;--teal:light-dark(#0b5d63,#4fb3ba);--wash:light-dark(#eef4f4,#132023);
+--m0:light-dark(#257de0,#338ced);--m1:light-dark(#f47230,#e76624);--m2:light-dark(#00b894,#00a888);--m3:light-dark(#f2a600,#d28e05);--m4:light-dark(#ee7fac,#e24d8b);--m5:light-dark(#008a17,#0aac23);--m6:light-dark(#6a4ce2,#9887ef);--m7:light-dark(#8b9498,#6d787b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+section,header{padding:clamp(28px,4vw,52px) max(5vw,16px)}section>*,header>*{max-width:1240px;margin-inline:auto}
+header{padding-bottom:12px}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;margin:0 auto .45em;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,50px)}h2{font-size:clamp(24px,3vw,32px)}
+p{margin-block:0 1em}p>span{display:block;max-width:68ch}.soft{color:var(--soft)}
+.wash{background:var(--wash)}.deep{background:var(--deep);color:var(--on)}.deep .soft{color:var(--onsoft)}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;padding-block:14px 0}
+label{font-weight:500;font-size:14px;display:block}
+select,button{font:16px Inter,sans-serif;min-height:44px;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:4px;padding:8px 12px}
+select{width:100%;margin-top:4px}button{cursor:pointer}button[aria-pressed=true]{background:var(--teal);color:var(--bg);border-color:var(--teal)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.figures{margin:0;border-top:2px solid var(--ink)}.figures div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding:9px 0}
+.figures dd{margin:0;font:400 27px/1.1 "Libre Caslon Text",Georgia,serif;white-space:nowrap}.figures div:first-child dd{font-size:42px}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;margin-bottom:8px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px}
+svg{display:block;width:100%;overflow:visible}svg text{font:13px Inter,sans-serif;fill:var(--soft)}svg .name{fill:var(--ink);font-size:14px}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.5em;gap:12px;align-items:center;padding-block:5px;font-size:15px;line-height:1.25}
+.row b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}.bar{height:18px}.bar i{display:block;height:100%;min-width:2px;border-radius:0 4px 4px 0;background:var(--teal)}
+.deep .bar i{background:#7fd0d5}.deep .on .bar i{background:#fff}.deep .on{font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));column-gap:56px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:24px 40px;margin-top:20px}.notes>div{border-top:2px solid var(--ink);padding-top:12px}
+.notes b{display:block;font:400 27px/1.15 "Libre Caslon Text",Georgia,serif;margin-bottom:6px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:9px 0 9px 14px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-weight:600}td.l,th.l{text-align:left;padding-left:0;padding-right:10px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}.bad{font-weight:600}
+.bits{display:flex;flex-wrap:wrap;gap:8px;margin-block:0 14px;align-items:center}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:14px;overflow-x:auto;font-size:14px}code{overflow-wrap:anywhere}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 11px;border-radius:4px;font-size:14px;line-height:1.4;max-width:290px;opacity:0;z-index:5}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}a{color:var(--teal)}.deep a{color:#fff}
+@media(max-width:800px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,8em) minmax(0,1fr) 5em;font-size:14px}table{font-size:13px}.scroll .l{position:sticky;left:0;background:var(--bg)}}
+</style></head><body>
+<header><h1 id="title">LLM cost and latency</h1><p class="soft"><span id="note">Loading the calls…</span></p>
+<div class="controls">
+<label for="period">Period<select id="period"></select></label>
+<label for="feature">Feature<select id="feature"></select></label>
+<label for="model">Model called<select id="model"></select></label>
+<label for="price">Prices<select id="price"></select></label></div></header>
+<section style="padding-top:20px"><div class="top"><div><p style="margin-bottom:4px"><b id="timehead">Cost over time</b></p><div class="key" id="key"></div><svg id="time" height="290" role="img" aria-label="Cost over time, stacked by model"></svg></div>
+<dl class="figures" id="figures"></dl></div></section>
+<section class="wash"><h2>Which feature costs the most</h2><p class="soft"><span>Total cost of each feature's calls, and what 1,000 of them would come to.</span></p><div class="two"><div><p><b>Total</b></p><div id="spend"></div></div><div><p><b>Per 1,000 calls</b></p><div id="each"></div></div></div></section>
+<section><h2>How long people wait</h2><p class="soft"><span>Each dot is one call, placed by how long the whole reply took. The upright mark is the middle call.</span></p><div class="key" id="key2"></div><svg id="waits" role="img" aria-label="Reply time of each call, by feature"></svg></section>
+<section class="deep"><h2>The same work on other models</h2><p class="soft"><span id="elsewhere"></span></p><div class="two" id="compare"></div></section>
+<section class="wash"><h2>Worth a look</h2><div class="notes" id="notes"></div></section>
+<section><h2>Every call</h2><div class="bits" id="sorts"></div><div class="scroll"><table id="calls"></table></div><div class="bits" style="margin-top:14px"><button id="back">Previous</button><button id="next">Next</button><span id="where" class="soft"></span></div></section>
+<section class="wash"><h2>Track your own calls</h2>
+<p><span>Run the tracker, then change one address in your app. Your prompts, answers and API key are passed on and never saved.</span></p>
+<pre><code>python -m llmtrack serve
+
+from anthropic import Anthropic
+client = Anthropic(base_url="http://localhost:8787/anthropic")
+
+from openai import OpenAI
+client = OpenAI(base_url="http://localhost:8787/openai/v1")</code></pre>
+<p><span>Add the header <code>X-Track-Feature: Draft an email</code> to a call to name the feature it belongs to. The dashboard at <code>localhost:8787</code> updates as calls arrive.</span></p>
+<p class="soft"><span id="sources"></span></p></section>
+<div id="tip" role="status"></div>
+<script src="page.js"></script></body></html>

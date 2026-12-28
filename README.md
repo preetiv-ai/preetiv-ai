@@ -23,6 +23,7 @@ I also bring hands-on experience in client communication, architectural design d
 - 👀 Interested in AI/ML, coding, learning new things & taking on challenges
 - 🌱 Currently learning **Go** & preparing for a cloud certification
 - 💞️ Looking to collaborate on challenging **Python / ML** problems
+- 🧪 Try my projects: [AI projects with live demos](https://preetiv-ai.github.io/preetiv-ai/projects/)
 - 📫 Reach me on [LinkedIn](https://www.linkedin.com/in/preeti-dev/)
 - ⚡ Motto: *"Mark your presence, wherever you are"*
 

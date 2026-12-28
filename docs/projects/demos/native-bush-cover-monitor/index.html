@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Native bush cover monitor</title>
+<meta name="claude:search" content="An interactive map of tree loss inside New Zealand's mapped native bush, 2001 to 2025. Pick a region or a year to see how much was flagged by satellite, how much was really planted pine, and what aerial photos showed on a random check. Dark green map with yellow dots, before and after photos. Also called a deforestation tracker or forest change map.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Young+Serif&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band deep">
+  <div class="wrap top">
+    <div class="words">
+      <h1>Most “native bush loss” seen by satellite here isn’t native bush</h1>
+      <p class="lead" id="lead">Between 2013 and 2025, satellites flagged about 67,300 hectares of tree loss inside New Zealand’s mapped native bush. Checking a random sample against aerial photos suggests only about 15,000 hectares was native bush that really went.</p>
+      <div class="controls">
+        <label for="place">Region <select id="place"></select></label>
+        <label for="year">Year <select id="year"></select></label>
+      </div>
+      <div class="figures" aria-live="polite">
+        <div><b id="fBush">0</b><span><i class="dot bush"></i>hectares flagged that looked like native bush</span></div>
+        <div><b id="fPine">0</b><span><i class="dot pine"></i>hectares flagged that looked like planted trees</span></div>
+      </div>
+      <svg id="chart" role="img" aria-label="Hectares flagged per year, split into native bush and planted trees"></svg>
+      <p class="hint">Click a bar to show one year on the map. The 2014 spike is Cyclone Ita, which flattened bush on the West Coast.</p>
+    </div>
+    <figure class="map">
+      <canvas id="map" role="img" aria-label="Map of New Zealand's native bush with flagged tree loss"></canvas>
+      <figcaption id="mapnote">Loading the map…</figcaption>
+      <div class="toggles">
+        <label for="showBush"><input type="checkbox" id="showBush" checked><i class="dot bush"></i>Looked native</label>
+        <label for="showPine"><input type="checkbox" id="showPine"><i class="dot pine"></i>Looked planted</label>
+      </div>
+    </figure>
+  </div>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap">
+    <h2>What the aerial photos showed</h2>
+    <p>120 random spots, each with a photo from before the loss and one from after. Each was read without seeing the classifier’s answer, then scaled up to all 67,300 hectares flagged from 2013 to 2025.</p>
+    <div id="split" class="split"></div>
+    <p class="note">Ranges are 95% intervals. Claude read the photos, not a field ecologist, so telling native from planted trees could be wrong in places.</p>
+  </div>
+</section>
+
+<section class="band tint">
+  <div class="wrap">
+    <h2>Seven of the spots, before and after</h2>
+    <p>Each photo is 300 metres across.</p>
+    <div id="pairs" class="pairs"></div>
+    <p class="note">Aerial photos: LINZ, CC BY 4.0.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap fire">
+    <div>
+      <h2>Checking one place within days</h2>
+      <p>The national data arrives once a year and counts only trees over 5 metres. A second tool compares two Sentinel-2 images of any place.</p>
+      <p>On the Tongariro fire of November 2025 it measured 2,918 hectares from images a month apart. News reports said almost 3,000. Only 17 of those hectares were mapped as native bush and 2,749 were scrub, so the national map barely shows this fire.</p>
+      <p>It needs dates from the same season. Comparing March with October over the same area, before the fire, wrongly flagged 632 hectares as the light and growth changed.</p>
+    </div>
+    <figure>
+      <div class="firepic"><img id="fireImg" src="img/fire-after.jpg" alt="False-colour satellite image of the Tongariro fire scar"><img id="fireMark" src="img/fire-found.png" alt="" hidden></div>
+      <div class="seg" role="group" aria-label="Fire image">
+        <button id="fBefore" type="button">16 October</button><button id="fAfter" type="button" aria-pressed="true">15 November</button><button id="fFound" type="button">What it found</button>
+      </div>
+      <figcaption>False colour: burnt ground is red, growing plants are green. Contains modified Copernicus Sentinel data 2025.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band deep">
+  <div class="wrap two">
+    <div>
+      <h2>How it works</h2>
+      <ol>
+        <li>Take every 30-metre pixel that lost its trees since 2001, from the Global Forest Change data.</li>
+        <li>Keep those inside native bush outlines, from OpenStreetMap, which took most of them from LINZ’s Topo50 maps.</li>
+        <li>Ask a classifier whether each looked like native bush or planted forest in 2000, from its colour in four satellite bands and its surroundings.</li>
+        <li>Check a random sample against aerial photos, and use that to correct the totals.</li>
+      </ol>
+      <p id="clf"></p>
+    </div>
+    <div>
+      <h2>Read this before using a number</h2>
+      <ul>
+        <li>Yellow dots are places to look at, not confirmed clearing. Outside the 2014 storm, a second check of 48 larger yellow patches found 12 that were native bush loss.</li>
+        <li>Growth is not counted, so this is loss, not net change.</li>
+        <li>The loss data improved over the years, so a rise after about 2011 may partly be better detection.</li>
+        <li>Scrub, tussock and wetland are left out. So are the Chatham Islands.</li>
+        <li>Built without Google Earth Engine, which needs an account. A script for it is included but has not been run.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap credit">Forest loss: Hansen/UMD/Google/USGS/NASA, Global Forest Change v1.13, CC BY 4.0. Outlines: © OpenStreetMap contributors, ODbL, through Overture Maps, with LINZ Topo50 data.</div>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

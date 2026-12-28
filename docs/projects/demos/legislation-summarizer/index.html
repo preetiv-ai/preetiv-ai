@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<title>NZ law summarizer</title>
+<meta name="claude:search" content="Summaries of New Zealand Acts of Parliament, one Part at a time. Pick an Act, or paste your own, and compare a plain-English AI summary, key provisions quoted word for word and the drafters' own overview. A strip shows every section in the Part, and each summary point opens the section it came from. Legal text summarizer, statute reader, legislation explainer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&family=STIX+Two+Text:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#170d0e);--ink:light-dark(#1b1314,#f5eaea);--soft:light-dark(#655558,#bda9ab);--red:light-dark(#a3122b,#a3122b);--mark:light-dark(#a3122b,#ff8593);--field:light-dark(#f7e4e4,#2b181a);--line:light-dark(#dcc3c5,#523438);--bar:light-dark(#d3b3b6,#64444a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(16px,calc((100vw - 1240px)/2))}
+.top{background:var(--red);color:#fff;padding-bottom:28px}
+h1{font-weight:800;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 10px}
+h2{font-weight:800;font-size:clamp(22px,3vw,30px);line-height:1.15;margin:0 0 8px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}.soft{color:var(--soft);font-size:15px}
+a{color:inherit;text-underline-offset:3px}
+button,select,textarea,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}.top :focus-visible{outline-color:#fff}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:22px}
+label{font-weight:600;font-size:15px}
+select{display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;border:0;border-radius:4px;background:#fff;color:#1b1314;font-size:16px}
+#paste{margin-top:16px}
+textarea{display:block;width:100%;height:170px;margin:4px 0 10px;padding:12px;border:0;border-radius:4px;background:#fff;color:#1b1314;font:16px/1.45 "STIX Two Text",Georgia,serif}
+.go{min-height:44px;padding:0 20px;border:0;border-radius:4px;background:#1b1314;color:#fff;font-weight:600;cursor:pointer}
+#strip{display:flex;align-items:flex-end;gap:2px;height:150px;margin:18px 0 6px}
+#strip button{flex:1 1 0;padding:0;border:0;background:var(--bar);cursor:pointer;border-radius:2px 2px 0 0;max-width:44px}
+#strip button.on{background:var(--mark)}#strip button:hover{background:var(--ink)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 56px;margin-top:28px}
+ul{list-style:none;margin:0;padding:0}
+li{padding:12px 0;border-top:1px solid var(--line)}
+li p{margin:0}
+.law{font:18px/1.5 "STIX Two Text",Georgia,serif}
+.s{min-height:32px;margin:6px 8px 0 0;padding:2px 10px;border:1px solid var(--mark);border-radius:4px;background:none;color:var(--mark);font-size:14px;font-weight:600;cursor:pointer;text-align:left}
+.s:hover{background:var(--mark);color:var(--bg)}
+.warn{margin-top:6px;padding:6px 10px;background:var(--field);border-radius:4px;font-size:15px}
+.len{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-bottom:10px;font-size:15px}
+input[type=range]{accent-color:var(--mark);width:170px;height:44px}
+.tint{background:var(--field)}
+.bars{display:grid;gap:10px;margin:18px 0}
+.bars div{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 48px;gap:14px;align-items:center}
+.bars i{display:block;height:26px;background:var(--bar)}.bars .us i{background:var(--mark)}
+.bars b{font-variant-numeric:tabular-nums}
+dialog{width:min(720px,calc(100vw - 24px));max-height:86vh;overflow:auto;border:0;border-radius:8px;padding:24px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0009}
+dialog .law p{margin:0 0 10px;max-width:none}
+[hidden]{display:none!important}
+@media(max-width:720px){.pick,.cols{grid-template-columns:minmax(0,1fr)}#strip{height:110px;gap:1px}.bars div{grid-template-columns:minmax(0,1fr) 48px}.bars span{grid-column:1/-1;margin-bottom:-8px}}
+</style>
+</head>
+<body>
+<header class="band top">
+<h1>NZ law summarizer</h1>
+<p>Short summaries of New Zealand Acts, with every point linked to the section it came from. This is not legal advice.</p>
+<div class="pick">
+<label for="act">Act<select id="act"></select></label>
+<label for="part" id="partbox">Part<select id="part"></select></label>
+</div>
+<div id="paste" hidden>
+<label for="text">Text of an Act, starting with its title. It stays in your browser.</label>
+<textarea id="text" spellcheck="false"></textarea>
+<button class="go" id="run">Summarize this text</button>
+</div>
+</header>
+<main>
+<section class="band" id="out">
+<h2 id="name"></h2>
+<p class="soft" id="about"></p>
+<div id="strip"></div>
+<p class="soft">Each bar is a section, and taller bars are longer sections. The coloured ones are used in a summary below. Select any bar to read it.</p>
+<div class="cols">
+<div id="plain"></div>
+<div>
+<h3>Key provisions, word for word</h3>
+<div class="len"><label for="len">Length</label><input type="range" id="len" min="50" max="300" step="25" value="100"><span id="lenv"></span></div>
+<ul id="quotes"></ul>
+</div>
+</div>
+<div id="drafters" style="margin-top:32px"></div>
+</section>
+<section class="band tint" id="score"></section>
+</main>
+<footer class="band">
+<p class="soft">Legislation text is from the New Zealand Legislation API, by way of <a href="https://github.com/legalese/commons">legalese/commons</a>. New Zealand legislation has no copyright. The copy here is not official and may be out of date, so check the Act itself before you rely on it. Schedules are not included.</p>
+</footer>
+<dialog id="dlg" aria-labelledby="dh"><h2 id="dh"></h2><div class="law" id="db"></div><button class="go" id="dc">Close</button></dialog>
+<script src="data/index.js"></script>
+<script src="data/idf.js"></script>
+<script src="data/results.js"></script>
+<script src="extract.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

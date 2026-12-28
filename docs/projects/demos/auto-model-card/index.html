@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Auto model cards</title>
+<meta name="claude:search" content="A model card generator shown on three real models: credit risk, native plants and flight delays. Pick a model, read its generated card, and tap any sentence to see the measured numbers behind it. Includes a chart of gaps between groups and results from 16 planted faults. White page with red and blue ink, set like a scientific plate. Also called automatic model documentation or an AI fact sheet.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#eceff4);--soft:light-dark(#565d6b,#a7afbd);--line:light-dark(#cfd4dc,#363d4a);--red:light-dark(#c1121f,#ff7b80);--blue:light-dark(#0b4f8a,#86bff0);--wash:light-dark(#e6eef6,#182536);--slab:#0b4f8a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,54px) max(5vw,16px)}.in{max-width:1200px;margin:auto}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:600;margin:0 0 12px;max-width:21ch;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,33px);line-height:1.12;font-weight:600;margin:0 0 10px;text-wrap:balance}
+h3{font-size:19px;line-height:1.25;margin:26px 0 6px}p{margin:0 0 14px;max-width:66ch}
+button,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:3px;min-height:44px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--slab);border-color:var(--slab);color:#fff}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 22px}
+.plate{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(20px,3vw,46px);align-items:start}
+.card{border:2px solid var(--ink);padding:clamp(16px,2.6vw,34px)}.card h2{margin-bottom:6px}
+.note{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 8px;background:none;line-height:1.45}
+.note[aria-pressed=true]{background:var(--wash);color:inherit}.note.warn b{color:var(--red)}.note b{font-weight:600}
+.why{position:sticky;top:16px;border-top:4px solid var(--red);padding-top:14px}
+.why dl{margin:0}.why dt{color:var(--soft);font-size:14px;overflow-wrap:anywhere;margin-top:12px}.why dd{margin:0;font-size:25px;line-height:1.2;color:var(--blue);overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}td,th{padding:7px 10px 7px 0;border-top:1px solid var(--line);text-align:left;font-weight:400;vertical-align:top}th{color:var(--soft);font-size:14px}td:nth-child(2){font-weight:600;white-space:nowrap}
+.miss{margin:0;padding-left:20px}.miss li{color:var(--red)}
+.picks{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}.picks label{font-size:14px;color:var(--soft)}.picks select{display:block;margin-top:3px;max-width:100%}
+.gap{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) minmax(0,128px);gap:16px;align-items:center;min-height:38px;border-top:1px solid var(--line);font-size:15px;line-height:1.25;padding:5px 0}
+.track{position:relative;height:26px}.track i,.track u,.track s{position:absolute;top:0;bottom:0}
+.track i{background:var(--wash)}.track s{width:1px;background:var(--soft)}.track u{top:11px;bottom:11px;background:var(--blue);min-width:2px}
+.track em{position:absolute;top:7px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--blue)}
+.hit u,.hit em{background:var(--red)}.hit span:last-child{color:var(--red);font-weight:600}.few{color:var(--soft)}
+.blue{background:var(--slab);color:#fff}.blue p{color:#fff}
+.odds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,60px);margin-top:20px}
+.odds strong{display:block;font-size:clamp(40px,6vw,66px);line-height:1;font-weight:600}.odds i{display:block;height:14px;background:#ffffff33;margin:8px 0 20px}.odds i u{display:block;height:100%;background:#fff}
+.fault{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1.5fr);gap:4px 18px;border-top:1px solid var(--line);padding:11px 0}.fault b{font-weight:600}.fault .no{color:var(--red)}.fault span{color:var(--soft)}
+pre{overflow-x:auto;background:var(--wash);padding:16px;margin:0 0 12px;font-size:14px;line-height:1.6}code{overflow-wrap:anywhere}a{color:var(--blue)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,60px)}ul{padding-left:20px;margin:0 0 14px}li{margin-bottom:6px}
+@media(max-width:760px){.plate,.cols{grid-template-columns:minmax(0,1fr)}.why{position:static;grid-row:1}.odds{grid-template-columns:minmax(0,1fr)}.gap{grid-template-columns:minmax(0,96px) minmax(0,1fr) minmax(0,84px);gap:10px;font-size:14px}.fault{grid-template-columns:44px minmax(0,1fr)}.fault span{grid-column:2}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0"><div class="in">
+<h1>Every sentence shows its evidence</h1>
+<p>A model card tells people what a model is for and where it fails. This one writes itself from the model, its data and its test results. Tap any sentence to see the numbers it came from.</p>
+<div class="tabs" id="tabs"></div>
+</div></header>
+<main>
+<section class="band" style="padding-top:0"><div class="in plate">
+<article class="card" id="card"></article>
+<aside class="why" aria-live="polite"><h3 style="margin-top:0">Where that came from</h3><p id="said"></p><dl id="from"></dl></aside>
+</div></section>
+<section class="band" style="border-top:1px solid var(--line)"><div class="in">
+<h2 id="gaptitle">Is it worse for some groups?</h2>
+<p>Each dot is the difference between one group and everyone else. The line is the range that fits the test data. Inside the shaded strip, a difference is too small to matter. It's a clear gap when the dot is outside the strip and the line stays off zero. It's ruled out when the whole line is inside. Anything else is undecided.</p>
+<div class="picks"><label for="set">Compare by<select id="set"></select></label><label for="metric">Measure<select id="metric"></select></label></div>
+<div id="gaps"></div>
+</div></section>
+<section class="band blue"><div class="in">
+<h2>It rarely accuses a fair model</h2>
+<p>These groups were drawn at random, so any gap the card reports is false. Out of 1,000 tries each:</p>
+<div class="odds" id="odds"></div>
+</div></section>
+<section class="band"><div class="in">
+<h2 id="faulthead"></h2>
+<p>Each problem was planted in the credit model, on five different splits of the data. The number is how many of the five cards pointed it out. The faults and the rules were written together, so real mistakes will slip through more often.</p>
+<div id="faults"></div>
+</div></section>
+<section class="band" style="border-top:1px solid var(--line)"><div class="in cols">
+<div><h2>Run it on your own model</h2>
+<p>List your files and what only you know in <code>card.toml</code>, then:</p>
+<pre><code id="cmd">python -m modelcard write card.toml
+python -m modelcard check card.toml</code></pre>
+<button id="copy">Copy commands</button>
+<p style="margin-top:14px">The second command fails if the model or data changed since the card was written, so it can guard a release. It handles yes-or-no, number and category models.</p></div>
+<div><h2>What it can't do</h2>
+<ul><li>It doesn't guess. Purpose, licence and who gets hurt must come from a person, and stay listed as missing until they do.</li>
+<li>It only checks the groups you name. A group you forget isn't in the card.</li>
+<li>“Undecided” isn't “fair”. It means the test set is too small to tell.</li>
+<li>It trusts the answers in the test data. If those are biased, the card won't know.</li></ul></div>
+</div></section>
+</main>
+<script src="data.js"></script>
+<script>
+{
+const D=window.DATA,$=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const code=t=>esc(t).replace(/&#96;|`/g,'`').replace(/`([^`]+)`/g,'<code>$1</code>');
+const METRIC={auc:['Ranking (AUC)',1,''],risk_gap:['Risk set too high or low',100,' points'],false_alarm:['False alarms',100,' points'],missed:['Missed cases',100,' points'],accuracy:['Accuracy',100,' points'],average_miss:['Average miss',1,' minutes'],average_error:['Guesses too high or low',1,' minutes']};
+let m=D.models[0],picked=0;
+const sections=[['results','Results'],['limits','Limitations'],['bias','Bias'],['data','Data']];
+const list=v=>[].concat(v).join('; ');
+function drawCard(){
+ const t=m.told,use=[['Meant for','use/intended'],['Not for','use/not_for'],['Who is affected','use/affected'],['Who checks it','use/oversight']].filter(x=>t[x[1]]);
+ $('card').innerHTML=`<h2>${esc(m.name)}</h2><p>${esc(t['model/summary'])}</p>`+
+ use.map(u=>`<p style="margin-bottom:6px"><b>${u[0]}:</b> ${esc(list(t[u[1]]))}.</p>`).join('')+
+ `<h3>Still to be filled in</h3><ul class="miss">${m.missing.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`+
+ sections.map(([s,title])=>{const n=m.notes.map((x,i)=>[x,i]).filter(x=>x[0].section===s);if(!n.length&&s!=='data')return'';
+  return `<h3>${title}</h3>`+n.map(([x,i])=>`<button class="note ${x.level}" id="n${i}" data-n="${i}" aria-pressed="${i===picked}">${x.level==='stop'?'<b>Stop.</b> ':x.level==='warn'?'<b>Watch out.</b> ':''}${code(x.text)}</button>`).join('')+
+  (s==='results'?`<table style="margin-top:12px"><tr><th>Score</th><th>Value</th><th>Likely range</th></tr>${m.scores.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])} to ${esc(r[3])}</td></tr>`).join('')}</table>`:'')+
+  (s==='data'?`<p style="margin-top:12px">${esc(t['data/source'])}. ${esc(t['data/collected'])}. Trained on ${m.sizes[0].toLocaleString('en')} ${esc(m.rows)}, tested on ${m.sizes[1].toLocaleString('en')}. Licence: ${esc(t['data/licence'])}.</p>`:'')}).join('')+
+ `<button id="md" style="margin-top:16px">Copy card as Markdown</button>`;
+ drawWhy();
+}
+function drawWhy(){const n=m.notes[picked];$('said').textContent=n.text.replace(/`/g,'');
+ $('from').innerHTML=n.from.map(([p,v])=>`<dt>${esc(p.replace(/[/_]/g,' '))}</dt><dd>${esc(typeof v==='boolean'?(v?'yes':'no'):typeof v==='number'?v.toLocaleString('en',{maximumFractionDigits:4}):v)}</dd>`).join('')}
+function pickSet(){$('set').innerHTML=m.groups.map((g,i)=>`<option value="${i}">${esc(g.title)}</option>`).join('');$('set').value=m.groups[0].title==='Species'?0:1;pickMetric()}
+function pickMetric(){const g=m.groups[$('set').value];$('metric').innerHTML=Object.keys(g.values[0].scores).map(k=>`<option value="${k}">${METRIC[k][0]}</option>`).join('');drawGaps()}
+function drawGaps(){
+ const g=m.groups[$('set').value],k=$('metric').value,[,by,unit]=METRIC[k],rows=g.values.map(v=>({...v,s:v.scores[k]})),ok=rows.filter(r=>!r.s.verdict.endsWith('too few'));
+ const size=rows[0].s.matters_from,end=Math.max(size*1.6,...ok.map(r=>Math.max(-r.s.low,r.s.high)))*1.04,x=v=>50+v/end*50,num=v=>(v>0?'+':v<0?'−':'')+Math.abs(v*by).toFixed(by===1&&!unit?3:1);
+ const word=v=>({gap:'Clear gap','no gap':'No gap that matters',unclear:'Undecided'})[v.replace('mirror ','')];
+ $('gaps').innerHTML=rows.map(r=>r.s.verdict.endsWith('too few')?`<div class="gap few"><span>${esc(r.name)}</span><span>Only ${r.rows} ${esc(m.rows)}, or too few of one answer</span><span>Too few to tell</span></div>`:
+ `<div class="gap ${r.s.verdict.replace('mirror ','')==='gap'?'hit':''}"><span>${esc(r.name)}</span><div class="track" role="img" aria-label="${num(r.s.gap)}${unit}, range ${num(r.s.low)} to ${num(r.s.high)}"><i style="left:${x(-size)}%;right:${100-x(size)}%"></i><s style="left:50%"></s><u style="left:${x(r.s.low)}%;right:${100-x(r.s.high)}%"></u><em style="left:${x(r.s.gap)}%"></em></div><span>${num(r.s.gap)}${unit}<br>${word(r.s.verdict)}</span></div>`).join('');
+}
+function choose(i){m=D.models[i];picked=0;$('tabs').innerHTML=D.models.map((x,j)=>`<button data-m="${j}" aria-pressed="${j==i}">${esc(x.label)}</button>`).join('');drawCard();pickSet()}
+const pct=(a,b)=>Math.round(a/b*100)+'%',p=D.luck.people,d=D.luck.days;
+$('odds').innerHTML=[['Four random groups of customers',p.ours,p.usual,p.runs,'false alarms from the card','from the usual check, one group at a time'],['Two random halves of the days flown',d.by_day,d.by_flight,d.runs,'false alarms when flights on one day count as related','when every flight counts as independent']]
+ .map(r=>`<div><p>${r[0]}</p><strong>${pct(r[1],r[3])}</strong>${r[4]}<i><u style="width:${pct(r[1],r[3])}"></u></i><strong>${pct(r[2],r[3])}</strong>${r[5]}<i><u style="width:${pct(r[2],r[3])}"></u></i></div>`).join('');
+const all=D.faults.filter(f=>f.found===D.splits).length;
+$('faulthead').textContent=`It noticed ${all} of ${D.faults.length} planted faults every time`;
+$('faults').innerHTML=D.faults.map(f=>`<div class="fault"><b class="${f.found<D.splits?'no':''}">${f.found}/${D.splits}</b><b>${esc(f.title)}</b><span>${f.said?code(f.said):'The card said nothing. The training file it was given still listed them, so it had no way to know.'}</span></div>`).join('');
+async function copy(b,text){const was=b.textContent;try{await navigator.clipboard.writeText(text);b.textContent='Copied'}catch{b.textContent='Copy was blocked'}setTimeout(()=>b.textContent=was,1500)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.m)choose(+b.dataset.m);
+ else if(b.dataset.n){picked=+b.dataset.n;document.querySelectorAll('.note').forEach(x=>x.setAttribute('aria-pressed',x===b));drawWhy();if(innerWidth<761)document.querySelector('.why').scrollIntoView({block:'start'})}
+ else if(b.id==='md')copy(b,m.markdown);else if(b.id==='copy')copy(b,$('cmd').textContent)});
+$('set').onchange=pickMetric;$('metric').onchange=drawGaps;choose(0);
+}
+</script>
+</body>
+</html>

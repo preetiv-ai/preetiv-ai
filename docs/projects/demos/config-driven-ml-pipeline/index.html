@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pipeline from a YAML file</title>
+<meta name="claude:search" content="A machine learning pipeline drawn as a metro line. Pick a stop for the data, the test rows, the columns, the model and the training, and see the YAML lines that change and the score that configuration really got. Also lists 18 config mistakes and what happens to each. White page with thick red, blue and green lines.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#f4f5f7);--soft:light-dark(#555b63,#a9b0ba);--off:light-dark(#d4d7dc,#3a414c);--code:light-dark(#111418,#1a1f27);--red:light-dark(#e6261f,#ff5a52);--blue:light-dark(#0a5cff,#5b93ff);--green:light-dark(#00864b,#2fc47f);--amber:#ffb400;--line:var(--red)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2{font-weight:800;line-height:1.05;text-wrap:balance}h1{font-size:clamp(32px,4.6vw,52px);max-width:18em}h2{font-size:clamp(26px,3.2vw,38px);max-width:22em}h3{font-size:18px;line-height:1.3}
+p{max-width:68ch}h1+p,h2+p{margin-top:12px}.soft{color:var(--soft)}
+.band{padding-block:clamp(26px,3.6vw,56px);padding-inline:max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.top{padding-bottom:0}
+.work{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+#map{position:relative}#map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+fieldset{border:0;margin:0;padding:0 0 clamp(18px,3vw,40px);display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:start}
+legend{float:left;font-weight:600;padding:12px 0 0;width:96px;line-height:1.25}
+.stops{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.stops label{display:grid;justify-items:center;align-content:start;text-align:center;font-size:14px;line-height:1.2;padding:0 3px;min-height:72px;cursor:pointer;color:var(--soft)}
+.stops input{appearance:none;width:24px;height:24px;margin:10px 0 8px;border:4px solid var(--off);border-radius:50%;background:var(--bg);position:relative;z-index:1;cursor:pointer}
+.stops input:checked{border:6px solid var(--ink);width:32px;height:32px;margin:6px 0 4px}.stops label:has(:checked){color:var(--ink);font-weight:600}
+.stops span{position:relative;z-index:1;background:var(--bg);padding:1px 5px 3px}.stops label:hover input{border-color:var(--ink)}:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+pre{overflow-x:auto;margin:0;background:var(--code);color:#e9ecf0;padding:16px 0;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}
+pre span{display:block;padding:0 18px;min-width:max-content}pre .new{background:var(--amber);color:#111}
+.score{background:var(--line);color:light-dark(#fff,#0b0d11)}
+.score .work{align-items:center}.big{font-size:clamp(56px,9vw,112px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.bar{display:grid;grid-template-columns:130px minmax(0,1fr) 58px;gap:12px;align-items:center;padding:5px 0}.bar i{display:block;height:22px;min-width:2px;background:currentColor;opacity:.45}.bar.on{font-weight:800}.bar.on i{opacity:1}.bar b{font-weight:inherit;text-align:right;font-variant-numeric:tabular-nums}
+#notes p{background:var(--amber);color:#111;padding:10px 14px;margin-top:14px;font-weight:600}
+.trap{display:grid;gap:22px;margin-top:26px}.trap h3 span{font-weight:400;color:var(--soft)}
+.trap .track{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:14px;align-items:center;margin-top:6px}.trap i{display:block;height:30px;min-width:3px;background:var(--red)}.trap b{font-size:26px;font-weight:800;line-height:1}
+table{border-collapse:collapse;width:100%;margin-top:22px}th,td{text-align:left;vertical-align:top;padding:11px 18px 11px 0;border-bottom:1px solid var(--off)}td:first-child{font-weight:600}td code{font-size:14px}.ran{color:var(--red);font-weight:600}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,72px)}.two pre{margin-top:16px}ul{margin:14px 0 0;padding-left:1.1em}li{margin-top:8px}a{color:inherit}
+.last{background:var(--blue);color:light-dark(#fff,#0b0d11)}
+@media(max-width:860px){.two,.score .work{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){fieldset{grid-template-columns:minmax(0,1fr);gap:0;padding-bottom:16px}legend{width:auto;padding:0}.stops label{font-size:13px}.bar{grid-template-columns:112px minmax(0,1fr) 52px}.trap .track{grid-template-columns:minmax(0,1fr) 116px}
+table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--off)}.stack td{border:0;padding:2px 0}.stack td:nth-child(n+2)::before{content:attr(data-l) ": ";color:var(--soft);font-weight:400}}
+</style>
+</head>
+<body>
+<section class="band top">
+  <h1>Change the model, the data or the training by editing a YAML file, never the code</h1>
+  <p>Pick a stop on each row. The highlighted lines are what changed in the file, and the score is what that file got when I ran it. All 75 combinations ran on the same, unedited Python code.</p>
+</section>
+<section class="band"><div class="work">
+  <div id="map"><svg aria-hidden="true"><path fill="none" stroke="var(--line)" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/></svg><div id="rows"></div></div>
+  <pre id="yaml" tabindex="0" aria-label="The YAML file"></pre>
+</div></section>
+<section class="band score"><div class="work">
+  <div aria-live="polite"><div class="big" id="big"></div><h3 id="means"></h3><div id="notes"></div></div>
+  <div><h3 id="rank"></h3><div id="bars"></div></div>
+</div></section>
+
+<section class="band">
+  <h2>One line can make a forecast look far better than it is</h2>
+  <p>Average error of LightGBM on hourly bike hire. Each bar changes one choice in the file, and the pipeline prints a warning for the last two.</p>
+  <div class="trap" id="trap"></div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <h2 id="found"></h2>
+  <p id="plain"></p>
+  <table class="stack"><thead><tr><th>Mistake</th><th>What the pipeline says</th><th>Short script</th></tr></thead><tbody id="mistakes"></tbody></table>
+</section>
+
+<section class="band" style="padding-top:0"><div class="two">
+  <div><h2>Try a change without a new file</h2>
+<pre><span># find every mistake, train nothing</span><span>python -m confpipe check configs/credit.yaml</span><span> </span><span># one run per model</span><span>python -m confpipe run configs/credit.yaml \</span><span>  --each "model=[linear, lightgbm, xgboost]"</span><span> </span><span># best validation score first</span><span>python -m confpipe compare credit</span></pre></div>
+  <div><h2>Add your own model</h2>
+<pre><span>@register("model", "mine", task="regression")</span><span>class Mine(RegressorMixin, BaseEstimator):</span><span>    def __init__(self, strength: float = 1.0):</span><span>        self.strength = strength</span><span> </span><span># in the YAML</span><span>plugins: [my_model.py]</span><span>model: {use: mine, strength: 2}</span></pre>
+  <p style="margin-top:12px">The arguments of <code>__init__</code> become the settings, and they are checked like the rest.</p></div>
+</div></section>
+
+<section class="band last"><div class="two">
+  <div><h2>What it does not do</h2><ul>
+    <li>It handles tables and text with scikit-learn, LightGBM and XGBoost. No images and no GPU training.</li>
+    <li>The data must fit in memory, on one computer.</li>
+    <li>I wrote both the list of mistakes and the checks, so other mistakes can still get through.</li>
+    <li>A plugin file is Python that runs on your computer. Only use one you trust.</li>
+  </ul></div>
+  <div><h2>Data</h2><ul>
+    <li><a href="https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset">Bike Sharing</a>, Fanaee-T and Gama: 17,379 hours in Washington DC, 2011 and 2012. CC BY 4.0.</li>
+    <li><a href="https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients">Default of Credit Card Clients</a>, I-Cheng Yeh: 29,965 customers in Taiwan, 2005. CC BY 4.0.</li>
+    <li><a href="https://github.com/PolyAI-LDN/task-specific-datasets">Banking77</a>, PolyAI: 13,083 messages to a bank, 77 topics. CC BY 4.0.</li>
+  </ul></div>
+</div></section>
+
+<script src="data.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`)
+const LINES={bikes:['Bike hire','--red'],credit:['Late card payments','--blue'],messages:['Bank messages','--green']}
+const ROWS={drop:'Columns that add up to the answer',split:'Test rows',features:{bikes:'Time of day',credit:'Amounts',messages:'Text'},model:'Model',training:'Training rows'}
+const pick={bikes:{drop:'Left out',split:'Latest hours',features:'As numbers',model:'LightGBM'},credit:{training:'As they are',features:'Scaled',model:'LightGBM'},messages:{features:'Words',model:'Linear'}}
+let data='bikes',before=null
+const show=['drop','split','features','model','training']
+const parts=()=>show.filter(p=>D.study[data].parts[p])
+const key=(d,p)=>[d,...Object.keys(D.study[d].parts).map(k=>p[k])].join('|')
+const yaml=()=>{const s=D.study[data],c={};for(const p in s.parts)c[p]=s.parts[p][pick[data][p]]
+  return[`name: ${data}\n`+s.head.replace('%s',c.drop),...D.order.filter(p=>c[p]).map(p=>(p=='model'?'model:\n  ':'')+c[p]),s.tail].join('\n\n')}
+const row=(id,name,options,chosen)=>`<fieldset><legend>${name}</legend><div class="stops">${options.map(([v,t])=>`<label><input type="radio" name="${id}" id="${id}-${v.replace(/\W/g,'')}" value="${v}" ${v==chosen?'checked':''}><span>${t}</span></label>`).join('')}</div></fieldset>`
+const rows=()=>{$('rows').innerHTML=row('data','Data',Object.entries(LINES).map(([k,v])=>[k,v[0]]),data)+parts().map(p=>row(p,ROWS[p][data]||ROWS[p],Object.keys(D.study[data].parts[p]).map(o=>[o,o]),pick[data][p])).join('')}
+const track=()=>{const box=$('map').getBoundingClientRect(),at=[...document.querySelectorAll('#rows :checked')].map(e=>{const r=e.getBoundingClientRect();return[r.x+r.width/2-box.x,r.y+r.height/2-box.y]})
+  let d='M'+at[0];for(let i=1;i<at.length;i++){const[a,b]=at[i-1],[x,y]=at[i],gap=y-b,run=Math.min(Math.abs(x-a),gap*.8),s=Math.sign(x-a),turn=y-(gap-run)*.35-run
+    d+=`L${a},${turn}L${a+s*run},${turn+run}`;if(Math.abs(x-a)>run)d=d.slice(0,d.lastIndexOf('L'))+`L${x},${turn+run}`;d+=`L${x},${y}`}
+  document.querySelector('#map path').setAttribute('d',d)}
+const SAY={bikes:{main:'mae',up:false,big:t=>t.mae<10?t.mae.toFixed(t.mae<.1?2:1):t.mae.toFixed(0),bar:v=>v<10?v.toFixed(v<.1?2:1):v.toFixed(0),means:r=>`bikes an hour is how far the forecast is off on average. Always guessing the usual number is off by ${r.base.toFixed(0)}.`,rank:'Average error by model, lower is better'},
+credit:{main:'average_precision',up:true,big:t=>t.average_precision.toFixed(2),bar:v=>v.toFixed(3),means:r=>`average precision, where guessing gets ${r.base.toFixed(2)}. It finds ${(r.test.recall*100).toFixed(0)}% of the late payers, and ${(r.test.precision*100).toFixed(0)}% of the people it flags do pay late.`,rank:'Average precision by model, higher is better'},
+messages:{main:'accuracy',up:true,big:t=>(t.accuracy*100).toFixed(0)+'%',bar:v=>(v*100).toFixed(1)+'%',means:r=>`of 3,080 messages get the right one of 77 topics. Guessing gets ${(r.base*100).toFixed(1)}%.`,rank:'Right topic by model, higher is better'}}
+const draw=()=>{document.documentElement.style.setProperty('--line',`var(${LINES[data][1]})`)
+  const now=yaml().split('\n'),old=before&&new Set(before),mark=l=>l.trim()&&(old?!old.has(l):false)
+  $('yaml').innerHTML=now.map(l=>`<span${mark(l)?' class="new"':''}>${esc(l)||' '}</span>`).join('');before=now
+  const s=SAY[data],p=pick[data],r=D.runs[key(data,p)]
+  $('big').textContent=s.big(r.test);$('means').textContent=s.means(r);$('rank').textContent=s.rank
+  $('notes').innerHTML=r.notes.map(n=>`<p>Warning from the pipeline: ${esc(n)}</p>`).join('')
+  const all=Object.keys(D.study[data].parts.model).map(m=>[m,D.runs[key(data,{...p,model:m})].test[s.main]]).sort((a,b)=>s.up?b[1]-a[1]:a[1]-b[1]),max=Math.max(...all.map(a=>a[1]))
+  $('bars').innerHTML=all.map(([m,v])=>`<div class="bar${m==p.model?' on':''}"><span>${m}</span><i style="width:${v/max*100}%"></i><b>${s.bar(v)}</b></div>`).join('')
+  track()}
+$('rows').addEventListener('change',e=>{const{name,value,id}=e.target;if(name=='data'){data=value;before=null;rows();$(id).focus()}else pick[data][name]=value;draw()})
+rows();draw()
+{const p={...pick.bikes,model:'Linear'};before=null;const now=yaml().split('\n');document.querySelectorAll('#yaml span').forEach(s=>{if(/use: lightgbm|n_estimators|learning_rate|n_jobs/.test(s.textContent))s.className='new'});before=now}
+const ro=new ResizeObserver(track);ro.observe($('map'));document.fonts?.ready.then(track)
+const err=(drop,split)=>D.runs[key('bikes',{drop,split,features:'As numbers',model:'LightGBM'})].test.mae
+const T=[['Tested on the latest hours','what a real forecast faces',err('Left out','Latest hours')],['Tested on random hours','the model has seen the hours on both sides',err('Left out','Random hours')],['Two leftover columns kept in','casual and registered hires, which add up to the answer',err('Left in','Latest hours')]]
+$('trap').innerHTML=T.map(([a,b,v])=>`<div><h3>${a} <span>${b}</span></h3><div class="track"><i style="width:${v/T[0][2]*100}%"></i><b>${v<10?v.toFixed(1):v.toFixed(0)} bikes</b></div></div>`).join('')
+const M=D.mistakes,n=k=>M.filter(m=>m.plain==k).length
+$('found').textContent=`${M.filter(m=>m.ours=='caught').length} of ${M.length} mistakes were found before any training`
+$('plain').textContent=`I put one mistake at a time into a working file. A short script that hands the same file straight to the libraries gave a score anyway for ${n('ran')} of them, and failed only after training for ${n('stopped after training')} more. For some of the ${n('ran')}, LightGBM mentions the unknown setting in its log, if the log is on.`
+const W={ran:'Gave a score anyway',stopped:'Stopped with an error','stopped after training':'Stopped after training'}
+$('mistakes').innerHTML=M.slice().sort((a,b)=>(a.plain!='ran')-(b.plain!='ran')).map(m=>`<tr><td>${esc(m.mistake)}</td><td data-l="Pipeline"><code>${esc(m.message.split('\n')[0].replace(/^config\.yaml:/,'line '))}</code></td><td data-l="Short script"${m.plain=='ran'?' class="ran"':''}>${W[m.plain]}</td></tr>`).join('')
+}
+</script>
+</body>
+</html>

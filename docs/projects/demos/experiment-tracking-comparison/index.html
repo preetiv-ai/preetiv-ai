@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MLflow or W&amp;B</title>
+<meta name="claude:search" content="A measured comparison of two experiment trackers, MLflow and Weights & Biases (W&B), on the same model training run. You set the length of your own training and see how much time each tool would add, then read what each kept after crashes, outages and parallel runs. Blue and yellow bars on white, with a recommendation at the top.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111416);--ink:light-dark(#14181b,#f1f3f4);--soft:light-dark(#566068,#aab3b9);--line:light-dark(#d9dee1,#363d42);--m:light-dark(#0076c0,#3ba4ec);--w:light-dark(#ffbe00,#ffc933);--track:light-dark(#eef1f3,#22282c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:"Space Grotesk",Helvetica,Arial,sans-serif;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(32px,4.8vw,52px);max-width:19em}h2{font-size:clamp(26px,3.2vw,36px);max-width:24em}h3{font-size:19px;line-height:1.25}
+p{max-width:68ch}.soft{color:var(--soft)}.small{font-size:14px}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.top{background:#ffbe00;color:#14181b}.top p{margin-top:14px;font-size:18px;max-width:none}.top span{display:block;max-width:66ch}
+.blue{background:#00548a;color:#fff}
+.calc{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+label{display:flex;justify-content:space-between;gap:10px;font-weight:600;margin-top:10px}output{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--m)}
+:focus-visible{outline:3px solid var(--m);outline-offset:2px}
+.bar{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr) 124px;gap:12px;align-items:center;padding:7px 0}
+.bar div{background:var(--track);height:26px;border-radius:0 4px 4px 0}.bar i{display:block;height:100%;min-width:2px;border-radius:0 4px 4px 0;background:var(--m)}.bar.w i{background:var(--w)}
+.bar b{font-variant-numeric:tabular-nums}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(26px,4vw,56px);margin-top:28px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px);margin-top:24px}
+.three p,.two p{margin-top:12px}.three .bar{grid-template-columns:minmax(0,1fr) auto}.three .bar div{grid-column:1/-1;height:18px;order:3}.three .bar{gap:4px 10px}
+table{border-collapse:collapse;width:100%;margin-top:18px}th,td{text-align:left;padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}
+ul{margin:12px 0 0;padding-left:1.1em}li{margin-top:8px;max-width:66ch}
+a{color:inherit}pre{overflow-x:auto;background:#14181b;color:#f1f3f4;padding:16px;border-radius:4px;font:14px/1.6 ui-monospace,Menlo,monospace;margin:14px 0 0}
+code{overflow-wrap:anywhere;font-size:.92em}
+@media(max-width:820px){.calc,.two,.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.calc .bar{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.calc .bar div{grid-column:1/-1;order:3;height:20px}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--soft)}.stack td:first-child{padding:0;font-weight:600}.stack td:first-child::before{content:none}}
+</style>
+</head>
+<body>
+<section class="band top">
+  <h1>Use MLflow if you work without an account. W&amp;B is lighter, but needs its server to do most of its job.</h1>
+  <p><span>I recorded the same model training in both tools and checked what came back. The scores were identical. The differences are in speed, what survives a failure, and what works on your own machine. W&amp;B was tested in offline mode only.</span></p>
+</section>
+
+<section class="band"><div class="calc">
+  <div>
+    <h2>Time added to your training</h2>
+    <label for="rounds">Rounds logged <output id="ro" for="rounds"></output></label>
+    <input type="range" id="rounds" min="0" max="100" value="38">
+    <label for="secs">Training time without a tracker <output id="so" for="secs"></output></label>
+    <input type="range" id="secs" min="0" max="100" value="45">
+    <p class="small soft">Estimated from 5 timed runs of 300 rounds with 4 numbers each: starting and closing time, plus time per round. “Background” means MLflow queues the numbers and training carries on.</p>
+  </div>
+  <div id="bars" aria-live="polite"></div>
+</div></section>
+
+<section class="band blue">
+  <h2>Both tools recorded the same 24 training runs and picked the same winner</h2>
+  <p id="same" style="margin-top:14px"></p>
+</section>
+
+<section class="band">
+  <h2>What happened when things went wrong</h2>
+  <div class="three">
+    <div><h3>Training killed after 200 fast rounds</h3><div id="crash"></div><p>These rounds took a few thousandths of a second each. At one round a second, the tools kept <span id="slow"></span> of 60. Both tools went on showing the dead run as “running”.</p></div>
+    <div><h3>Eight trainings started at once</h3><div id="together"></div><p>MLflow builds its database on first use. Eight programs doing that together broke it for good, so nothing could be read afterwards. Create it with one run first.</p></div>
+    <div><h3>MLflow server stops mid-training</h3><div id="outage"></div></div>
+  </div>
+</section>
+<div class="band" style="padding-block:0"><hr style="border:0;border-top:1px solid var(--line);margin-block:0"></div>
+
+<section class="band">
+  <h2>What you can do with no account and no server</h2>
+  <table class="stack"><thead><tr><th>Task</th><th>MLflow</th><th>W&amp;B offline</th></tr></thead><tbody id="can"></tbody></table>
+</section>
+
+<section class="band" style="padding-top:0"><div class="two" style="margin-top:0">
+  <div><h2>Easy to miss</h2><ul>
+    <li>W&amp;B offline keeps saved models outside the run folder, in your home folder. After I copied the run folder elsewhere, it held <b>0 of 24 models</b>. Setting <code>WANDB_DATA_DIR</code> chooses another place.</li>
+    <li>W&amp;B drops a number logged for an earlier round than the last one, with a warning. MLflow keeps it.</li>
+    <li>MLflow turns every setting into text and stores infinity as a very large number. W&amp;B keeps both as they were.</li>
+    <li>Both contact their makers by default, even for a local run. <code>MLFLOW_DISABLE_TELEMETRY=true</code> and <code>WANDB_ERROR_REPORTING=false</code> stopped it.</li>
+    <li>If W&amp;B's server can't be reached at the start of a normal online run, it waits about 100 seconds, then stops your program with an error.</li>
+    <li>A fresh install takes about 640 MB for MLflow and 90 MB for W&amp;B.</li>
+  </ul></div>
+  <div><h2>Cost and sharing</h2><ul>
+    <li>MLflow is free and open source. Sharing it means running a server, and logins are <a href="https://mlflow.org/docs/latest/self-hosting/security/basic-http-auth/">off until you turn them on</a>.</li>
+    <li>W&amp;B hosts everything for you. Its <a href="https://www.coreweave.com/forge-pricing">price page</a>, now under the CoreWeave Forge name, lists a free plan for personal work with 5 GB a month and up to 5 people. Pro starts at $60 a month with 100 GB. Read on 27 December 2026.</li>
+    <li>You can run W&amp;B's server yourself in Docker, but it <a href="https://github.com/wandb/local">needs a licence key</a>. The free one isn't meant for production.</li>
+  </ul></div>
+</div></section>
+
+<section class="band blue"><div class="two" style="margin-top:0">
+  <div><h2>Which to pick</h2>
+    <p><b>MLflow, local file:</b> working alone, private data, or when code must find and load past models by itself.</p>
+    <p><b>MLflow, server:</b> a team that can look after one small server.</p>
+    <p><b>W&amp;B:</b> a team that wants shared live charts without running anything, and can send its data to an outside company.</p></div>
+  <div><h2>Not tested</h2>
+    <p>Anything that needs a W&amp;B account: uploading, its website, live charts, reports, hosted search over settings, sharing, and speed while uploading. MLflow was tested on one computer, so real network delays and a full-size database are untested too. All runs used one small model on a 4-core machine.</p></div>
+</div></section>
+
+<section class="band"><h2>Run it yourself</h2>
+<pre>pip install -r requirements.txt
+python -m compare.train --tracker mlflow
+python -m compare.train --tracker wandb
+mlflow server --backend-store-uri sqlite:///runs/mlflow/mlflow.db   # charts at localhost:5000
+wandb leet runs/wandb                       # charts in the terminal</pre>
+<p class="small soft" style="margin-top:14px">The model predicts whether a shop customer orders again within 30 days. Data: Online Retail II, Daqing Chen, UCI Machine Learning Repository, CC BY 4.0. Tested with MLflow 3.19.0 and W&amp;B 0.32.0.</p>
+</section>
+<script src="data.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), D=DATA, S=D.speed;
+const show=s=>s<10?s.toFixed(1)+' s':s<100?Math.round(s)+' s':s<5400?(s/60).toFixed(s<600?1:0)+' min':(s/3600).toFixed(1)+' h';
+const bar=(name,part,text,w)=>`<div class="bar${w?' w':''}"><span>${name}</span><div><i style="width:${Math.max(0,Math.min(100,part*100))}%"></i></div><b>${text}</b></div>`;
+const setups=Object.keys(S).filter(k=>k!=='No tracking');
+function draw(){
+  const rounds=Math.round(10**(1+$('rounds').value/25)/10)*10, secs=10**($('secs').value/22);
+  $('ro').textContent=rounds.toLocaleString('en');$('so').textContent=show(secs);
+  // Background logging works through a queue while training runs. Whatever is left at the end is waited for.
+  const cost=k=>{const r=S[k],calls=r.call_ms/1000*rounds;
+    if(!k.includes('background'))return r.start+calls+r.finish;
+    const queue=(r.train+r.finish)/300*rounds;return r.start+calls+Math.max(0,queue-secs-calls)};
+  const all=setups.map(k=>[k,cost(k)]).sort((a,b)=>a[1]-b[1]),max=all.at(-1)[1];
+  $('bars').innerHTML=all.map(([k,c])=>{const p=c/secs*100;return bar(k,c/max,`+${show(c)} <span class="soft small">${p<1?'<1':Math.round(p)}%</span>`,k[0]==='W')}).join('');
+}
+$('rounds').oninput=$('secs').oninput=draw;draw();
+
+const m=D.sweep.mlflow,w=D.sweep.wandb;
+$('same').textContent=`The winner (${m.best}) scored ${m.best_valid.toFixed(3)} on the validation months and ${m.best_test.toFixed(3)} on later months (0.5 is guessing, 1 is perfect). Reading all 24 runs back took ${m.read_all_s.toFixed(1)} seconds from MLflow and ${w.read_all_s.toFixed(0)} seconds from W&B's offline files, which have to be opened one run at a time.`;
+
+const mid=a=>[...a].sort((x,y)=>x-y)[a.length>>1],C=D.crash;
+$('crash').innerHTML=[['MLflow','mlflow'],['W&amp;B offline','wandb'],['MLflow, background','mlflow-async']].map(([n,k])=>bar(n,mid(C[k].rounds_kept)/200,`${mid(C[k].rounds_kept)} kept`,k==='wandb')).join('');
+const slow=[...new Set(Object.values(C).map(r=>r.slow_kept_of_60))].sort();
+$('slow').textContent=slow.join(' or ');
+$('together').innerHTML=[['MLflow, new local file','mlflow, new local file'],['MLflow, existing local file','mlflow, existing local file'],['MLflow, server','mlflow, server'],['W&amp;B offline','wandb']].map(([n,k])=>bar(n,D.together[k].complete/8,`${D.together[k].complete} of 8`,k==='wandb')).join('');
+$('can').innerHTML=[['Record settings, scores and models','Yes','Yes'],['See charts','In the browser','In the terminal'],['Search runs from Python','Yes','No, only through terminal commands'],['Load a saved model by name','Yes','No'],['Mark a model version as the current best','Yes','No'],['Run a built-in search over settings','No, pair it with a tool such as Optuna','No, needs the server']].map(r=>`<tr>${r.map((c,i)=>`<td data-l="${['Task','MLflow','W&amp;B'][i]}">${c}</td>`).join('')}</tr>`).join('');
+const O=D.outage,back=O['mlflow, back after 10 s'],bg=O['mlflow-async, back after 10 s'],gone=O['mlflow, never back'];
+$('outage').innerHTML=`<p><b>Back after 10 seconds:</b> nothing was lost. Training froze for ${Math.round(back.longest_pause_s)} seconds, or not at all with background logging.</p><p><b>Never back:</b> the program waited ${Math.round(gone.seconds/60)} minutes, then stopped with an error at round ${gone.steps_done} of 300. With background logging it still hadn't ended after 10 minutes.</p><p>W&amp;B offline has no server to lose.</p>`;
+}
+</script>
+</body>
+</html>

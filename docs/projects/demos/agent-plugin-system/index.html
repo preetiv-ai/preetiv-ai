@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent plugin system</title>
+<meta name="claude:search" content="A demo page for a Python package that lets an AI agent load plugins, new tools and skills, while it is running. Pick a request and step through a recorded run to see which plugins load and which tools the model has at each step, then see what happens when a plugin crashes, spies or gets a broken update. Also compares loading on demand with giving the model every tool. Deep green first screen, white below.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071a18);--ink:light-dark(#0c1f1c,#eef6ea);--soft:light-dark(#4a5f5a,#a5bcb4);--line:light-dark(#c3d2cc,#2b4a44);--tint:light-dark(#eef7e0,#0d2b27);--bar:light-dark(#00705f,#7fd6bd);--bad:light-dark(#c0331f,#ff9482);--deep:#00463c;--lime:#e6f5c8;--coral:#ff6f59}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}h1{font-size:clamp(32px,4.6vw,50px)}h2{font-size:clamp(25px,3vw,34px)}h3{font-size:18px;line-height:1.3}
+p{margin:0;max-width:68ch}.soft{color:var(--soft)}.small{font-size:14px}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+header{background:var(--deep);color:#fff}header p{margin-top:12px;font-size:18px}
+.play{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,44px);margin-top:26px}
+label{display:block;font-weight:600;margin-bottom:6px}
+select{width:100%;min-height:48px;font:16px Inter,sans-serif;padding:8px 12px;border:2px solid var(--lime);border-radius:0;background:var(--deep);color:#fff}
+#rack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:18px}
+#rack div{min-height:46px;padding:6px 8px;font-size:13px;line-height:1.25;border:1px solid #3d7a6e;color:#bfe0d5;overflow-wrap:anywhere;display:flex;align-items:center}
+#rack .on{background:var(--lime);border-color:var(--lime);color:#00332b;font-weight:600}
+#count{margin-top:12px}
+#steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;align-content:start;min-height:300px}
+#steps li{background:#00594d;padding:12px 14px}#steps li.bad{box-shadow:inset 0 0 0 2px var(--coral)}#steps li.ans{background:#fff;color:#0c1f1c;font-size:18px}
+#steps code{display:block;color:var(--lime);font-size:14px}#steps pre{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:170px;overflow:auto}
+.go{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button{font:600 15px Inter,sans-serif;min-height:46px;padding:8px 18px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:default}
+header .main{background:var(--lime);border-color:var(--lime);color:#00332b}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}code{font-size:.92em;overflow-wrap:anywhere}
+pre.box{margin:0;padding:16px;background:var(--tint);font-size:13.5px;line-height:1.55;overflow-x:auto}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(20px,3vw,44px);margin-top:26px}
+.three b.big{display:block;font:700 40px/1 "Inter Tight",Inter,sans-serif;margin:14px 0 2px}
+.bar{height:14px;background:var(--tint);margin-top:4px}.bar i{display:block;height:100%;background:var(--bar)}
+.m{margin-top:14px;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.scene{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,3vw,44px);margin-top:24px}
+.tabs{display:grid;gap:4px;align-content:start}.tabs button{text-align:start;border-color:var(--line)}.tabs [aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+#log{list-style:none;margin:14px 0 0;padding:0}#log li{padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}#log b{display:block;font:14px ui-monospace,Menlo,Consolas,monospace;color:var(--soft)}#log .bad{color:var(--bad)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px clamp(24px,4vw,52px);margin-top:24px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.hd button{font-size:14px;min-height:44px;padding:6px 14px}
+ul.plain{margin:10px 0 0;padding-inline-start:20px}ul.plain li{margin-top:7px}
+@media(max-width:760px){.play,.scene,.two,.three{grid-template-columns:minmax(0,1fr)}#steps{min-height:0}}
+@media(max-width:480px){#rack{grid-template-columns:repeat(2,minmax(0,1fr))}#rack div{min-height:38px}}
+</style>
+</head>
+<body>
+<header class="band">
+<h1>An agent that picks up tools as it needs them</h1>
+<p>It starts with two tools: find a plugin and load a plugin. Everything else arrives during the conversation.</p>
+<div class="play">
+<div>
+<label for="ask">Request</label>
+<select id="ask"></select>
+<p id="full" style="margin-top:10px;font-size:16px"></p>
+<div id="rack" aria-label="Installed plugins"></div>
+<p id="count" aria-live="polite"></p>
+</div>
+<div>
+<ol id="steps" aria-live="polite"></ol>
+<div class="go"><button class="main" id="next">Next step</button><button id="again">Start over</button></div>
+<p class="small" style="margin-top:12px;font-size:14px">Recorded from a small local model, Qwen3.5 4B, using the real package.</p>
+</div>
+</div>
+</header>
+
+<section class="band"><div>
+<h2 id="finding"></h2>
+<p class="soft" style="margin-top:12px">Qwen3.5 4B on a 4-core computer, with the same 17 plugins and 22 requests that have a known answer. Each way ran once.</p>
+<div class="three" id="ways"></div>
+<p class="small soft" id="note" style="margin-top:22px"></p>
+</div></section>
+
+<section class="band" style="background:var(--tint)"><div>
+<h2>When a plugin misbehaves</h2>
+<p style="margin-top:12px">Each plugin runs in its own process, in a sandbox. These are real runs of deliberately bad ones.</p>
+<div class="scene"><div class="tabs" id="tabs"></div><div><p id="why" style="font-weight:600"></p><pre class="box" id="bad" style="background:var(--bg);margin-top:14px" tabindex="0" aria-label="The plugin's code"></pre><ul id="log"></ul></div></div>
+</div></section>
+
+<section class="band"><div>
+<h2>Make one and use it</h2>
+<div class="two">
+<div><div class="hd"><h3>plugins/greeter/plugin.py</h3><button data-copy="c1">Copy</button></div><pre class="box"><code id="c1">from agent_plugins import tool
+
+@tool
+def greet(name: str) -> str:
+    """Says hello to someone by name."""
+    return f"Hello, {name}!"</code></pre></div>
+<div><div class="hd"><h3>plugins/greeter/plugin.toml</h3><button data-copy="c2">Copy</button></div><pre class="box"><code id="c2">name = "greeter"
+version = "1.0.0"
+description = "Greets people by name."
+api = 1
+
+[permissions]
+network = false</code></pre></div>
+<div><div class="hd"><h3>In a terminal</h3><button data-copy="c3">Copy</button></div><pre class="box"><code id="c3">agent-plugins approve greeter
+agent-plugins chat
+
+# or give the plugins to Claude Code
+claude mcp add plugins -- agent-plugins \
+  --plugins ~/plugins serve</code></pre></div>
+<div><div class="hd"><h3>In your code</h3><button data-copy="c4">Copy</button></div><pre class="box"><code id="c4">from agent_plugins import Agent, PluginHost
+from agent_plugins.models import Claude
+
+with PluginHost("plugins") as host:
+    host.watch()  # new and changed plugins, live
+    agent = Agent(host, Claude())
+    print(agent.ask("Greet Ana"))</code></pre></div>
+</div>
+<div class="two">
+<div><h3>Checked</h3><ul class="plain"><li>90 tests pass on Python 3.11 and 3.13, with the sandbox tests run in both bubblewrap and Docker.</li><li>Four callers kept calling a plugin while it was replaced ten times, and no call was lost.</li><li>Claude Code connects to it, and the official MCP client loads and uses a plugin through it.</li><li>A real local model, on the 22 requests above.</li></ul></div>
+<div><h3>Not checked, or not there</h3><ul class="plain"><li>The live Claude service, which needs a key. The Claude code was tested with the official package against a stand-in server.</li><li>A real Mac. It needs Docker there, and Docker was tested on Linux.</li><li>Internet access is all or nothing for a plugin, not limited to named sites.</li><li>Plugins can use Python’s own library and files they bring along, not other installed packages.</li><li>A sandbox limits what a plugin can reach. It can’t stop an approved plugin from returning misleading text.</li></ul></div>
+</div>
+</div></section>
+<script src="data.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),n=x=>Number(x).toLocaleString('en');
+const {plugins,runs,scenes,summary}=DATA;
+let run=0,at=0;
+$('ask').innerHTML=runs.map((r,i)=>`<option value="${i}">${esc(r.ask)}</option>`).join('');
+const text=(name,a)=>`${name}(${Object.entries(a||{}).map(([k,v])=>`${k}=${JSON.stringify(v)}`).join(', ')})`;
+function draw(){
+ const r=runs[run],seen=r.steps.slice(0,at),on=new Set(seen.filter(s=>s[0]==='load_plugin'&&!s[3]).map(s=>s[1].name)),done=at>r.steps.length;
+ $('full').textContent=r.ask;
+ $('rack').innerHTML=plugins.map(p=>`<div class="${on.has(p.name)?'on':''}">${esc(p.name)}</div>`).join('');
+ const t=2+plugins.filter(p=>on.has(p.name)).reduce((s,p)=>s+p.tools.length,0);
+ $('count').textContent=`The model has ${t} tools now${on.size?`, with ${[...on].join(' and ')} loaded`:''}.`;
+ $('steps').innerHTML=(seen.length?'':`<li>The model has read the request. Nothing is loaded yet.</li>`)+seen.map(s=>`<li class="${s[3]?'bad':''}"><code>${esc(text(s[0],s[1]))}</code><pre>${esc(s[2])}</pre></li>`).join('')+(done?`<li class="ans">${esc(r.answer)}${r.right?'':'<br><b style="color:#a82a18">This answer is wrong. The model skipped converting the weight.</b>'}</li>`:'');
+ $('next').disabled=done;$('next').textContent=at===r.steps.length?'Show the answer':'Next step';
+}
+$('ask').onchange=e=>{run=+e.target.value;at=1;draw()};
+$('next').onclick=()=>{at++;draw()};$('again').onclick=()=>{at=0;draw()};
+at=1;draw();
+
+const by=Object.fromEntries(summary.map(s=>[s.mode,s])),most=Math.max(...summary.map(s=>s.first)),slow=Math.max(...summary.map(s=>s.seconds));
+const names={all:['Every tool from the start','The usual way: all the tools go in each request.'],catalog:['Load from a list','The model sees the plugin names and loads what it needs.'],search:['Search, then load','The model looks for a plugin first. Made for big collections.']};
+const cut=Math.round(100*(1-by.catalog.first/by.all.first));
+$('finding').textContent=`Loading on demand makes the first request ${cut}% smaller, but not faster`;
+$('ways').innerHTML=Object.keys(names).filter(k=>by[k]).map(k=>{const s=by[k];return `<div><h3>${names[k][0]}</h3><p class="small soft" style="margin-top:4px">${names[k][1]}</p><b class="big">${s.right} of ${s.of}</b><span class="small">right</span><div class="m"><span>Tokens in the first request</span><b>${n(s.first)}</b></div><div class="bar"><i style="width:${100*s.first/most}%"></i></div><div class="m"><span>Typical time to an answer</span><b>${s.seconds} s</b></div><div class="bar"><i style="width:${100*s.seconds/slow}%"></i></div></div>`}).join('');
+$('note').textContent=`With 17 plugins, giving this model everything was quicker and got one or two more right, so load on demand when a collection is too big to send each time. The way tools are added matters too: changing the request’s tool list, instead of describing new tools in the conversation, took ${by.edited.seconds} s and got ${by.edited.right} right, because a local server then reads everything again.`;
+
+function scene(i){
+ const s=scenes[i];
+ $('tabs').innerHTML=scenes.map((x,j)=>`<button id="tab-${j}" aria-pressed="${i===j}">${esc(x.title)}</button>`).join('');
+ $('why').textContent=s.why;$('bad').textContent=s.code;
+ $('log').innerHTML=s.log.map(l=>l[0]==='host'?`<li>${esc(l[1])}</li>`:`<li><b>${esc(l[1])}</b><span class="${l[3]?'bad':''}">${esc(l[2])}</span></li>`).join('');
+}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.id.slice(4);scene(i);$('tab-'+i).focus()}};scene(0);
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText($(b.dataset.copy).textContent).then(()=>b.textContent='Copied',()=>b.textContent='Select and copy'));
+}
+</script>
+</body>
+</html>

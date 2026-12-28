@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Burn severity mapper</title>
+<meta name="claude:search" content="Interactive satellite map of how severely four New Zealand wildfires burned: Pigeon Valley 2019, Lake Ōhau 2020, Port Hills 2024 and Tongariro 2025. Slide between before and after images, move the severity cut-offs and see hectares change, click a spot to read it, and compare recovery a year on. Also a dNBR or burn ratio map.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header class="band">
+  <h1>How hard four New Zealand wildfires burned</h1>
+  <p>Drag the line across the map to go from before the fire to after it. Colours show how much plant life the fire took, measured from space.</p>
+  <div id="fires" role="group" aria-label="Choose a fire"></div>
+</header>
+<main>
+  <section class="band dark tool" aria-label="Severity map">
+    <div class="mapside">
+      <div id="map" tabindex="0" aria-label="Map. Drag the line to compare. Click a spot to read it.">
+        <div id="world"><img id="imgB" alt="Satellite image before the fire"><img id="imgA" alt="Satellite image after the fire"><canvas id="over"></canvas><i id="pin" hidden></i></div>
+        <b id="tagB"></b><b id="tagA"></b>
+        <div id="bar"><span></span></div>
+        <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+        <p id="wait">Loading the map…</p>
+      </div>
+      <label class="swipe">Before <input id="swipe" type="range" min="0" max="100" value="35" aria-label="Position of the line between before and after"> After</label>
+    </div>
+    <div class="panel">
+      <p id="spot">Click the map to read a spot.</p>
+      <h2 id="total"></h2>
+      <div id="classes"></div>
+      <button id="reset">Reset cut-offs</button>
+      <fieldset><legend>Right of the line</legend>
+        <label><input type="radio" name="when" id="whenA" value="after" checked> Just after the fire</label>
+        <label><input type="radio" name="when" id="whenY" value="year"> A year on: what had not come back</label></fieldset>
+      <fieldset><legend>Picture</legend>
+        <label><input type="radio" name="look" id="lookT" value="true" checked> Natural colour</label>
+        <label><input type="radio" name="look" id="lookI" value="infrared"> Infrared: plants green, char red</label></fieldset>
+      <label><input type="checkbox" id="showS" checked> Show severity colours</label>
+      <label><input type="checkbox" id="wide"> Colour change outside the fire too</label>
+    </div>
+  </section>
+
+  <section class="band" id="compare">
+    <h2>Tongariro burned most severely. Port Hills and Lake Ōhau greened up fastest</h2>
+    <div class="two">
+      <div><h3>Share of the burned area in each class</h3><div id="shares"></div></div>
+      <div><h3>Share of the lost burn ratio regained a year later</h3><div id="back"></div>
+      <p>This counts any green cover. At Port Hills and Lake Ōhau grass returns quickly, so a high figure does not mean the trees or shrubs are back. At Pigeon Valley the pines were gone a year later.</p></div>
+    </div>
+  </section>
+
+  <section class="band tint" id="checks">
+    <h2>How far to trust it</h2>
+    <div class="two">
+      <div><h3>Area against the official figure, hectares</h3><div id="areas"></div>
+      <p>The satellite figure here includes unburned islands and narrow gaps, because fire services measure the area inside the perimeter. It comes out low at Pigeon Valley and Port Hills, where I could not find the official outline to compare.</p></div>
+      <div><h3>137 of 143 spots right</h3>
+      <p>Claude judged 160 random spots from the before and after images without seeing the map's answer, and could not decide on 17. The map agreed on 96% of the rest (95% range 91 to 98). It was perfect at Tongariro and weakest at Lake Ōhau, where it missed lightly burned grass.</p>
+      <h3>A second satellite sees a similar pattern</h3>
+      <p>Landsat 8 images of the two older fires give severity values that correlate at 0.79 (Pigeon Valley) and 0.85 (Lake Ōhau). The two satellites are within one class of each other in 89% and 98% of cells. The exact class matches in 48% and 63%, so read the colours as a gradient, not as hard edges.</p></div>
+    </div>
+  </section>
+
+  <section class="band" id="how">
+    <h2>How it works</h2>
+    <div class="three">
+      <p><b>Read two kinds of infrared.</b> Healthy plants reflect near infrared and absorb shortwave infrared. Char does the opposite. The burn ratio combines the two into one number.</p>
+      <p><b>Subtract after from before.</b> The bigger the drop, the more severe the burn. The change seen in unburned plants nearby is taken off first, so drought and season are not mistaken for fire.</p>
+      <p><b>Trace the fire.</b> Starting from the strongest signal, the map grows outwards until the signal ends. Drying grass gets brighter and burned ground gets darker, which keeps dry paddocks out.</p>
+    </div>
+    <h3>Limits</h3>
+    <ul>
+      <li>The class cut-offs come from North American forest. In tussock and scrub "high" means nearly all the plant cover went. It does not mean the soil was badly burned.</li>
+      <li>A low class can mean there was little to burn. The pale blocks in Pigeon Valley had been felled before the fire.</li>
+      <li>Nobody has checked these maps on the ground.</li>
+      <li>The Lake Ōhau image is from 19 days after the fire, once spring growth had begun, so light burns are under-counted. The Port Hills image is from day 4, while crews were still working.</li>
+      <li>The fires were seen at different times of year and in different vegetation. Compare them loosely.</li>
+    </ul>
+    <p class="src">Images: Copernicus Sentinel-2, 2019 to 2026, 20 m cells. Second satellite: Landsat 8 (USGS). Class cut-offs: Key and Benson, 2006. Official areas are linked beside each bar.</p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

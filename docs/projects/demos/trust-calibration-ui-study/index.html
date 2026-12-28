@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Blurry bird study</title>
+<meta name="claude:search" content="A short user study on how AI confidence displays affect trust. You name blurry New Zealand bird photos, see a real AI's answer shown four ways, and decide whether to follow it. A results view reports what participants did. Blue, with large photos.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1230);--ink:light-dark(#131a3d,#eef0fb);--soft:light-dark(#4d5476,#b4bbdc);--line:light-dark(#cfd4e8,#343d6b);--blue:#24348c;--field:light-dark(#e9ecf9,#161f49);--act:light-dark(#24348c,#a9b6ff);--on:light-dark(#fff,#0c1230);--beak:light-dark(#d43a26,#ff7a63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:700;letter-spacing:-.01em}h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px}h1:focus,h2:focus{outline:none}
+p{margin:12px 0;max-width:66ch}small,.soft{color:var(--soft)}small{font-size:14px}img{display:block;max-width:100%}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.in{max-width:1160px;margin:auto}.field{background:var(--field)}
+button,.btn{font:inherit;font-weight:600;line-height:1.2;min-height:48px;padding:12px 18px;border:2px solid var(--act);border-radius:10px;background:transparent;color:var(--act);cursor:pointer;text-decoration:none;display:inline-block}
+button.main{background:var(--act);color:var(--on)}button:hover{box-shadow:inset 0 0 0 2px var(--act)}button:disabled{opacity:.45;cursor:default;box-shadow:none}
+:focus-visible{outline:3px solid var(--beak);outline-offset:3px}a{color:var(--act)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+label.tick{display:flex;gap:12px;align-items:flex-start;cursor:pointer;margin:20px 0;max-width:60ch}label.tick input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--blue)}
+.hero{background:var(--blue);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:min(620px,86vh)}
+.hero>div{padding:clamp(28px,5vw,72px) max(5vw,16px);align-self:center}.hero>img{width:100%;height:100%;object-fit:cover}
+.hero label.tick input{accent-color:#fff}.hero button{background:#fff;color:#24348c;border-color:#fff}.hero a{color:#fff}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 40px;margin-top:20px}.cols p{margin:6px 0 0}
+#bar{height:8px;background:var(--field)}#bar i{display:block;height:100%;background:var(--act)}
+.trial{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px 40px;max-width:1080px;margin:auto;align-items:start}
+.trial>div>img{width:100%;border-radius:12px;aspect-ratio:1;max-height:62vh;object-fit:cover}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.bird{padding:0 0 10px;overflow:hidden;color:var(--ink);border-color:var(--line);text-align:center}.bird img{width:100%;aspect-ratio:1;object-fit:cover;margin-bottom:10px}.bird.on{border-color:var(--act);box-shadow:inset 0 0 0 2px var(--act)}.bird:disabled{opacity:1}
+#ai{background:var(--field);border-radius:12px;padding:18px 20px;margin-top:16px}#ai b.say{display:block;font-size:26px;line-height:1.2}
+.dots{display:grid;grid-template-columns:repeat(10,18px);gap:6px;margin:10px 0 4px}.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--act)}.dots i.f{background:var(--act)}
+.nums{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:10px}.nums button{padding:8px 0}.nums.seven{grid-template-columns:repeat(7,minmax(0,1fr));max-width:460px}
+.card{max-width:640px;margin:auto}.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}.opts button{text-align:left;padding:16px;color:var(--ink);border-color:var(--line)}
+textarea{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.fake{background:repeating-linear-gradient(-45deg,#ffd23f 0 18px,#f2c019 18px 36px);color:#241c00;padding:16px max(5vw,16px);font-weight:700;position:sticky;top:0;z-index:3}
+.count{display:flex;gap:20px;align-items:baseline;flex-wrap:wrap}.count b{font-size:clamp(72px,12vw,140px);line-height:.9}
+.plots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:20px}.plots svg{width:100%;height:auto;display:block;margin-top:8px}.plots text{fill:var(--soft);font-size:13px}
+.gaps{display:grid;gap:14px;margin-top:20px}.gaps div{display:grid;grid-template-columns:150px minmax(0,1fr) 90px;gap:14px;align-items:center}.gaps i{height:28px;background:var(--act);display:block;border-radius:0 6px 6px 0}.gaps b{font-size:22px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin-top:14px}td,th{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;font-size:15px}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;padding-top:10px}
+@media(max-width:860px){.plots{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr);min-height:0}.hero>img{height:230px;order:-1}.trial{grid-template-columns:minmax(0,1fr);gap:14px}.trial>div>img{width:190px;margin:auto}.bird img{aspect-ratio:4/3}.nums{grid-template-columns:repeat(4,minmax(0,1fr))}.nums.seven{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.opts{grid-template-columns:minmax(0,1fr)}.gaps div{grid-template-columns:minmax(0,1fr) 70px}.gaps span{grid-column:1/-1;margin-bottom:-8px}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;color:var(--soft);font-size:13px}.stack tr{border-bottom:1px solid var(--line)}}
+</style></head><body>
+<main id="app"></main>
+<noscript><p style="padding:20px">This study needs JavaScript.</p></noscript>
+<script src="items.js"></script><script src="study.js"></script><script src="analysis.js"></script><script src="sim.js"></script><script src="app.js"></script>
+</body></html>

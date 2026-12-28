@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crop type classifier</title>
+<meta name="claude:search" content="An interactive map that names the crop in each farm field from a year of Sentinel-2 satellite images. Move through the season to watch the model's guesses change, tap a field to see its greenness curve, and compare with the real crop. Yellow and dark green, with accuracy charts below. Also known as a crop mapping or satellite time series classification demo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band">
+  <h1>What is growing in that field?</h1>
+  <p class="lede" id="lede">Loading the results…</p>
+</header>
+<main>
+<section class="band map" aria-label="Crop map">
+  <div class="bar">
+    <label>Place <select id="place"></select></label>
+    <div class="views" role="group" aria-label="What to show on the map">
+      <button id="v-photo" data-view="photo">Photo</button>
+      <button id="v-guess" data-view="guess">Guess</button>
+      <button id="v-real" data-view="real">Real crop</button>
+      <button id="v-check" data-view="check">Right or wrong</button>
+    </div>
+  </div>
+  <div class="work">
+    <div>
+      <canvas id="map" width="1024" height="1024" role="img" aria-label="Satellite image with field outlines. Tap a field, or use the field buttons."></canvas>
+      <div class="time">
+        <button id="play">Play</button>
+        <input id="date" type="range" min="0" value="0" aria-label="Date of the satellite image">
+        <output id="when" for="date"></output>
+      </div>
+      <p class="note" id="score"></p>
+      <ul id="key" aria-label="Crops on this map"></ul>
+    </div>
+    <aside aria-live="polite">
+      <div class="step"><button id="prev">Previous field</button><button id="next">Next field</button></div>
+      <h2 id="name"></h2>
+      <p id="truth"></p>
+      <ol id="guesses"></ol>
+      <h3>How green the field was</h3>
+      <svg id="curve" height="190" role="img" aria-label="Greenness of the field through the season"></svg>
+      <p class="note">Bare soil sits near 0.2 and thick growth near 0.9. Cloudy dates are left out.</p>
+    </aside>
+  </div>
+</section>
+<section class="band alt">
+  <h2 id="season-title">By 1 July it already names 85% of fields correctly</h2>
+  <p>The same model, shown only the images taken before each date. The <b class="good">green line</b> is the share of fields named correctly. The <b class="bad">red line</b> is the average score across crops, where rare crops count as much as common ones.</p>
+  <svg id="season" height="300" role="img" aria-label="Accuracy by date"></svg>
+</section>
+<section class="band two">
+  <div>
+    <h2>A whole season beats one photo</h2>
+    <p>Average score across the 18 crops, from 0 to 100.</p>
+    <div id="methods" class="bars"></div>
+  </div>
+  <div>
+    <h2>New regions cost accuracy, Provence most of all</h2>
+    <p>Fields named correctly in each region: first with that region in training, then with a model trained only on the other three. Those models also had a shorter training run.</p>
+    <div id="regions" class="bars"></div>
+  </div>
+</section>
+<section class="band alt">
+  <h2>Some crops are much easier than others</h2>
+  <p>Score for each crop at the end of the season, and what it is most often mistaken for.</p>
+  <div id="crops" class="bars wide"></div>
+</section>
+<section class="band">
+  <h2>What to keep in mind</h2>
+  <ul class="limits">
+    <li>The fields are in four parts of France in the 2018 to 2019 season. It has not been tried in New Zealand, where the seasons are reversed and the crops differ.</li>
+    <li>It needs field boundaries. It names the crop in a field, but does not find the field.</li>
+    <li>The real crops come from what farmers declared for subsidies, so a few may be wrong.</li>
+    <li>Place names here are the nearest well-known region, not exact locations.</li>
+    <li>The eight maps are test areas picked for having many kinds of crop.</li>
+    <li>The guesses were worked out in advance and saved with this page.</li>
+  </ul>
+  <p class="note">Data: <a href="https://huggingface.co/datasets/IGNF/PASTIS-HD">PASTIS-HD</a> by IGN and Sainte Fare Garnot and Landrieu, Etalab 2.0 licence. Contains Copernicus Sentinel-2 data processed by CNES for Theia.</p>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Mini feature store</title>
+<meta name="claude:search" content="An interactive explainer of a small feature store. A slider moves through a real shop customer's orders while the page compares the values a model trained on with the values it is served, and names why they differ. Below are measured results on how out-of-date features hurt a prediction. White page with one yellow highlight. Also called an online/offline consistency or training-serving skew demo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#f2f4f5);--soft:light-dark(#56616b,#a3adb6);--line:light-dark(#d9dee2,#323a42);--mark:#ffd84a;--on:#101418;--a:light-dark(#257de0,#338ced);--b:light-dark(#f47230,#e76624);--wash:light-dark(#f3f5f6,#1a2026)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+section{padding:clamp(24px,4vw,56px) max(5vw,16px)}section>*{max-width:1240px;margin-inline:auto}
+section+section{border-top:1px solid var(--line)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin-block:0 12px;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3.4vw,34px);line-height:1.12;margin-block:0 12px;letter-spacing:-.01em}
+h3{font-size:17px;margin:0 0 4px}
+.wide{max-width:1240px}.wide p,p.t{max-width:68ch;margin:0 0 16px}
+.soft{color:var(--soft);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-block:20px 12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--soft);flex:1 1 230px}
+select,button{font:inherit;font-size:16px;min-height:44px;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:6px;padding:0 12px}
+select{width:100%}button{cursor:pointer;font-weight:600}button:hover{background:var(--wash)}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink)}
+svg{display:block;width:100%;overflow:visible}svg text{font:13px Manrope,system-ui,sans-serif;fill:var(--soft)}
+#verdict{background:var(--wash);padding:14px 18px;border-radius:6px;margin-block:12px;min-height:80px}
+#verdict.bad{background:var(--mark);color:var(--on)}
+#verdict b{display:block;font-size:20px;line-height:1.25}
+table{border-collapse:collapse;width:100%}th,td{text-align:end;padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-size:14px;color:var(--soft);font-weight:600}th:first-child,td:first-child{text-align:start;padding-inline-start:0}
+tr.bad td:last-child{background:var(--mark);color:var(--on);font-weight:700}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:36px 48px;margin-top:24px}
+.row{display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:center;padding:7px 0;cursor:default;border-radius:4px}
+.row:hover,.row:focus{background:var(--wash)}
+.track{display:flex;align-items:center;gap:8px}.fill{height:18px;border-radius:0 4px 4px 0;min-width:2px;background:var(--a);flex:none}
+.big{display:flex;flex-wrap:wrap;gap:12px 40px;margin:20px auto}.big div{flex:1 1 240px}
+.big b{font-size:clamp(34px,5vw,48px);line-height:1.1;display:block;letter-spacing:-.02em}
+.big .hit{background:var(--mark);color:var(--on);padding:2px 10px;margin-left:-10px;width:max-content;max-width:100%}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:5px;font-size:14px;max-width:260px;z-index:5}
+a{color:inherit}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 4px}}
+</style>
+</head>
+<body>
+<section>
+  <div class="wide"><h1>Does the live model see what it was trained on?</h1>
+  <p>A feature store keeps two copies of facts like “orders in the last 30 days”: one for training and one for live answers. Move through a real customer’s history and see when the copies disagree.</p></div>
+  <div class="bar">
+    <label for="who">Customer<select id="who"></select></label>
+    <label for="how">How the live copy is kept<select id="how">
+      <option value="live">Live: adds up events when asked</option>
+      <option value="3600">Snapshot, refreshed hourly</option>
+      <option value="86400">Snapshot, refreshed daily</option>
+      <option value="604800">Snapshot, refreshed weekly</option>
+      <option value="2592000">Snapshot, refreshed monthly</option>
+      <option value="lost">Live, but the last order got lost</option>
+      <option value="twice">Live, but the last order came twice</option>
+      <option value="pence">Live, but amounts arrive in pence</option>
+    </select></label>
+    <button id="prev" type="button">Previous order</button><button id="next" type="button">Next order</button>
+  </div>
+  <div><svg id="line" height="230" role="img" aria-label="The customer's orders around the chosen moment"></svg>
+  <input id="at" type="range" step="60" aria-label="The moment the model asks"></div>
+  <div id="verdict" aria-live="polite"></div>
+  <div><table><thead><tr><th>Feature</th><th>Training</th><th>Served live</th></tr></thead><tbody id="vals"></tbody></table></div>
+  <p class="soft" style="margin-top:12px">Real orders from a UK gift wholesaler, 2009 to 2011, with anonymous customer numbers. The lost, repeated and pence faults are simulated.</p>
+</section>
+
+<section>
+  <div class="wide"><h2>It is the mismatch that hurts, not the age</h2>
+  <p id="lead"></p></div>
+  <div class="two" id="stale"></div>
+  <p class="soft" style="margin-top:16px">A wrong answer is one where any order, spend or return feature differs from its training value. “Days since order” is left out because every snapshot of it is slightly old. Accuracy is AUC: the chance that the model ranks a customer who does order again above one who doesn’t, so 0.5 is guessing. Ranges are 95%.</p>
+  <div class="scroll" style="overflow-x:auto"><table><thead><tr><th>Asked</th><th>Refresh</th><th>AUC</th><th>Change from live</th><th>If also trained on old values</th></tr></thead><tbody id="auc"></tbody></table></div>
+</section>
+
+<section>
+  <div class="wide"><h2>Joining today’s values onto old rows fakes a better model</h2>
+  <p>The usual shortcut is to skip history and attach each customer’s current numbers to past examples. The model then trains on orders that hadn’t happened yet. It looks better in testing and does worse in use.</p></div>
+  <div class="big" id="leak"></div>
+</section>
+
+<section>
+  <div class="wide"><h2>The checker names the cause</h2>
+  <p id="faultlead"></p></div>
+  <div><table><thead><tr><th>What was broken</th><th>Wrong answers</th><th>Cause named</th></tr></thead><tbody id="faults"></tbody></table></div>
+  <p class="soft" style="margin-top:16px">Data: <a href="https://archive.ics.uci.edu/dataset/502/online+retail+ii">Online Retail II</a>, Daqing Chen, UCI Machine Learning Repository, CC BY 4.0.</p>
+</section>
+<div id="tip" hidden></div>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

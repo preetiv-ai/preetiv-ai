@@ -311,3 +311,5 @@ h3 { font-size: 1.3rem; letter-spacing: -0.01em; }
   .print-only { display: block; margin-top: 4px; }
 }
 .model h3 { padding-right: 52px; }
+.all-projects { margin-top: 22px; }
+@media print { .all-projects { display: none; } }

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>ML pull request checks</title>
+<meta name="claude:search" content="An explainer and results page for a GitHub Actions pipeline that tests, trains and checks a credit-risk model on every pull request. Pick one of 18 trial pull requests and see which step stopped it, with accuracy, calibration and data checks. Yellow and white with a pipeline diagram at the top. Also called CI/CD for machine learning or a model quality gate.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#f3f5f6);--soft:light-dark(#5a646d,#a9b3bb);--line:light-dark(#d5dadd,#39424a);--slab:#ffd84a;--stop:light-dark(#b3261e,#ff8a80);--fill:light-dark(#eef0f1,#1c2329)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.06;margin:0 0 14px;max-width:20ch;text-wrap:balance}
+h2{font-size:clamp(23px,3vw,31px);line-height:1.15;margin:0 0 10px;text-wrap:balance}p{margin:0 0 14px;max-width:68ch}
+.slab{background:var(--slab);color:#101418}
+.pick{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3vw,44px)}
+label{font-weight:600;display:block;margin-bottom:6px}
+select{display:none;width:100%;min-height:46px;font:inherit;padding:8px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px}
+#list button{display:flex;gap:10px;justify-content:space-between;width:100%;min-height:44px;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:15px;line-height:1.35;text-align:left;cursor:pointer}
+#list button span{flex:none;font-weight:600}#list button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#list button[aria-pressed=true] .no{color:inherit}.no{color:var(--stop)}
+:focus-visible{outline:3px solid #3b7ddd;outline-offset:2px}
+#list h3{font-size:15px;margin:18px 0 4px;color:var(--soft)}#list h3:first-child{margin-top:0}
+#steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0 26px;gap:6px}
+#steps div{padding:14px;background:var(--fill);min-height:104px;font-size:14px;line-height:1.4}
+#steps b{display:block;font-size:17px}#steps .bad{background:var(--stop);color:var(--bg)}#steps .off{opacity:.55}
+.row{display:grid;grid-template-columns:76px minmax(0,1.1fr) minmax(0,1.5fr);gap:4px 14px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.row em{font-style:normal;color:var(--soft);display:block;font-size:14px}.row .no{font-weight:700}
+.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 96px;gap:14px;align-items:center;padding:7px 0}
+.bar i{display:block;height:26px;background:var(--fill)}.bar i u{display:block;height:100%;background:var(--slab)}
+.bar strong{text-align:right;font-variant-numeric:tabular-nums}.bar em{font-style:normal;display:block;color:var(--soft);font-size:14px;line-height:1.3}
+a{color:inherit}ul{padding-left:20px;max-width:70ch}li{margin-bottom:8px}
+@media(max-width:760px){.pick{grid-template-columns:minmax(0,1fr)}#list{display:none}select{display:block}#steps{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:62px minmax(0,1fr)}.row div:last-child{grid-column:2}.bar{grid-template-columns:minmax(0,112px) minmax(0,1fr) 62px;gap:8px;font-size:14px}}
+</style>
+</head>
+<body>
+<header class="band slab"><div class="in">
+<h1>Twelve of 13 bad changes stopped, no good ones</h1>
+<p>Every pull request to this project trains the model again and compares it with the one on main. To see whether that works, 18 trial changes went through the same steps. The model predicts which credit card customers will miss next month's payment.</p>
+</div></header>
+<main>
+<section class="band"><div class="in pick">
+<div><label for="change">Trial pull requests</label><select id="change"></select><div id="list"></div></div>
+<div aria-live="polite"><h2 id="name"></h2><p id="said"></p><div id="steps"></div><div id="checks"></div></div>
+</div></section>
+<section class="band" style="border-top:1px solid var(--line)"><div class="in">
+<h2>It ignores luck and catches losses of about 0.01</h2>
+<p>AUC measures how well the model ranks risky customers above safe ones: 0.5 is guessing, 1 is perfect. Main scores <span id="main"></span>. Retraining on less data makes a model that really is worse. The bars show how many of those the accuracy checks blocked.</p>
+<div id="seeds"></div>
+</div></section>
+<section class="band slab"><div class="in">
+<h2>A pull request can't mark its own work</h2>
+<p>The checks, the limits and the right answers all come from main. A change that lowers a limit is still judged by the old one, and the report says the limit was touched. The new model is trained and scored without ever being given the answers for the 6,057 customers it's judged on.</p>
+</div></section>
+<section class="band"><div class="in">
+<h2>What it doesn't catch</h2>
+<ul>
+<li>Training without anyone under 30 got through. AUC for that group fell by 0.005, under the 0.02 limit for a single group.</li>
+<li>Many small losses can add up, since each is compared only with the version before it. The fixed floor of 0.76 is the backstop.</li>
+<li>Someone could deliberately write code that reads the answers from the data file in the repository. The checks are for mistakes, so a person still has to review the code.</li>
+<li>The customers are from Taiwan in 2005. The model is a practice piece and shouldn't decide anyone's credit.</li>
+</ul>
+<p>Data: <a href="https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients">Default of Credit Card Clients</a>, I-Cheng Yeh, UCI Machine Learning Repository, CC BY 4.0.</p>
+</div></section>
+</main>
+<script src="data.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const all=DATA.changes,word=c=>c.blocked?'Blocked':'Passed';
+const names={test_being_three_months_late_raises_the_risk:'being three months late raises the risk',test_one_customer_scores_the_same_alone_as_in_a_batch:'one customer scores the same alone as in a batch',test_order_of_columns_does_not_matter:'the order of columns doesn’t matter',test_risk_is_a_probability:'risk is between 0 and 1',test_current_data_is_accepted:'the data passes its own checks',test_ordinary_new_rows_are_accepted:'ordinary new rows are accepted',test_noise_is_blocked:'random predictions are blocked'};
+const sets=[['Should pass',all.filter(c=>c.should_pass)],['Should be blocked',all.filter(c=>!c.should_pass)]];
+$('list').innerHTML=sets.map(([t,l])=>`<h3>${t}</h3>`+l.map(c=>`<button data-id="${c.id}">${esc(c.title)}<span class="${c.blocked?'no':''}">${word(c)}</span></button>`).join('')).join('');
+$('change').innerHTML=sets.map(([t,l])=>`<optgroup label="${t}">${l.map(c=>`<option value="${c.id}">${esc(c.title)} (${word(c).toLowerCase()})</option>`).join('')}</optgroup>`).join('');
+const show=id=>{
+  const c=all.find(x=>x.id===id),bad=c.checks.filter(k=>!k.passed),find=n=>c.checks.find(k=>k.name===n);
+  const data=find('Data is sound'),ran=find('Trains and predicts'),tests=c.failed_tests;
+  $('name').textContent=c.title;
+  const n=bad.length+(tests.length?1:0);
+  $('said').textContent=!c.blocked?(c.should_pass?'Passed, as it should. It can be merged.':'Passed, and it should have been blocked. This is the one the pipeline missed.')
+    :tests.length&&!bad.length?'Blocked by the tests alone. The model’s scores looked fine.'
+    :`Blocked by ${n===1?'one check':n+' separate checks'}.`+(id==='balanced'?' Its ranking was as good as main’s, but the risks it gave were far too high.':'');
+  const score=c.checks.filter(k=>k!==data&&k!==ran),fail=score.filter(k=>!k.passed).length;
+  const step=(t,s,k)=>`<div class="${k}"><b>${t}</b>${s}</div>`;
+  $('steps').innerHTML=step('Test',tests.length?`${tests.length} failed`:'All passed',tests.length?'bad':'')
+    +step('Check data',data.passed?'No problems':'Problems found',data.passed?'':'bad')
+    +step('Train',!ran?'Not reached':ran.passed?'Both models trained':'New model crashed',!ran?'off':ran.passed?'':'bad')
+    +step('Compare',!score.length?'Not reached':fail?`${fail} of ${score.length} checks failed`:`All ${score.length} checks passed`,!score.length?'off':fail?'bad':'');
+  const row=(ok,a,b,l)=>`<div class="row"><div class="${ok?'':'no'}">${ok?'Pass':'Fail'}</div><div>${esc(a)}</div><div>${esc(b)}${l?`<em>Limit: ${esc(l)}</em>`:''}</div></div>`;
+  $('checks').innerHTML=tests.map(t=>row(false,'Test',names[t]||t.replace(/^test_/,'').replace(/_/g,' '))).join('')
+    +[...bad,...c.checks.filter(k=>k.passed)].map(k=>row(k.passed,k.name,k.found,k.limit)).join('');
+  $('change').value=id;
+  document.querySelectorAll('#list button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+};
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.id)});
+$('change').addEventListener('change',e=>show(e.target.value));
+$('main').textContent=all.find(c=>c.auc).auc.base.toFixed(3);
+$('seeds').innerHTML=DATA.seeds.map(s=>`<div class="bar"><div>${s.share===1?'Only the random seed changed':`Trained on ${Math.round(s.share*100)}% of the data`}<em>AUC ${s.average_change.toFixed(4).replace('-','−')} on average</em></div><i><u style="width:${100*s.blocked/s.tries}%"></u></i><strong>${s.blocked} of ${s.tries}</strong></div>`).join('');
+show('balanced');
+}
+</script>
+</body>
+</html>

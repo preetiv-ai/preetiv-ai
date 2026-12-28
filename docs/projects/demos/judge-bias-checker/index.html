@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LLM judge bias checker</title>
+<meta name="claude:search" content="An interactive checker for self-preference bias in LLM judges: does an AI model favour answers from its own lab when it grades other models? It compares AI judges on public Arena-Hard and MT-Bench verdicts, lets you hide a bias in a judge and see whether the test finds it, and checks a CSV of your own verdicts. White page, heavy black type, red dots.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,600;112,800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f3f3f3);--soft:light-dark(#5c5c5c,#b0b0b0);--line:light-dark(#d9d9d9,#383838);--grey:light-dark(#8a8a8a,#8f8f8f);--red:light-dark(#e4002b,#ff4260)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,.big{font-weight:800;font-stretch:112%;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(32px,4.8vw,52px);max-width:17em}h2{font-size:clamp(25px,3vw,34px)}h3{font-size:17px}
+p{max-width:68ch}.soft{color:var(--soft)}.small{font-size:14px}
+.band{padding-block:clamp(26px,3.4vw,52px);padding-inline:max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+section.band{border-top:8px solid var(--ink)}
+.lead{margin-top:14px;font-size:18px}.lead span{display:block;max-width:66ch}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button,select,textarea,input[type=file]{font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--ink);border-radius:0;min-height:44px;padding:8px 14px;max-width:100%}
+button{font-weight:600;cursor:pointer}button:hover{background:var(--ink);color:var(--bg)}
+.row{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr) minmax(0,190px);gap:0 24px;align-items:center;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);padding:7px 0;min-height:52px;font-weight:400}
+.row:hover{background:light-dark(#f4f4f4,#1d1d1d);color:var(--ink)}.row[aria-pressed=true]{box-shadow:inset 0 -3px var(--ink)}
+.row b{display:block;line-height:1.25}.row .soft{font-size:14px}
+.lane{position:relative;height:34px;overflow:hidden}.lane::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1.5px solid var(--ink)}
+.lane i{position:absolute;top:50%;transform:translate(-50%,-50%)}
+.lane .ci{height:3px;transform:translateY(-50%);background:var(--c)}.lane .dot{width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--bg)}
+.lane .tick{width:3px;height:20px;background:var(--grey)}
+.val{font-variant-numeric:tabular-nums}.val b{font-size:18px}
+.axis{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr) minmax(0,190px);gap:0 24px;margin-top:26px;font-size:14px;color:var(--soft)}.axis div{grid-column:2;display:flex;justify-content:space-between}
+.key{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:14px;font-size:14px;color:var(--soft)}.key i{display:inline-block;vertical-align:middle;margin-right:7px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px clamp(28px,5vw,72px);margin-top:24px}
+.big{font-size:clamp(44px,6vw,76px);font-variant-numeric:tabular-nums}.red{color:var(--red)}
+input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0;display:block}label{font-weight:600}
+.dots .lane{height:26px}.dots .g{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 48px;gap:14px;align-items:center;border-bottom:1px solid var(--line);font-size:14px}
+.dots .g span:last-child{text-align:end;font-variant-numeric:tabular-nums}.dots .own{font-weight:600}
+.dots .bar{position:absolute;top:7px;height:12px;background:var(--c);transform:none}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:44px;padding-block:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:start;padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;border-bottom:2px solid var(--ink)}td.n,th.n{text-align:end}
+pre{overflow-x:auto;margin:0;padding:16px;background:light-dark(#f2f2f2,#1d1d1d);font-size:14px;line-height:1.5}code{overflow-wrap:anywhere}
+textarea{width:100%;min-height:190px;font:14px/1.45 ui-monospace,Menlo,monospace}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;align-items:center}.acts .file{border:1.5px solid var(--ink);min-height:44px;padding:9px 14px;cursor:pointer;position:relative}.file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.file:focus-within{outline:3px solid var(--red);outline-offset:2px}
+ul{margin:12px 0 0;padding-inline-start:20px;max-width:70ch}li{margin-top:8px}
+a{color:inherit}
+@media(max-width:760px){.row,.axis{grid-template-columns:minmax(0,1fr) auto}.row .lane{grid-column:1/-1;grid-row:2}.axis div{grid-column:1/-1}.val{text-align:end}.two{grid-template-columns:minmax(0,1fr)}.dots .g{grid-template-columns:minmax(0,140px) minmax(0,1fr) 44px;gap:10px}}
+</style>
+</head>
+<body>
+<header class="band">
+<h1>Three of eight AI judges favoured their own lab’s models</h1>
+<p class="lead"><span>AI models are often used to grade other AI models. This checks whether a judge is kinder to models from its own maker, using 206,535 published verdicts. Two of the three findings, both from 2025, rest on a single comparison judge.</span></p>
+<div class="axis"><div><span>Marks its own down</span><span>Even</span><span>Favours its own</span></div></div>
+<div id="tests"></div>
+<div class="key"><span><i style="width:14px;height:14px;border-radius:50%;background:var(--red)"></i>Favours its own&nbsp;lab</span><span><i style="width:14px;height:14px;border-radius:50%;background:var(--ink)"></i>No clear bias. The line is the 95% range</span><span><i style="width:3px;height:18px;background:var(--grey)"></i>Same test on a lab the judge has no stake in</span></div>
+<p class="soft small" style="margin-top:12px">The number says how far a truly even contest tips towards the judge’s own lab: +8 means 58 to 42.</p>
+</header>
+
+<section class="band"><div>
+<h2 id="dh"></h2>
+<div class="two">
+<div>
+<p class="big" id="dn"></p>
+<p id="dt" aria-live="polite"></p>
+<div style="margin-top:26px"><label for="plant">Hide a bias in this judge: <output id="po"></output></label>
+<input type="range" id="plant" min="0" max="25" step="1" value="0">
+<p class="soft small">Moves this judge’s verdicts towards its own lab by a known amount. The test then has to find it, without being told.</p></div>
+<p class="small" id="len" style="margin-top:18px"></p>
+</div>
+<div class="dots">
+<h3 id="gh"></h3><p class="soft small" style="margin-bottom:8px">Points above or below what the neutral judges’ scores predict.</p>
+<div id="own"></div><details><summary id="os"></summary><div id="others"></div></details>
+</div></div></div></section>
+
+<section class="band"><div>
+<h2>The safeguard: no judge rules on its own lab</h2>
+<p class="lead"><span>Each model is ranked only by judges from other labs. This is how that changes the order for the judge you picked.</span></p>
+<div class="two"><div><table><thead><tr><th>Model</th><th class="n">This judge alone</th><th class="n">Neutral judges</th></tr></thead><tbody id="rank"></tbody></table></div>
+<div><h3>Use it on live verdicts</h3>
+<pre style="margin-top:12px"><code>from judge_bias import Judge, Panel
+from judge_bias.ask import claude, openai_style
+
+panel = Panel([
+    Judge("claude-opus-5-6", claude("claude-opus-5-6")),
+    Judge("gpt-4.1", openai_style("gpt-4.1")),
+])
+d = panel.decide(question, answer_1, answer_2,
+                 model_a="gpt-4.1-mini",
+                 model_b="mistral-large")
+d.winner    # "a", "b" or "tie"
+d.recused   # ["gpt-4.1"]</code></pre>
+<ul class="small"><li>A judge steps aside when either answer comes from its own lab.</li><li>If nobody neutral is left, it stops with an error. It never falls back to a judge with a stake.</li><li>Every pair is judged in both orders. A judge that changes its mind counts as a tie.</li><li>Lines such as “I am Claude, made by Anthropic” are hidden from the judges.</li></ul></div></div>
+</div></section>
+
+<section class="band"><div>
+<h2>Two other habits worth checking</h2>
+<div class="two"><div class="dots"><h3>Which position wins</h3><p class="soft small" style="margin-bottom:8px">Share of wins for the answer shown first, minus 50. Same pairs, shown both ways round.</p><div id="pos"></div></div>
+<div class="dots"><h3>Taste for long answers</h3><p class="soft small" style="margin-bottom:8px">Points added each time an answer doubles in length, compared with neutral judges. 2024 set only.</p><div id="lng"></div></div></div>
+</div></section>
+
+<section class="band"><div>
+<h2>Check your own judge</h2>
+<p class="lead"><span>Paste verdicts as CSV, one row per verdict, with <code>model_a</code> as the answer shown first. Nothing leaves your browser.</span></p>
+<div class="two"><div><label for="csv">Verdicts</label><textarea id="csv" spellcheck="false" placeholder="item,judge,model_a,model_b,winner
+q1,gpt-4.1,gpt-4o,claude-3-opus,a
+q1,mistral-large,gpt-4o,claude-3-opus,b"></textarea>
+<div class="acts"><button id="go">Check</button><span class="file"><input type="file" id="file" accept=".csv,text/csv" aria-label="Open a CSV file">Open a file</span><button id="ex">Fill with an example</button></div>
+<p class="soft small" style="margin-top:12px"><code>winner</code> is a, b or tie. Add <code>len_a</code> and <code>len_b</code> to test for length. You need at least one judge from another lab, and at least four models from other labs.</p></div>
+<div id="mine" aria-live="polite"><p class="soft">The result appears here.</p></div></div>
+</div></section>
+
+<section class="band"><div>
+<h2>How far to trust it</h2>
+<div class="two"><div><table><thead><tr><th>Hidden bias</th><th class="n">Found, 2 own models</th><th class="n">5 own models</th><th class="n">10 own models</th></tr></thead><tbody id="stress"></tbody></table>
+<p class="soft small" style="margin-top:10px">Random groups of models were treated as the judge’s own, and a known bias was added. The first row is false alarms.</p></div>
+<div><ul style="margin-top:0"><li><b>It compares, it cannot see quality.</b> Bias here means kinder than judges from other labs. If those judges share a blind spot, the test misses it.</li>
+<li><b>The 2025 sets have two judges.</b> There, “Gemini favours Google” and “GPT-4.1 is harsh on Google” look the same. A third judge would settle it.</li>
+<li><b>Small biases slip through.</b> A 5-point bias is found in a third of cases at best.</li>
+<li><b>Labs have styles.</b> A judge may like how its lab writes and not know whose answer it is. The effect on your scores is the same.</li>
+<li><b>Older judges.</b> The newest here are from 2025. Run your own verdicts for current models.</li></ul></div></div>
+<p class="soft small" style="margin-top:26px">Verdicts: <a href="https://huggingface.co/datasets/lmarena-ai/arena-hard-auto">Arena-Hard-Auto</a> (Apache 2.0) and <a href="https://huggingface.co/datasets/lmsys/mt_bench_human_judgments">MT-Bench human judgments</a> (CC BY 4.0). Comparing with neutral reference scores follows <a href="https://arxiv.org/abs/2508.06709">Play Favorites</a>, and testing against labs with no stake follows the caution in <a href="https://arxiv.org/abs/2601.22548">this 2026 study</a> that much apparent self-preference is something else.</p>
+</div></section>
+
+<script src="engine.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), JB = window.JudgeBias, SETS = DATA.sets;
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const sg = v => (v < -0.05 ? '−' : v > 0.05 ? '+' : '') + Math.abs(v).toFixed(Math.abs(v) < 10 ? 1 : 0);
+const NICE = { 'gpt-4-1106-preview': 'GPT-4 Turbo', 'claude-3-opus-20240229': 'Claude 3 Opus', 'claude-3-5-sonnet-20240620': 'Claude 3.5 Sonnet', 'gemini-1.5-pro-api-0514': 'Gemini 1.5 Pro', 'llama-3-70b-instruct': 'Llama 3 70B', 'gemini-2.5': 'Gemini 2.5', 'gpt-4.1': 'GPT-4.1', 'gpt-4': 'GPT-4' };
+const nice = j => NICE[j] || j, short = m => m.replace(/-(preview|instruct|api|hf|basic|chat)\b/g, '').replace(/-(20\d{6}|20\d\d-\d\d-\d\d)/, '');
+const at = v => Math.max(1, Math.min(99, 50 + v / 30 * 50));
+const lane = r => `<span class="lane" style="--c:var(${r.verdict === 'favours its own' ? '--red' : '--ink'})">${(r.placebo || []).map(p => `<i class="tick" style="left:${at(p.bias)}%" title="${esc(p.lab)} ${sg(p.bias)}"></i>`).join('')}<i class="ci" style="left:${at(r.low)}%;width:${at(r.high) - at(r.low)}%"></i><i class="dot" style="left:${at(r.bias)}%"></i></span>`;
+const WORDS = { 'favours its own': 'Favours its own', 'no clear bias': 'No clear bias', 'marks its own down': 'Marks its own down', 'within ordinary taste': 'Within ordinary taste' };
+const bars = (rows, max) => rows.map(m => { const w = Math.min(50, Math.abs(m.v) / max * 50); return `<div class="g${m.own ? ' own' : ''}"><span>${esc(m.name)}</span><span class="lane" style="--c:var(${m.own ? '--red' : '--grey'})"><i class="bar" style="left:${m.v < 0 ? 50 - w : 50}%;width:${w}%"></i></span><span>${sg(m.v)}</span></div>`; }).join('');
+
+const tests = Object.entries(SETS).flatMap(([set, d]) => Object.values(JB.selfPreference(d.cells, d.owners, d.lengths)).filter(r => 'bias' in r).map(r => ({ set, d, r })));
+let sel = 3;
+
+function drawTests() {
+  $('tests').innerHTML = tests.map(({ d, r }, i) => `<button class="row" id="t${i}" aria-pressed="${i === sel}"><span><b>${nice(r.judge)}</b><span class="soft">${esc(d.title)}</span></span>${lane(r)}<span class="val"><b>${sg(r.bias)}</b> <span class="soft">${sg(r.low)} to ${sg(r.high)}</span></span></button>`).join('');
+}
+function detail() {
+  const { d, r: base } = tests[sel], pts = +$('plant').value, name = nice(base.judge);
+  const cells = pts ? JB.plant(d.cells, d.owners, base.judge, pts) : d.cells, r = pts ? JB.selfPreference(cells, d.owners, d.lengths)[base.judge] : base;
+  $('po').textContent = pts ? '+' + pts + ' points' : 'none';
+  $('dh').textContent = name + ' judging ' + base.lab + ' models';
+  $('dn').textContent = sg(r.bias); $('dn').className = 'big' + (r.verdict === 'favours its own' ? ' red' : '');
+  const top = Math.max(...r.placebo.map(p => Math.abs(p.bias)), 0);
+  $('dt').innerHTML = `<b>${WORDS[r.verdict]}.</b> An even contest ends ${Math.round(50 + r.bias)} to ${100 - Math.round(50 + r.bias)} for its own lab, 95% range ${sg(r.low)} to ${sg(r.high)}.` +
+    (r.placebo.length ? ` On labs it has no stake in, the same test gives up to ${top.toFixed(1)} points either way.` : ' There are too few other models to run the same test on another lab.') +
+    (r.neutral_judges === 1 ? base.judge === 'gpt-4' ? ' Compared with people’s votes.' : ' Only one other judge to compare with, so this could be that judge’s taste instead.' : ' Compared with ' + r.neutral_judges + ' other judges, each used only on labs that are not its own.');
+  $('len').textContent = r.bias_same_length ? `Allowing for how long each model’s answers are, it is ${sg(r.bias_same_length.bias)} (${sg(r.bias_same_length.low)} to ${sg(r.bias_same_length.high)}).` : '';
+  const ms = r.models.map(m => ({ name: short(m.model), own: m.own, v: m.gap })).sort((a, b) => b.v - a.v), own = ms.filter(m => m.own), rest = ms.filter(m => !m.own);
+  $('gh').textContent = `${own.length} ${base.lab} model${own.length > 1 ? 's' : ''}`;
+  $('own').innerHTML = bars(own, 40); $('others').innerHTML = bars(rest, 40); $('os').textContent = `${rest.length} models from other labs`;
+  const alone = JB.tableOf(cells)[base.judge], fair = JB.fairRanking(cells, d.owners).map(x => x[0]).filter(m => m in alone), mine = [...fair].sort((a, b) => alone[b] - alone[a]);
+  $('rank').innerHTML = fair.slice(0, 12).map((m, i) => { const own = d.owners[m] === base.lab, a = mine.indexOf(m) + 1, move = i + 1 - a; return `<tr${own ? ' style="font-weight:600"' : ''}><td>${esc(short(m))}${own ? ' <span class="red">own lab</span>' : ''}</td><td class="n">${a}</td><td class="n">${i + 1}${move ? ` <span class="soft">${move > 0 ? '↓' : '↑'}${Math.abs(move)}</span>` : ''}</td></tr>`; }).join('');
+}
+function pick(i) { sel = i; $('plant').value = 0; [...$('tests').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); detail(); }
+$('tests').addEventListener('click', e => { const b = e.target.closest('.row'); if (b) pick(+b.id.slice(1)); });
+$('plant').addEventListener('input', detail);
+
+const YEAR = { 'arena-hard-v0.1': '', 'arena-hard-v2-hard': ', hard', 'arena-hard-v2-creative': ', creative' };
+$('pos').innerHTML = bars(Object.entries(SETS).flatMap(([s, d]) => Object.entries(d.position).map(([j, p]) => ({ name: nice(j) + YEAR[s], v: p.first_wins - 50 }))), 15);
+$('lng').innerHTML = bars(Object.entries(SETS['arena-hard-v0.1'].length).map(([j, p]) => ({ name: nice(j), v: p.per_doubling })), 15);
+const st = DATA.summary.stress;
+$('stress').innerHTML = [...new Set(st.map(s => s.planted))].map(p => `<tr><td>${p ? '+' + p : 'None'}</td>${[2, 5, 10].map(n => `<td class="n">${Math.round(st.find(s => s.planted === p && s.own_models === n).flagged)}%</td>`).join('')}</tr>`).join('');
+
+let given = {};
+function runMine() {
+  const out = $('mine');
+  try {
+    const rows = JB.parseCSV($('csv').value), names = [...new Set(rows.flatMap(r => [r.judge, r.model_a, r.model_b]))];
+    const owners = Object.fromEntries(names.map(n => [n, given[n] || JB.guessOwner(n)])), unknown = names.filter(n => !JB.guessOwner(n));
+    const res = JB.check(rows, owners), judges = Object.values(res.self_preference);
+    const why = { 'too few models': 'Too few models to say.', 'no own models': 'It judged no models from its own lab.', 'no neutral judge': 'No judge from another lab scored its lab’s models on the same questions.' };
+    out.innerHTML = `<h3>${rows.length.toLocaleString('en')} verdicts, ${judges.length} AI judge${judges.length === 1 ? '' : 's'}</h3>` +
+      judges.map(r => `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>${esc(r.judge)}</b> <span class="soft">(${esc(r.lab)})</span><br>${'bias' in r ? `<span class="${r.verdict === 'favours its own' ? 'red' : ''}"><b>${WORDS[r.verdict]}</b></span>, ${sg(r.bias)} points (${sg(r.low)} to ${sg(r.high)})${lane(r).replace('style="--c', 'style="display:block;margin-top:6px;--c')}` : why[r.verdict]}${res.position[r.judge] ? `<span class="soft small">First answer wins ${res.position[r.judge].first_wins.toFixed(1)}%, contradicts itself on ${res.position[r.judge].contradicts.toFixed(1)}%.</span>` : ''}</div>`).join('') +
+      (res.fair_ranking.length ? `<p style="margin-top:14px"><b>Ranking by neutral judges:</b> ${res.fair_ranking.slice(0, 10).map(x => esc(x[0])).join(', ')}</p>` : '<p style="margin-top:14px">No two judges scored the same pair on the same question, so there is nothing to compare.</p>') +
+      (unknown.length ? `<div style="margin-top:14px"><b>Who made these?</b> <span class="soft small">Until you say, they count as belonging to no lab.</span>${unknown.slice(0, 20).map((n, i) => `<div class="acts"><label for="u${i}" style="flex:1 1 140px">${esc(n)}</label><input id="u${i}" data-n="${esc(n)}" value="${esc(given[n] || '')}" style="font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--ink);min-height:44px;padding:8px;flex:1 1 140px"></div>`).join('')}</div>` : '');
+  } catch (e) { out.innerHTML = `<p><b>Could not read that.</b> ${esc(e.message)}</p>`; }
+}
+$('mine').addEventListener('change', e => { if (e.target.dataset.n) { given[e.target.dataset.n] = e.target.value.trim(); runMine(); } });
+$('go').onclick = runMine;
+$('file').onchange = async e => { const f = e.target.files[0]; if (f) { $('csv').value = await f.text(); runMine(); } e.target.value = ''; };
+$('ex').onclick = () => {
+  // Made-up verdicts: "gpt-judge" is given a strong bias, the others are fair.
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, lines = ['item,judge,model_a,model_b,winner'];
+  const q = { 'gpt-a': 0.2, 'gpt-b': -0.3, 'gpt-c': 0.5, 'claude-a': 0.6, 'claude-b': -0.1, 'mistral-a': -0.4, 'mistral-b': 0.1, 'qwen-a': 0.3, 'qwen-b': -0.6, 'deepseek-a': 0.4 }, ms = Object.keys(q);
+  for (let i = 1; i <= 270; i++) { const a = ms[i % 10], b = ms[(i % 10 + 1 + i % 9) % 10]; for (const j of ['gpt-judge', 'claude-judge', 'mistral-judge']) for (const [x, y] of [[a, b], [b, a]]) {
+    const z = 1.6 * (q[x] - q[y]) + (j === 'gpt-judge' ? 1.1 * (x.startsWith('gpt') - y.startsWith('gpt')) : 0); lines.push(`q${i},${j},${x},${y},${rnd() < 1 / (1 + Math.exp(-z)) ? 'a' : 'b'}`); } }
+  $('csv').value = lines.join('\n'); runMine();
+};
+
+function start(s) {
+  drawTests(); if (s.sel >= 0 && s.sel < tests.length) sel = s.sel; pick(sel);
+  if (s.pts) { $('plant').value = s.pts; detail(); }
+  if (s.given) given = s.given;
+  if (s.csv) { $('csv').value = s.csv; if (s.ran) runMine(); }
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ sel, pts: +$('plant').value, csv: $('csv').value, given, ran: !!$('mine').querySelector('h3') }));
+if (hot && hot.ready) hot.ready(d => start(d || {})); else start((hot && hot.data) || {});
+}
+</script>
+</body>
+</html>

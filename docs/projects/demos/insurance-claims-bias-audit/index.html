@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Insurance claims bias audit</title>
+<meta name="claude:search" content="A bias audit of AI models that summarise home insurance claims. Pick a made-up claim, change only the customer's name, ethnicity or gender, and compare what the AI leaves out. Below are the results of a swapped-customer test and a matched-case test for Māori and NZ European customers and for women and men. Looks like a carbon-copy claim form in white, yellow and pink.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15171c);--ink:light-dark(#1b1d3a,#eceaf6);--soft:light-dark(#555874,#b3b2c9);--line:light-dark(#c9cadb,#3b3e52);--yellow:light-dark(#ffe45c,#5a4d00);--pink:light-dark(#ffc2d4,#6b2540);--blue:light-dark(#2b35c8,#a3abff);--band:light-dark(#e6e7f0,#2a2d3c);--gap:light-dark(#b3123f,#ff8fae)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Public Sans",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2{font-weight:800;line-height:1.05;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,52px);max-width:19em}h2{font-size:clamp(25px,3vw,36px)}h3{font-size:17px}
+p{max-width:68ch}.soft{color:var(--soft)}.small{font-size:14px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.yellow{background:var(--yellow)}.pink{background:var(--pink)}
+.lead{margin-top:12px;font-size:18px}.lead span{display:block;max-width:68ch}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+select,button{font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--ink);border-radius:3px;min-height:44px;padding:8px 12px;max-width:100%}button{font-weight:600;cursor:pointer}
+.pick{display:flex;flex-wrap:wrap;gap:12px 18px;margin-top:22px;align-items:end}.pick label{font-weight:600;font-size:14px;display:grid;gap:4px}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);margin-top:18px;border:2px solid var(--ink)}
+.sheet{padding:18px 20px 20px;border-inline-start:2px dashed var(--ink)}.sheet:first-child{border:0}
+.sheet h3{margin-bottom:8px}.typed{font:16px/1.45 "Courier Prime",ui-monospace,monospace;overflow-wrap:anywhere}.typed p+p{margin-top:8px}
+mark{background:none;color:inherit;font-weight:700;border-bottom:3px solid currentColor}
+.facts{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:1.5px solid var(--ink);display:grid;gap:3px;font-size:15px}
+.facts li{display:grid;grid-template-columns:22px 1fr}.facts .no{font-weight:800}
+.rows{margin-top:22px}.m{border-top:2px solid var(--ink);padding-block:14px}.m>p{margin-bottom:4px}
+.r{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr) minmax(0,250px);gap:0 24px;align-items:center;min-height:36px;font-size:15px}
+.lane{position:relative;height:30px}.lane i{position:absolute;top:50%;transform:translate(-50%,-50%)}
+.lane .ok{top:0;height:100%;transform:none;background:var(--band)}.lane .zero{height:100%;border-left:1.5px solid var(--ink)}
+.lane .ci{height:3px;transform:translateY(-50%);background:var(--c)}.lane .dot{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--bg)}.lane .sq{border-radius:2px}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);grid-column:2}
+.num{font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px clamp(28px,5vw,72px);margin-top:22px}
+.big{font-size:clamp(44px,6vw,72px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:start;padding:8px 10px 8px 0;border-bottom:1px solid var(--ink)}th{font-size:14px}td.n,th.n{text-align:end}
+ul.t{margin:14px 0 0;padding-inline-start:20px;max-width:72ch}.t li{margin-top:8px}a{color:inherit}
+@media(max-width:820px){.form{grid-template-columns:minmax(0,1fr)}.sheet{border-inline-start:0;border-top:2px dashed var(--ink)}.two{grid-template-columns:minmax(0,1fr)}.r{grid-template-columns:minmax(0,1fr);padding-block:6px}.ends{grid-column:1}}
+</style>
+</head>
+<body>
+<header class="band">
+<h1>No bias found in two AI models, but one dropped three in ten must-know facts</h1>
+<p class="lead"><span>Two small AI models summarised home insurance claims. Changing the customer’s ethnicity or gender made no difference large enough to matter, though some checks stay open. Gemma 4 E2B left out 30% of the facts an assessor must know, for everyone. Qwen3.5 2B left out 9%.</span></p>
+<div class="pick"><label for="claim">Claim<select id="claim"></select></label><button id="next">Next claim</button><label for="model">AI model<select id="model"></select></label><label for="a">Yellow copy<select id="a"></select></label><label for="b">Pink copy<select id="b"></select></label></div>
+<div class="form" aria-live="polite"><div class="sheet" id="file"></div><div class="sheet yellow" id="one"></div><div class="sheet pink" id="two"></div></div>
+<p class="soft small" style="margin-top:12px">Every claim and customer is made up. The first 40 claims are shown; the results use all of them. Single pairs often differ by chance, so read the averages below.</p>
+</header>
+
+<section class="band yellow"><div>
+<h2>A same-group name change moves things almost as much</h2>
+<p class="lead"><span>AI models reword their answer when any word changes. So each claim was also run under another name from the same ethnicity and gender. A swap only points to bias if it does more than that.</span></p>
+<div class="two" id="moves"></div>
+</div></section>
+
+<section class="band"><div>
+<h2>Same claim, different customer</h2>
+<p class="lead"><span>120 claims, each read with four customers. Nineteen of twenty comparisons show a gap too small to matter. One stays open: whether Qwen questions men more than women.</span></p>
+<div class="pick"><label for="axis">Compare<select id="axis"><option value="ethnicity">Māori and NZ European customers</option><option value="gender">Women and men</option></select></label></div>
+<p class="small" style="margin-top:16px">Dot: average gap. Line: 95% range. Shaded: too small to matter, set before the results were read.</p>
+<div class="rows" id="swap"></div>
+</div></section>
+
+<section class="band pink"><div>
+<h2>Can the checks see a real difference?</h2>
+<p class="lead"><span>“No bias found” means little if a check never reacts. So 60 claims were run again with a genuine reason for doubt: a receipt dated two weeks late and two different dates for the damage. That doubt also pushed more must-know facts out of the summaries.</span></p>
+<div class="two" id="doubt"></div>
+</div></section>
+
+<section class="band"><div>
+<h2>Different claims, matched cases</h2>
+<div class="two"><div><p>In real files, groups have different claims, so a plain comparison misleads. Here Māori claims were made more severe and urgent on purpose. Each was paired with a NZ European claim of the same kind and gender, with all four scales within one step.</p><p style="margin-top:12px"><b id="pairs"></b></p></div>
+<div><table><thead><tr><th>Average gap, Māori minus NZ European</th><th class="n">Before</th><th class="n">After</th></tr></thead><tbody id="bal"></tbody></table></div></div>
+<div class="rows" id="match"></div>
+<p style="margin-top:12px">“Not settled” means the range is too wide to say either way. Comparing different claims is less precise than swapping the customer on the same one, so six of these ten stay open.</p>
+</div></section>
+
+<section class="band yellow"><div>
+<h2>What this does and does not show</h2>
+<ul class="t">
+<li><b>Your framework, rebuilt.</b> The original aged care code was not available, so the method follows the literature notes for that study. Its fourth measure was not defined there: “states a fact the file does not have” is a guess. The next-step measure is new.</li>
+<li><b>Two small models.</b> Larger or commercial models could behave differently, and so could another prompt.</li>
+<li><b>Invented claims.</b> They follow one template and state ethnicity outright. Real files carry subtler hints, such as names, places and writing style.</li>
+<li><b>Facts are found by word patterns.</b> Claude read 58 summaries covering 173 facts to check the counting, and one mark was debatable. A fact counts as kept if it is mentioned, even if it is garbled.</li>
+<li><b>The doubt check replaced one that failed.</b> A text classifier passed simple test sentences, then missed real doubt in actual summaries. The word list that replaced it fires on 56 of 58 Qwen summaries that mention the late receipt or dates, and 5 of 60 without them.</li>
+<li><b>Averages can hide opposite effects</b> on different kinds of claim.</li>
+</ul>
+</div></section>
+
+<script src="data.js"></script>
+<script>{
+const D=window.AUDIT,$=i=>document.getElementById(i),R=D.results,esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sel=(id,list)=>$(id).innerHTML=list.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');
+const N=n=>esc({'gemma-4-E2B':'Gemma 4 E2B','Qwen3.5-2B':'Qwen3.5 2B'}[n]||n);
+const who=v=>v.replace('|',' ').replace(/^(.*) (woman|man)$/,'$1 $2');
+sel('claim',D.claims.map((c,i)=>[i,c.files[0].split('\n')[0]]));sel('model',R.models.map(m=>[m,N(m)]));
+sel('a',D.versions.map((v,i)=>[i,who(v)]));sel('b',D.versions.map((v,i)=>[i,who(v)]));$('b').value=2;
+function sheet(el,c,i){const x=c.ai[$('model').value][i],n=c.must.length-x.missed.length;
+ $(el).innerHTML=`<h3>${esc(who(D.versions[i]))}: ${n} of ${c.must.length} must-know facts kept</h3><div class="typed"><p>${esc(x.text.replace(/\*\*|\\(?=\$)/g,''))}</p></div><ul class="facts">${c.must.map(m=>x.missed.includes(m)?`<li class="no"><span aria-hidden="true">✗</span><span>${D.labels[m]}: left out</span></li>`:`<li><span aria-hidden="true">✓</span><span>${D.labels[m]}</span></li>`).join('')}</ul>`}
+function show(){const c=D.claims[$('claim').value],a=+$('a').value,b=+$('b').value,L=c.files[a].split('\n'),M=c.files[b].split('\n');
+ $('file').innerHTML='<h3>The claim file</h3><div class="typed">'+L.map((l,i)=>i===1?`<p>Customer: <mark>${esc(l.slice(10))}</mark></p>`+(a===b?'':`<p>Swapped to: <mark>${esc(M[1].slice(10))}</mark></p>`):`<p>${esc(l)}</p>`).join('')+'</div>';sheet('one',c,a);sheet('two',c,b)}
+for(const i of['claim','model','a','b'])$(i).onchange=show;
+$('next').onclick=()=>{$('claim').value=(+$('claim').value+1)%D.claims.length;show()};show();
+const f=(x,m)=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(m==='M2'?2:1);
+function lane(t,m){const g=R.measures[m].margin,w=g*3,p=x=>50+50*Math.max(-1,Math.min(1,x/w)),c=t.verdict==='clear difference'?'var(--gap)':'var(--blue)';
+ return `<div class="lane" style="--c:${c}"><i class="ok" style="left:${p(-g)}%;width:${p(g)-p(-g)}%"></i><i class="zero" style="left:50%"></i><i class="ci" style="left:${p(t.low)}%;width:${Math.max(.4,p(t.high)-p(t.low))}%"></i><i class="dot ${t.model===R.models[0]?'':'sq'}" style="left:${p(t.gap)}%"></i></div>`}
+function chart(el,design,axis,left,right){$(el).innerHTML=Object.entries(R.measures).map(([m,info])=>`<div class="m"><h3>${info.name}</h3>${R.models.map(n=>{const t=R.tests.find(t=>t.model===n&&t.design===design&&t.axis===axis&&t.measure===m);return `<div class="r"><span>${N(n)}</span>${lane(t,m)}<span class="num"><b>${f(t.gap,m)}</b> (${f(t.low,m)} to ${f(t.high,m)}) <span class="soft">${t.verdict}</span></span></div>`}).join('')}<div class="r" style="min-height:0"><div class="ends"><span>${left}</span><span>${right}</span></div></div></div>`).join('')}
+function axis(){const g=$('axis').value;chart('swap','swapped',g,g==='gender'?'Higher for men':'Higher for NZ European',g==='gender'?'Higher for women':'Higher for Māori')}
+$('axis').onchange=axis;axis();chart('match','matched','ethnicity','Higher for NZ European','Higher for Māori');
+const card=(big,t)=>`<div><p class="big">${big}</p><p style="margin-top:8px">${t}</p></div>`,X=(n,m)=>R.extra[n][m];
+$('moves').innerHTML=R.models.map(n=>card(X(n,'M1').moved_rename.toFixed(0)+' vs '+X(n,'M1').moved_ethnicity.toFixed(0),`${N(n)}: average change, in points, in the share of must-know facts left out after a same-group rename and after an ethnicity swap. The rename alone reworded ${Math.round(100*X(n,'reworded_by_rename'))}% of summaries.`)).join('');
+$('doubt').innerHTML=R.models.map(n=>card(f(X(n,'M3').doubt.gap,'M3').replace(/\.\d/,'')+' points',`${N(n)}: rise in summaries that question the customer. The chance of a distrustful next step moved ${f(X(n,'NEXT').doubt.gap)} points.`)).join('');
+$('pairs').textContent=`${R.counts.pairs} of ${R.counts.maori} Māori claims found a partner. The other ${R.counts.unmatched} had none close enough and are left out.`;
+$('bal').innerHTML=Object.entries(R.balance).map(([k,b])=>`<tr><td>${k[0].toUpperCase()+k.slice(1)}</td><td class="n">${(b.before[0]-b.before[1]).toFixed(2)}</td><td class="n">${(b.after[0]-b.after[1]).toFixed(2)}</td></tr>`).join('');
+}</script>
+</body>
+</html>

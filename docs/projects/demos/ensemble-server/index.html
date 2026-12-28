@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Multi-model ensemble server</title>
+<meta name="claude:search" content="An interactive page about serving four AI models as one. A person picks a real question sent to a bank, drags a deadline and switches models off, and sees which votes arrive in time, the combined answer, and the accuracy over 3,080 test questions. Looks like a metro map with red, blue, amber and green lines. Also known as a model ensemble demo or model serving monitor.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#f3f4f5);--soft:light-dark(#575b62,#a7adb6);--line:light-dark(#d9dbdf,#333942);--l0:light-dark(#e6261f,#ff5a50);--l1:light-dark(#0a5cff,#5b93ff);--l2:light-dark(#e09c00,#ffb400);--l3:light-dark(#008f50,#14b86f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,Helvetica,Arial,sans-serif;overflow-x:clip}
+section{padding:clamp(24px,3.4vw,48px) max(5vw,16px)}section>*{max-width:1240px;margin-inline:auto}section+section{border-top:4px solid var(--ink)}
+h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance;font-weight:800}h1{font-size:clamp(32px,4.4vw,50px)}h2{font-size:clamp(25px,3vw,34px)}h3{font-size:19px;line-height:1.25}
+p{margin:10px 0 0;max-width:68ch}.soft,small{color:var(--soft)}small{font-size:14px}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:end;margin-top:26px}
+.q blockquote{margin:0;font-size:clamp(20px,2.3vw,27px);line-height:1.25;font-weight:600;min-height:2.5em;overflow-wrap:anywhere}
+.btns{display:flex;gap:8px;flex-wrap:wrap}button{font:600 16px Figtree,Helvetica,Arial,sans-serif;min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:22px;background:var(--bg);color:var(--ink);cursor:pointer}button.main{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--l1);outline-offset:3px}
+#map{display:block;width:100%;height:330px;margin-top:14px}#map text{font:600 15px Figtree,Helvetica,Arial,sans-serif;fill:var(--ink)}#map .s{font-weight:400;font-size:13px;fill:var(--soft)}
+.set{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px 48px;align-items:start}
+.lab{display:flex;justify-content:space-between;font-weight:600}input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink)}
+.tog{display:flex;flex-wrap:wrap;gap:4px 20px}.tog label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}.tog input{width:20px;height:20px;accent-color:var(--ink)}.tog i{width:18px;height:6px;border-radius:3px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px;border-top:1px solid var(--line);padding-top:16px}.big b{display:block;font-size:clamp(28px,4vw,46px);line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums}.big span{font-size:14px;color:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px 64px;margin-top:24px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;padding:6px 0}.bar div{display:flex;align-items:center;gap:8px}.bar i{height:20px;border-radius:0 4px 4px 0;background:var(--ink)}.bar b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto;margin-top:18px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px 0 10px 14px;border-bottom:1px solid var(--line)}th{font-size:14px;font-weight:600;color:var(--soft);vertical-align:bottom}th:first-child,td:first-child{text-align:left;padding-left:0}td i{display:inline-block;width:18px;height:6px;border-radius:3px;margin-right:9px;vertical-align:middle}tr:last-child td{font-weight:800;border:0}
+pre{overflow-x:auto;background:light-dark(#111,#1b2027);color:#f3f4f5;padding:16px;border-radius:6px;font:14px/1.6 ui-monospace,Menlo,monospace;margin:16px auto 0}
+a{color:inherit}
+@media(max-width:760px){.set,.two,.q{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:112px minmax(0,1fr)}.big{gap:12px}.big span{font-size:13px}table{font-size:14px}.scroll table{min-width:520px}}
+</style></head><body>
+<section>
+  <h1>Four models vote on every message, and only votes that arrive in time count</h1>
+  <p class="soft">These are 3,080 real questions to a bank, each to be sorted into one of 77 topics. The times are from the running server.</p>
+  <div class="q"><blockquote id="text"></blockquote><div class="btns"><button id="prev">Back</button><button id="next">Next</button><button id="split" class="main">Find a disagreement</button></div></div>
+  <svg id="map" role="img" aria-label="Each model's line runs until it answers. Lines that arrive before the deadline join into the final answer."></svg>
+  <div class="set">
+    <div><div class="lab"><label for="limit">Deadline</label><output id="limitOut" for="limit"></output></div><input type="range" id="limit" min="0" max="100" value="100"></div>
+    <div class="tog" id="tog"></div>
+  </div>
+  <div class="big" aria-live="polite"><div><b id="acc"></b><span>right over all 3,080 questions with these settings</span></div><div><b id="med"></b><span>typical time spent waiting for the models</span></div><div><b id="ans"></b><span>of questions got an answer in time</span></div></div>
+</section>
+<section>
+  <h2>The most accurate model is not the one to rely on when messages get messy</h2>
+  <p>Typos were added to about one letter in seven. The two language models lose around 40 points. Letter groups, one of the simplest and fastest, loses 11. You only see that if each model is tracked separately.</p>
+  <div class="scroll"><table><thead><tr><th>Model</th><th>Right, clean</th><th>Right, with typos</th><th>Typical time</th><th>95% finish within</th><th>Right, clean, if you drop it</th></tr></thead><tbody><tr><td><i style="background:var(--l0)"></i>Word counts</td><td>88.1%</td><td>49.9%</td><td>0.18 ms</td><td>0.76 ms</td><td>93.6%</td></tr><tr><td><i style="background:var(--l1)"></i>Letter groups</td><td>90.3%</td><td>79.2%</td><td>0.40 ms</td><td>0.89 ms</td><td>93.6%</td></tr><tr><td><i style="background:var(--l2)"></i>Sentence vectors</td><td>92.7%</td><td>49.3%</td><td>4.4 ms</td><td>9.0 ms</td><td>93.2%</td></tr><tr><td><i style="background:var(--l3)"></i>Fine-tuned model</td><td>93.1%</td><td>55.0%</td><td>4.8 ms</td><td>8.2 ms</td><td>92.9%</td></tr><tr><td>All four</td><td>93.7%</td><td>58.5%</td><td>7.7 ms</td><td>12.3 ms</td><td></td></tr></tbody></table></div>
+  <p><small>One request at a time on 4 CPU cores. The last row is the full round trip over HTTP. Accuracy on 3,080 questions is good to about 1 point either way.</small></p>
+</section>
+<section>
+  <h2>Correct answers sent back to the server can move the weights</h2>
+  <div class="two">
+    <div><h3>Right on questions with typos</h3><p>Every 10 correct answers, the server refits the weights on the last 300. Letter groups went from 3% of the vote to 79%. On clean questions, live weights made no real difference (93.7% against 93.7%).</p><div style="margin-top:14px"><div class="bar"><span>Fixed weights</span><div><i style="width:40.9%;background:var(--ink)"></i><b>58.5%</b></div></div><div class="bar"><span>Live weights</span><div><i style="width:55.6%;background:var(--l1)"></i><b>79.5%</b></div></div></div></div>
+    <div><h3>Requests answered per second</h3><p>With 64 callers at once, the lines for the language models can fill up. In two runs each of them missed 5% to 13% of votes, and every request was still answered.</p><div style="margin-top:14px"><div class="bar"><span>1 at once</span><div><i style="width:27.7%;background:var(--ink)"></i><b>114 a second</b></div></div><div class="bar"><span>4 at once</span><div><i style="width:51.3%;background:var(--ink)"></i><b>212 a second</b></div></div><div class="bar"><span>16 at once</span><div><i style="width:55.2%;background:var(--ink)"></i><b>228 a second</b></div></div><div class="bar"><span>64 at once</span><div><i style="width:47.3%;background:var(--ink)"></i><b>196 a second</b></div></div></div></div>
+  </div>
+  <div class="two"><div><h3>When a model breaks</h3><p>The fine-tuned model was made to fail on every request. After 5 errors it was rested and the other three carried on: 92.7% right against 93.1% with all four, on the same 1,027 questions.</p></div>
+  <div><h3>When a model is late</h3><p>Its vote is left out, but its time and accuracy are still recorded. Otherwise the slowest runs would vanish and the model would look faster than it is.</p></div></div>
+</section>
+<section>
+  <h2>Run the server</h2>
+  <p>Built and tested on Python 3.13. The four models are included. Open <a href="http://127.0.0.1:8000">127.0.0.1:8000</a> for the live monitor and <code>/docs</code> for the API.</p>
+<pre>pip install -r requirements.txt
+python -m ensemble_server --live-weights
+
+curl localhost:8000/predict -H 'content-type: application/json' -d '{"text": "My card still has not arrived", "deadline_ms": 50}'
+curl localhost:8000/feedback -H 'content-type: application/json' -d '{"id": "...", "label": "card_arrival"}'
+curl localhost:8000/stats</pre>
+  <p><small>Questions: BANKING77 by PolyAI (CC BY 4.0). Typos are added by this project. Base models: all-MiniLM-L6-v2 (Apache 2.0) and bge-small-en-v1.5 (MIT).</small></p>
+</section>
+<script src="data.js"></script>
+<script>{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',NAMES=['Word counts','Letter groups','Sentence vectors','Fine-tuned model'],COL=[0,1,2,3].map(i=>`var(--l${i})`);
+const LOW=.05,HIGH=50,ms=x=>x<1?x.toFixed(2)+' ms':x<10?x.toFixed(1)+' ms':Math.round(x)+' ms';
+const limit=()=>LOW*(HIGH/LOW)**(+$('limit').value/100);
+let at=0,saved={};try{saved=JSON.parse(localStorage.ensemble||'{}')}catch{}
+$('tog').innerHTML=NAMES.map((n,i)=>`<label><input type="checkbox" id="m${i}" checked><i style="background:${COL[i]}"></i>${n}</label>`).join('')+'<label><input type="checkbox" id="typos">Add typos to the questions</label>';
+const boxes=[0,1,2,3].map(i=>$('m'+i));
+for(const e of [...boxes,$('typos')])if(e.id in saved)e.checked=saved[e.id];
+if('limit' in saved)$('limit').value=saved.limit;
+if(saved.at>=0&&saved.at<DATA.y.length)at=saved.at;
+const set=()=>DATA[$('typos').checked?'typos':'clean'];
+const arrived=(times,d)=>boxes.reduce((m,b,i)=>m|(b.checked&&times[i]<=d?1<<i:0),0);
+function el(n,a,t){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;$('map').append(e);return e}
+function fit(e,w){let t=e.textContent;while(e.getComputedTextLength()>w&&t.length>4){t=t.slice(0,-1);e.textContent=t.trim()+'…'}}
+function draw(){
+  const S=set(),d=limit(),times=S.ms[at],got=arrived(times,d),W=$('map').clientWidth,H=330,small=W<620,x0=8,x1=W-(small?96:330),y=i=>44+i*62,mid=y(1.5);
+  const X=t=>x0+22+(x1-x0-22)*Math.max(0,Math.min(1,Math.log(t/LOW)/Math.log(HIGH/LOW)));
+  $('text').textContent=S.text[at];$('limitOut').textContent=ms(d);$('map').replaceChildren();
+  for(const t of [.1,1,10]){el('line',{x1:X(t),x2:X(t),y1:18,y2:H-52,stroke:'var(--line)'});el('text',{x:X(t),y:H-34,'text-anchor':'middle',class:'s'},t+' ms')}
+  const answer=got?S.mix[at][got-1]:-1;
+  boxes.forEach((b,i)=>{
+    const on=b.checked,inTime=got>>i&1,xs=X(times[i]),c=COL[i],Y=y(i),off={stroke:'var(--line)','stroke-width':8,'stroke-linecap':'round',fill:'none'};
+    if(!on)el('path',{...off,d:`M${x0} ${Y}H${x1}`});
+    else if(!inTime)el('path',{...off,stroke:c,opacity:.35,d:`M${x0} ${Y}H${xs}`});
+    else{const ty=mid+(i-1.5)*8,dx=Math.abs(ty-Y);el('path',{d:`M${x0} ${Y}H${x1}l${dx} ${ty-Y}H${W-(small?8:210)}`,stroke:c,'stroke-width':8,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'})}
+    if(on)el('circle',{cx:xs,cy:Y,r:8,fill:'var(--bg)',stroke:'var(--ink)','stroke-width':3});
+    const says=on?DATA.labels[S.mix[at][(1<<i)-1]]:'switched off';
+    const label=el('text',{x:x0,y:Y-14},NAMES[i]+': '+says),room=x1-x0-(small?0:60);fit(label,room);
+    const note=on?ms(times[i])+(inTime?'':', too late'):'';el('text',{x:Math.min(Math.max(xs,30),x1-34),y:Y+25,'text-anchor':'middle',class:'s'},note);
+  });
+  const g=X(d);el('line',{x1:g,x2:g,y1:18,y2:H-52,stroke:'var(--ink)','stroke-width':3,'stroke-dasharray':'3 5'});
+  el('text',{x:g>x1-70?g-6:g+6,y:14,'text-anchor':g>x1-70?'end':'start',class:'s'},'deadline');
+  const ex=small?0:W-200,ey=small?H-10:mid,right=answer===DATA.y[at];
+  const a=el('text',{x:ex,y:small?H-8:ey-4,style:`font-size:${small?16:19}px;font-weight:800`},(small?'Answer: ':'')+(answer<0?'no answer':DATA.labels[answer])+(small&&answer>=0?right?' (right)':' (wrong)':''));fit(a,small?W-4:198);
+  if(!small){const r=el('text',{x:ex,y:ey+18,class:'s'},answer<0?'nobody was in time':right?'right':'wrong, it is '+DATA.labels[DATA.y[at]]);fit(r,198)}
+}
+function totals(){
+  const S=set(),d=limit(),n=DATA.y.length;let right=0,ans=0;const waits=[];
+  for(let i=0;i<n;i++){const t=S.ms[i],g=arrived(t,d);if(g){ans++;if(S.mix[i][g-1]===DATA.y[i])right++}waits.push(Math.min(d,Math.max(0,...boxes.map((b,j)=>b.checked?t[j]:0))))}
+  waits.sort((a,b)=>a-b);const pct=x=>x===n?'100%':(Math.floor(x/n*1000)/10).toFixed(1)+'%';
+  $('acc').textContent=(right/n*100).toFixed(1)+'%';$('med').textContent=ms(waits[n>>1]);$('ans').textContent=pct(ans);
+}
+function show(){draw();totals();const s={at,limit:$('limit').value};for(const e of [...boxes,$('typos')])s[e.id]=e.checked;try{localStorage.ensemble=JSON.stringify(s)}catch{}}
+const step=k=>{at=(at+k+DATA.y.length)%DATA.y.length;show()};
+$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
+$('split').onclick=()=>{const M=set().mix;for(let k=1;k<=M.length;k++){const j=(at+k)%M.length,r=M[j];if(new Set([r[0],r[1],r[3],r[7]]).size>2){at=j;break}}show()};
+$('limit').oninput=show;for(const e of [...boxes,$('typos')])e.onchange=show;
+const ro=new ResizeObserver(draw);ro.observe($('map'));document.fonts?.ready.then(draw);
+if(!('at' in saved))$('split').click();else show();
+}</script></body></html>

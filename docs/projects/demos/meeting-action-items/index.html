@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meeting action items</title>
+<meta name="claude:search" content="A tool that reads a meeting transcript and lists the action items with an owner and a due date, each linked to the words that were said. A person picks a sample meeting or pastes their own, corrects the list, and copies it as CSV or a checklist. It also shows its measured accuracy. White page with blue, red and amber blocks. Also known as a meeting notes or to-do extractor.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0c0e12,#eef0f4);--soft:light-dark(#555c68,#a9b1be);--line:light-dark(#d3d7de,#343b47);--blue:light-dark(#0a4be0,#86aaff);--on:light-dark(#fff,#0e1116);--said:light-dark(#dfe8ff,#1b2d5c);--hot:light-dark(#ffd766,#7a5600);--red:light-dark(#c91a14,#ff8f88)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header,main,section{padding:28px max(4vw,16px);max-width:1320px;margin:auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 10px;font-weight:800}h2{font-size:23px;line-height:1.2;margin:0 0 12px;font-weight:800}h3{font-size:17px;margin:24px 0 6px}
+p{max-width:68ch;margin:0 0 12px}.soft{color:var(--soft);font-size:14px}a{color:var(--blue)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,select,textarea,input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 13px;min-height:44px;max-width:100%}
+button{cursor:pointer}button.go,button[aria-pressed=true]{background:var(--blue);color:var(--on);border-color:var(--blue);font-weight:600}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#paste{margin-top:16px}textarea{width:100%;min-height:220px;margin-bottom:10px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;padding-top:0;align-items:start}
+#doc{max-height:80vh;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:18px 20px;position:relative}
+#doc p{margin:0 0 12px;max-width:none}#doc b{display:block;font-size:14px}#doc b span{color:var(--soft);font-weight:400;margin-left:6px}
+mark{background:var(--said);color:inherit;border-radius:3px;padding:1px 2px}mark.hit{background:var(--hot)}
+#list{list-style:none;margin:0;padding:0}
+#list li{border-top:2px solid var(--ink);padding:12px 0 16px}
+#list textarea{min-height:44px;margin:0;border-color:transparent;padding:6px 8px;margin-left:-8px;font-weight:600;font-size:17px;line-height:1.35;resize:none;overflow:hidden;width:calc(100% + 8px);display:block}
+#list textarea:hover,#list textarea:focus{border-color:var(--line)}
+.meta{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;margin:6px 0 8px}
+.meta label{font-size:14px;color:var(--soft)}.meta input{display:block;width:100%;margin-top:2px;color:var(--ink)}
+.none{border-color:var(--red)!important}
+.quote{display:block;width:100%;text-align:left;border:0;background:var(--said);padding:8px 12px;font-size:15px;min-height:0;line-height:1.45}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}.foot button,#maybe button.add{min-height:44px;padding:4px 12px;font-size:14px}
+#maybe{border:1px dashed var(--soft);border-radius:8px;padding:16px;margin:22px 0}#maybe ul{list-style:none;margin:0;padding:0}#maybe li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+section{border-top:1px solid var(--line)}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:36px}
+.r{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;gap:2px 10px;margin-bottom:12px;font-size:15px}.r b{text-align:right}.r i{grid-column:1/-1;height:12px;background:var(--said);border-radius:2px}.r i::before{content:"";display:block;height:100%;width:var(--w);background:var(--blue);border-radius:2px}
+@media(min-width:761px){main>div:first-child{position:sticky;top:12px}}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);gap:26px}#right{order:-1}#doc{max-height:60vh}}
+</style></head><body>
+<header>
+<h1>Meeting action items</h1>
+<p>Turns a meeting transcript into a list of who promised to do what, and by when. Every item links to the words that were said. Text you paste stays in your browser.</p>
+<p>Only have a recording? <a href="speech/index.html">Start from audio</a> and get the notes from that.</p>
+<div class="bar"><label for="sample">Meeting</label><select id="sample"></select><button id="own" type="button" aria-expanded="false" aria-controls="paste">Paste your own</button></div>
+<div id="paste" hidden>
+<p><label for="text">Transcript. Zoom, Teams and Otter exports work, and so does plain "Name: what they said".</label></p>
+<textarea id="text" spellcheck="false" placeholder="Priya: I'll send the budget by Friday."></textarea>
+<div class="bar"><label>Meeting date <input type="date" id="date"></label><button class="go" id="run" type="button">Find action items</button><label for="file">or open a file</label><input type="file" id="file" accept=".txt,.vtt,.srt,.md,text/plain"></div>
+</div>
+</header>
+<main>
+<div><h2>Transcript</h2><div id="doc" tabindex="0" role="region" aria-label="Transcript with highlights"></div></div>
+<div id="right">
+<h2 id="count" aria-live="polite"></h2>
+<div class="bar" id="who" role="group" aria-label="Show one person" style="margin-bottom:14px"></div>
+<ul id="list"></ul>
+<div id="maybe" hidden><h2>Worth a second look</h2><p class="soft">No rule matched these, but a model trained on real meetings thinks they may be action items.</p><ul></ul></div>
+<div class="bar"><button id="csv" type="button" class="go">Copy as CSV</button><button id="md" type="button">Copy as checklist</button><button id="undo" type="button" hidden>Undo remove</button><span id="msg" role="status" class="soft"></span></div>
+</div>
+</main>
+<section>
+<h2>How accurate is it?</h2>
+<div class="two">
+<div>
+<h3 style="margin-top:0">Whole list, on invented meetings</h3>
+<p class="soft">Four short meetings, 22 labelled action items, first run. The bugs this run exposed have since been fixed.</p>
+<div id="b1"></div>
+<p class="soft">The same author wrote the meetings and the rules, so expect lower scores on yours.</p>
+</div>
+<div>
+<h3 style="margin-top:0">Spotting the right sentence, on real meetings</h3>
+<p class="soft">20 recorded meetings from the <a href="https://groups.inf.ed.ac.uk/ami/corpus/">AMI corpus</a> kept out of training. Bars show F1, which balances missed items against false alarms.</p>
+<div id="b2"></div>
+<p class="soft">This is a hard task: only 53 of 15,876 utterances were labelled as action items. Owners and dates were not scored on real meetings.</p>
+</div>
+</div>
+</section>
+<section>
+<h2>How it works</h2>
+<div class="two">
+<div><p><strong>1. Read.</strong> The transcript is split into speakers, turns and sentences.</p><p><strong>2. Spot.</strong> Rules look for promises ("I'll send"), requests ("can you check"), assignments ("Sam will book") and open jobs ("someone should call").</p><p><strong>3. Follow the replies.</strong> "I can take that" sets the owner. "Sorry, I can't" removes one. "Make it Thursday" moves the date.</p></div>
+<div><p><strong>4. Work out the date.</strong> "By Friday" is counted from the meeting date. 3/4 is read as 3 April.</p><p><strong>5. Get a second opinion.</strong> A small logistic regression, trained on 97 real meetings, reads each sentence with its neighbours and flags what the rules missed.</p><p class="soft">Training data and the real sample: AMI Meeting Corpus, CC BY 4.0. The other meetings are invented.</p></div>
+</div>
+</section>
+<script src="dates.js"></script><script src="engine.js"></script><script src="model.js"></script><script src="samples.js"></script><script src="app.js"></script>
+</body></html>

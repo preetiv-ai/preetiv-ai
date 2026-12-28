@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synthetic images as training data</title>
+<meta name="claude:search" content="Results page of an experiment that tests whether pictures drawn by a small diffusion model make a clothes classifier better. Switch between 20, 100 and 500 real pictures per label to see accuracy for each training mix as a dot chart, and compare generated clothes with the real pictures they are closest to. White, black and red page with grids of small grey clothes images.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="words">
+    <h1>Generated pictures helped a little, and only when real ones were scarce</h1>
+    <p>A clothes classifier gained about 1 point of accuracy when pictures from a diffusion model joined 20 or 100 real pictures per label. At 500 per label they added nothing. The same number of extra real pictures gained 11.4, 4.5 and 0.5 points.</p>
+  </div>
+  <figure><canvas id="wall" role="img" aria-label="A wall of generated clothes pictures"></canvas>
+    <figcaption>All generated, by the model trained on 500 real pictures per label.</figcaption></figure>
+</header>
+<main>
+  <div class="pick" role="group" aria-label="Real pictures per label"><span>Real pictures per label</span><div id="sizes"></div></div>
+  <section>
+    <h2 id="chart-title"></h2>
+    <p>Share of 10,000 unseen real pictures labelled correctly. The dot is the average, and the small ticks are the three repeats, each with different real pictures. The dashed line is real pictures alone.</p>
+    <div id="chart"></div>
+    <p id="reading" class="note"></p>
+  </section>
+  <section>
+    <h2>What the generator drew</h2>
+    <p id="gallery-text"></p>
+    <div id="gallery"></div>
+  </section>
+  <section>
+    <h2>Which clothes gained or lost</h2>
+    <p>Change in correct answers for each label when generated pictures are added to real ones, in points.</p>
+    <div id="labels"></div>
+  </section>
+  <section class="how">
+    <h2>How the test works</h2>
+    <ol>
+      <li>Take a small set of real pictures from Fashion-MNIST.</li>
+      <li>Train a diffusion model on that set only, so no extra real data leaks in.</li>
+      <li>Have it draw 500 pictures of each label.</li>
+      <li>Train the same classifier on each mix, for the same number of steps.</li>
+      <li>Pick how much of each mix is generated on separate pictures, then score once on the test set.</li>
+    </ol>
+  </section>
+</main>
+<footer>Real pictures: <a href="https://github.com/zalandoresearch/fashion-mnist">Fashion-MNIST</a>, Zalando, MIT licence.</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

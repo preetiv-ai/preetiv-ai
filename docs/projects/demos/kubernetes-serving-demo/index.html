@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Kubernetes serving demo</title>
+<meta name="claude:search" content="An interactive replay of a small AI model running on Kubernetes while traffic jumps tenfold. A person picks one of four setups, plays or scrubs through 210 seconds, and sees pods start, requests fail and response times move. A calculator shows how many pods the autoscaler asks for at each check. Looks like a steel control-room panel with stacked strip charts. Also known as a k3s or HPA autoscaling demo.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#0b0d0f);--ink:light-dark(#0c0e10,#f2f4f5);--soft:light-dark(#4a5157,#a9b1b8);--line:light-dark(#b3bbc2,#343a40);--red:light-dark(#d91c10,#ff5145);--pod:light-dark(#0c0e10,#e8ecef)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Helvetica,Arial,sans-serif;overflow-x:clip}
+section{padding:clamp(24px,3.4vw,48px) max(5vw,16px)}section>*{max-width:1240px;margin-inline:auto}section.w{background:var(--panel)}
+h1,h2,h3{font-family:"Inter Tight",Inter,Helvetica,Arial,sans-serif;margin:0;line-height:1.07;text-wrap:balance;font-weight:700}h1{font-size:clamp(32px,4.2vw,48px)}h2{font-size:clamp(25px,3vw,34px)}h3{font-size:19px;line-height:1.25}
+p{margin:10px 0 0;max-width:68ch}small{font-size:14px;color:var(--soft)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:22px}
+button{font:600 16px/1.25 Inter,Helvetica,Arial,sans-serif;min-height:44px;padding:9px 14px;border:2px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);cursor:pointer;text-align:left}button[aria-pressed=true],#play{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.room{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,5fr);gap:0 28px;margin-top:14px;background:var(--panel);border-radius:6px;padding:20px}
+.read b{display:block;font:700 clamp(52px,7.6vw,96px)/.95 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.read .bad{color:var(--red)}
+.now{display:grid;gap:8px;margin:22px 0 0;border-top:2px solid var(--ink);padding-top:12px}.now div{display:flex;justify-content:space-between;gap:10px}.now dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}.now dt{color:var(--soft)}
+#strips{display:block;width:100%;height:470px;touch-action:pan-y}#strips text{font:13px Inter,Helvetica,Arial,sans-serif;fill:var(--soft)}#strips .t{font-weight:600;font-size:14px;fill:var(--ink)}
+.ctl{display:flex;gap:14px;align-items:center;margin-top:8px}.ctl input{flex:1}input[type=range]{height:44px;margin:0;accent-color:var(--red);width:100%}#play{min-width:84px;text-align:center}
+.bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 44px;margin-top:24px}.bar{padding:7px 0}.bar span{display:block;font-size:15px}.bar div{display:flex;align-items:center;gap:8px}.bar i{height:18px;background:var(--ink);border-radius:0 3px 3px 0}.bar b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px 60px;margin-top:20px;align-items:start}
+.two label{display:flex;justify-content:space-between;font-weight:600;margin-top:8px}
+#checks{display:grid;gap:8px}.chk{display:grid;grid-template-columns:88px minmax(0,1fr) 118px;gap:12px;align-items:center;min-height:36px}.chk div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.chk u{height:26px;border:2px solid var(--line);border-radius:3px}.chk u.on{background:var(--pod);border-color:var(--pod)}.chk em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--soft)}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) 130px;gap:6px 22px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.tr b{font:700 26px/1.1 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}.tr .sec{display:grid;grid-template-columns:repeat(40,minmax(0,1fr));gap:1px;height:46px;align-items:end}.tr .sec i{display:flex;flex-direction:column-reverse;height:100%;background:transparent}.tr .sec i s{background:var(--line)}.tr .sec i q{background:var(--red)}.tr .sec q::before,.tr .sec q::after{content:none}
+pre{overflow-x:auto;background:#0c0e10;color:#f2f4f5;padding:16px;border-radius:4px;font:14px/1.6 ui-monospace,Menlo,monospace;margin:16px auto 0}
+@media(max-width:900px){.room{grid-template-columns:minmax(0,1fr);gap:18px;padding:16px}.read{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}.now{margin:0;padding-top:8px}}
+@media(max-width:760px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.bars,.two{grid-template-columns:minmax(0,1fr)}.tr{grid-template-columns:minmax(0,1fr) auto}.tr .sec{grid-column:1/-1;grid-row:2}}
+@media(max-width:480px){.read{grid-template-columns:minmax(0,1fr)}.chk{grid-template-columns:62px minmax(0,1fr) 62px;font-size:14px}}
+</style></head><body>
+<section>
+  <h1>Autoscaling caught a tenfold traffic jump, but not before losing 1 in 8 requests</h1>
+  <p>A small AI model sorts questions to a bank into 77 topics, in pods on a real Kubernetes cluster (k3s). At second 20, traffic jumps from 20 to 200 requests a second. It drops back at second 120. Pick a setup and press Play, or drag through the recording.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="room">
+    <div class="read"><div><b id="big"></b><span id="bigNote"></span></div>
+      <dl class="now"><div><dt>Second</dt><dd id="nT"></dd></div><div><dt>Requests sent</dt><dd id="nS"></dd></div><div><dt>Not answered</dt><dd id="nF"></dd></div><div><dt>Pods ready</dt><dd id="nP"></dd></div><div><dt>95% answered within</dt><dd id="nL"></dd></div><div><dt>Autoscaler's reading</dt><dd id="nC"></dd></div></dl></div>
+    <div><svg id="strips" role="img" aria-label="Requests, pods, CPU reading and response time over 210 seconds"></svg>
+      <div class="ctl"><button id="play">Play</button><input type="range" id="at" min="0" max="209" value="60" aria-label="Second"></div></div>
+  </div>
+</section>
+<section class="w">
+  <h2>With the CPU limit set too low, autoscaling was barely better than one pod</h2>
+  <div class="bars" id="bars"></div>
+  <p><small>The replay shows the first run of each setup. Autoscaled bars are the average of two runs, which varied: 11% and 16% not answered with the higher limit, 42% and 52% with the lower one. With the higher limit, losses stopped 27 and 42 seconds after the jump. The other two setups ran once. Each pod reserves 0.3 cores. Its limit is 0.3 cores in the second setup and 0.6 in the others, so those pods are slower as well as later. "Not answered" means the server said it was too busy, or gave no answer in 2 seconds.</small></p>
+</section>
+<section>
+  <h2>The autoscaler can only react to what the CPU limit lets it see</h2>
+  <div class="two">
+    <div><p>Every 15 seconds Kubernetes multiplies the number of pods by the CPU reading divided by the target. The reading is CPU used as a percent of CPU reserved. A pod can't use more than its limit, so when the limit equals the reservation the reading stops at 100%, however long the queue is.</p>
+      <label for="cLimit">CPU limit, as a share of what is reserved<output id="oLimit"></output></label><input type="range" id="cLimit" min="100" max="400" step="25" value="100">
+      <label for="cTarget">Target<output id="oTarget"></output></label><input type="range" id="cTarget" min="40" max="90" step="5" value="60">
+      <label for="cLoad">Work arriving, in pods' worth of reserved CPU<output id="oLoad"></output></label><input type="range" id="cLoad" min="0.5" max="4" step="0.1" value="3.3"></div>
+    <div><h3 id="calcSay"></h3><div id="checks" style="margin-top:14px" aria-live="polite"></div><p><small>This is the published formula with a maximum of 6 pods, assuming pods start before the next check. Real readings lag, so real scaling takes longer.</small></p></div>
+  </div>
+</section>
+<section class="w">
+  <h2>Safeguards made updates lossless, but a crash still costs some requests</h2>
+  <p>Three pods, 90 requests a second for 40 seconds. Trouble starts at second 8. Each strip shows one run, with lost requests in red. The count is the range over three runs.</p>
+  <div id="trouble" style="margin-top:18px"></div>
+</section>
+<section>
+  <h2>Run it on your computer</h2>
+  <p>You only need Docker. The model is included. The cluster lives inside one container, and <code>down</code> removes all of it.</p>
+<pre>./cluster.sh up
+curl localhost:30080/predict -H 'content-type: application/json' -d '{"text": "My card still has not arrived"}'
+
+python -m loadtest.load 200 60          # 200 requests a second for a minute
+./cluster.sh kubectl get hpa,pods -n serving --watch
+./cluster.sh down</pre>
+  <p><small>Everything ran on one computer with 4 cores, including the program that sends the requests. The numbers show how the setups compare, not what a cloud cluster would reach. Questions: BANKING77 by PolyAI (CC BY 4.0). Base model: bge-small-en-v1.5 (MIT), fine-tuned.</small></p>
+</section>
+<script src="data.js"></script>
+<script>{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',T=210,B0=20,B1=120;
+const SETUPS=[['one','One pod'],['capped','Autoscaled, limit equal to reservation'],['room','Autoscaled, limit twice the reservation'],['full','Six pods all the time']];
+const pct=x=>x>=1?'100%':(Math.floor(x*1000)/10).toFixed(1)+'%',ms=x=>x==null?'none':x<10?x.toFixed(1)+' ms':Math.round(x)+' ms';
+const runs=k=>DATA.runs.filter(r=>r.setup===k),mean=(k,f)=>{const a=runs(k).map(f);return a.reduce((x,y)=>x+y,0)/a.length};
+let saved={};try{saved=JSON.parse(localStorage.k8sdemo||'{}')}catch{}
+let pick=SETUPS.some(s=>s[0]===saved.pick)?saved.pick:'room',timer=null;
+if(saved.at>=0&&saved.at<T)$('at').value=saved.at;
+const keep=()=>{try{localStorage.k8sdemo=JSON.stringify({pick,at:+$('at').value})}catch{}};
+const run=()=>runs(pick)[0],seen=(r,s)=>r.watch.filter(w=>w[0]<=s+.5).pop()||r.watch[0];
+$('tabs').innerHTML=SETUPS.map(s=>`<button id="s-${s[0]}">${s[1]}</button>`).join('');
+for(const [k] of SETUPS)$('s-'+k).onclick=()=>{pick=k;show()};
+function el(n,a,t){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;$('strips').append(e);return e}
+function draw(){
+  const r=run(),W=$('strips').clientWidth,x0=44,x1=W-6,X=s=>x0+(x1-x0)*s/T,at=+$('at').value;
+  $('strips').replaceChildren();
+  const base=(y,h,title,ticks,max)=>{el('text',{x:x0,y:y-8,class:'t'},title);for(const [v,l] of ticks){const Y=y+h-h*v/max;el('line',{x1:x0,x2:x1,y1:Y,y2:Y,stroke:'var(--line)','stroke-width':1});el('text',{x:x0-6,y:Y+4,'text-anchor':'end'},l)}};
+  // requests
+  let y=26,h=92,M=260;base(y,h,'Requests a second, red if not answered',[[0,'0'],[200,'200']],M);
+  const bw=Math.max(1,(x1-x0)/T-.6);
+  r.seconds.forEach(([n,ok],s)=>{el('rect',{x:X(s),y:y+h-h*ok/M,width:bw,height:h*ok/M,fill:'var(--ink)',opacity:.38});if(n>ok)el('rect',{x:X(s),y:y+h-h*n/M,width:bw,height:h*(n-ok)/M,fill:'var(--red)'})});
+  // pods
+  y=150;h=132;el('text',{x:x0,y:y-8,class:'t'},'Pods, solid once ready');
+  for(let i=0;i<6;i++){const Y=y+h-(i+1)*22+2;el('rect',{x:x0,y:Y,width:x1-x0,height:18,fill:'var(--line)',opacity:.35});el('text',{x:x0-6,y:Y+13,'text-anchor':'end'},i+1);
+    let from=null,kind=0;const flush=s=>{if(kind)el('rect',{x:X(from),y:Y,width:Math.max(1,X(s)-X(from)),height:18,fill:'var(--pod)',opacity:kind===2?1:.35})};
+    for(let s=0;s<=T;s++){const w=s<T?seen(r,s):[0,0,0],k=w[2]>i?2:w[1]>i?1:0;if(k!==kind||s===T){flush(s);kind=k;from=s}}}
+  // cpu
+  y=314;h=52;M=220;const cpu=r.watch.some(w=>w[3]!=null);
+  if(cpu){base(y,h,"Autoscaler's CPU reading",[[0,'0'],[60,'60%'],[200,'200%']],M);let d='',last=null;r.watch.forEach(w=>{if(w[0]<0||w[0]>T||w[3]==null)return;const Y=y+h-h*Math.min(w[3],M)/M;d+=(d?`H${X(w[0])}V${Y}`:`M${X(Math.max(0,w[0]))} ${Y}`)});el('path',{d,fill:'none',stroke:'var(--ink)','stroke-width':2.5});el('line',{x1:x0,x2:x1,y1:y+h-h*60/M,y2:y+h-h*60/M,stroke:'var(--red)','stroke-width':1.5,'stroke-dasharray':'4 4'});el('text',{x:x1,y:y-8,'text-anchor':'end'},W>520?'red line is the target':'red: target')}
+  else{el('text',{x:x0,y:y-8,class:'t'},'No autoscaler');el('line',{x1:x0,x2:x1,y1:y+h,y2:y+h,stroke:'var(--line)'})}
+  // latency, log
+  y=398;h=48;const L=v=>y+h-h*(Math.log10(Math.max(5,Math.min(2000,v)))-Math.log10(5))/(Math.log10(2000)-Math.log10(5));
+  el('text',{x:x0,y:y-8,class:'t'},'95% of answers arrive within');for(const [v,l] of [[10,'10 ms'],[100,'100 ms'],[1000,'1 s']]){el('line',{x1:x0,x2:x1,y1:L(v),y2:L(v),stroke:'var(--line)'});el('text',{x:x0-4,y:L(v)+4,'text-anchor':'end',style:'font-size:12px'},W>520||v!==100?l:'0.1 s')}
+  let d='';r.seconds.forEach((v,s)=>{if(v[2]!=null)d+=(d?'L':'M')+X(s+.5).toFixed(1)+' '+L(v[2]).toFixed(1)});el('path',{d,fill:'none',stroke:'var(--ink)','stroke-width':1.8,'stroke-linejoin':'round'});
+  el('text',{x:X(B0),y:466,'text-anchor':'middle'},'20 s');el('text',{x:X(B1),y:466,'text-anchor':'middle'},'120 s');el('text',{x:x1,y:466,'text-anchor':'end'},'210 s');
+  const c=X(at+.5);el('line',{x1:c,x2:c,y1:22,y2:450,stroke:'var(--red)','stroke-width':2});
+}
+function show(){
+  const r=run(),s=+$('at').value,[n,ok,p]=r.seconds[s],w=seen(r,s);
+  for(const [k] of SETUPS)$('s-'+k).setAttribute('aria-pressed',k===pick);
+  const a=r.parts.busy.answered;$('big').textContent=pct(a);$('big').className=a<.99?'bad':'';$('bigNote').textContent='of requests answered during the 100 busy seconds';
+  $('nT').textContent=s;$('nS').textContent=n;$('nF').textContent=n-ok;$('nP').textContent=w[2]+(w[1]>w[2]?` (${w[1]-w[2]} starting)`:'');$('nL').textContent=ms(p);$('nC').textContent=w[3]==null?'none':w[3]+'%';
+  draw();keep();
+}
+const stop=()=>{clearInterval(timer);timer=null;$('play').textContent='Play'};
+$('play').onclick=()=>{if(timer)return stop();if(+$('at').value>=T-1)$('at').value=0;$('play').textContent='Pause';timer=setInterval(()=>{$('at').value=+$('at').value+1;show();if(+$('at').value>=T-1)stop()},120)};
+$('at').oninput=()=>{stop();show()};
+$('strips').onpointermove=$('strips').onpointerdown=e=>{if(timer||(e.type==='pointermove'&&e.pointerType!=='mouse'))return;const b=$('strips').getBoundingClientRect(),s=Math.floor((e.clientX-b.left-44)/(b.width-50)*T);if(s>=0&&s<T){$('at').value=s;show()}};
+const group=(title,f,fmt,max)=>`<div><h3>${title}</h3>`+SETUPS.map(([k,n])=>{const v=mean(k,f);return `<div class="bar"><span>${n}</span><div><i style="width:${Math.max(.5,v/max*70)}%"></i><b>${fmt(v)}</b></div></div>`}).join('')+'</div>';
+$('bars').innerHTML=group('Not answered while busy',r=>1-r.parts.busy.answered,v=>(v*100).toFixed(v&&v<.1?1:0)+'%',mean('one',r=>1-r.parts.busy.answered))+group('Slowest 5% took at least, while busy',r=>r.parts.busy.p95_ms,v=>Math.round(v)+' ms',Math.max(...SETUPS.map(s=>mean(s[0],r=>r.parts.busy.p95_ms))))+group('Pod-minutes used in 3.5 minutes',r=>r.pod_minutes,v=>v.toFixed(1),21);
+function calc(){
+  const lim=+$('cLimit').value,tar=+$('cTarget').value,load=+$('cLoad').value*100;$('oLimit').textContent=lim+'%';$('oTarget').textContent=tar+'%';$('oLoad').textContent=(load/100).toFixed(1);
+  let n=1,html='',steps=0;for(let c=0;c<5;c++){const read=Math.min(lim,load/n),ratio=read/tar;html+=`<div class="chk"><span>${c?c*15+' s':'Start'}</span><div>${[0,1,2,3,4,5].map(i=>`<u${i<n?' class="on"':''}></u>`).join('')}</div><em>reads ${Math.round(read)}%</em></div>`;const next=Math.abs(ratio-1)<=.1?n:Math.max(1,Math.min(6,Math.ceil(n*ratio-1e-9)));if(next>n)steps=c+1;n=Math.max(n,next)}
+  $('checks').innerHTML=html;$('calcSay').textContent=steps?`${n} pods after ${steps} ${steps>1?'checks':'check'}`:'One pod is enough';
+}
+for(const i of ['cLimit','cTarget','cLoad'])$(i).oninput=calc;
+const ROWS=[['update-bare','New version, no safeguards','No health checks, and pods stop the moment they are told to'],['update-safe','New version, with safeguards','New pods wait until the model has loaded, and old ones keep answering for 5 seconds'],['crash','A server process killed','One of three pods dies without warning and restarts']];
+$('trouble').innerHTML=ROWS.map(([k,n,w])=>{const all=DATA.trouble.filter(t=>t.test===k);if(!all.length)return '';const t=all[0],lost=all.map(a=>a.requests-(a.results.ok||0)),lo=Math.min(...lost),hi=Math.max(...lost);return `<div class="tr"><div><h3>${n}</h3><small>${w}</small></div><div class="sec" role="img" aria-label="Requests each second, failures in red">${t.seconds.map(([a,b])=>`<i title="${a} answered, ${b} lost"><s style="height:${a/1.3}%"></s><q style="height:${b/1.3}%"></q></i>`).join('')}</div><div><b>${lo===hi?lo:lo+' to '+hi}</b><br><small>lost of ${t.requests.toLocaleString('en')}</small></div></div>`}).join('');
+const ro=new ResizeObserver(draw);ro.observe($('strips'));calc();show();
+}</script></body></html>

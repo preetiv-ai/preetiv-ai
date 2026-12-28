@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Research to report</title>
+<meta name="claude:search" content="A research agent that turns a question into a short report with citations. Shows the plan, searches and notes behind each report, marks every sentence with its source, and opens the exact quote when a sentence is selected. Also called a deep research agent or cited report writer.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="web/style.css">
+</head>
+<body>
+<header class="band">
+  <h1>Research to report</h1>
+  <p>Ask a question. The agent plans, searches, takes notes, writes a short report, and cuts any sentence its sources don't back up.</p>
+  <form id="form">
+    <label for="question">Question</label>
+    <div class="ask">
+      <input id="question" name="question" required maxlength="400" autocomplete="off">
+      <button id="start">Research</button>
+      <button id="stop" type="button" hidden>Stop</button>
+    </div>
+    <div class="options">
+      <label for="source">Search in
+        <select id="source">
+          <option value="wikipedia">Wikipedia</option>
+          <option value="web">The web, through Claude</option>
+          <option value="own">My own text</option>
+        </select>
+      </label>
+      <label for="writer">Written by
+        <select id="writer">
+          <option value="quotes">No AI model (copies sentences)</option>
+          <option value="key">Claude, with my API key</option>
+          <option value="viewer" hidden>Claude, on my account</option>
+        </select>
+      </label>
+      <label for="key" id="key-row" hidden>Anthropic API key <input id="key" type="password" autocomplete="off"></label>
+    </div>
+    <label for="own" id="own-row" hidden>Your text. Start each source with a line like "# Title".
+      <textarea id="own" rows="8"></textarea>
+    </label>
+  </form>
+  <p id="status" role="status"></p>
+</header>
+
+<nav class="band" aria-label="Recorded runs"><span id="examples-label">Recorded runs</span><div id="examples"></div></nav>
+
+<main class="band">
+  <section aria-labelledby="route-title">
+    <h2 id="route-title">How it got there</h2>
+    <ol id="route"></ol>
+  </section>
+  <article aria-labelledby="report-title">
+    <h2 id="report-title"></h2>
+    <p id="byline"></p>
+    <div id="report"></div>
+    <button id="copy" type="button">Copy as Markdown</button>
+  </article>
+  <aside id="evidence" aria-live="polite"></aside>
+</main>
+
+<section class="band" id="results" hidden>
+  <h2 id="finding"></h2>
+  <p id="method"></p>
+  <div id="bars"></div>
+  <p id="caveat"></p>
+</section>
+<script type="module" src="web/app.js"></script>
+</body>
+</html>

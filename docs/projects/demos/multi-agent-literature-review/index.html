@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Literature review team</title>
+<meta name="claude:search" content="Three AI agents write a short literature review together. One searches for papers, one summarizes them, and one checks every sentence against the paper it cites. Ask a question or open a saved review, follow the agents' messages, and see which sentences the critic crossed out. White page with a yellow band and red pen marks. A multi-agent research assistant.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band">
+  <h1>Literature review team</h1>
+  <p>One agent searches, one summarizes, and one checks every sentence against the paper it cites.</p>
+</header>
+<main>
+  <section class="band tool" aria-label="Make a review">
+    <form id="ask">
+      <label for="question">Research question</label>
+      <textarea id="question" rows="2" maxlength="500"></textarea>
+      <div class="controls">
+        <label for="library">Search in</label>
+        <select id="library"></select>
+        <button class="main" id="go">Review with Claude</button>
+        <button type="button" id="stop" hidden>Stop</button>
+      </div>
+      <div id="keybox" hidden>
+        <label for="key">Claude API key. It stays in this tab and is sent only to Anthropic</label>
+        <input id="key" type="password" autocomplete="off">
+      </div>
+    </form>
+    <div class="controls saved">
+      <label for="sample">Or open a saved review</label>
+      <select id="sample"></select>
+    </div>
+    <p id="status" role="status"></p>
+  </section>
+  <section class="band work">
+    <article aria-labelledby="rh">
+      <div class="row"><h2 id="rh">The review</h2><label class="check"><input type="checkbox" id="marks" checked> Show the critic's changes</label></div>
+      <div id="review"></div>
+      <button type="button" id="copy">Copy as Markdown</button>
+    </article>
+    <aside aria-labelledby="lh">
+      <h2 id="lh">What the agents said</h2>
+      <ol id="log"></ol>
+    </aside>
+  </section>
+  <section class="band slab">
+    <h2 id="finding"></h2>
+    <div id="bars"></div>
+    <div id="notes"></div>
+  </section>
+  <section class="band">
+    <h2>Who does what</h2>
+    <ol class="steps">
+      <li><b>Search</b> turns the question into four searches, joins the results, and picks the papers worth reading.</li>
+      <li><b>Summary</b> takes notes on each paper alone, so facts from two papers don't get mixed up.</li>
+      <li><b>Critic</b> compares each note with the abstract. A note that fails goes back once to be fixed, and is dropped if it fails again.</li>
+      <li><b>Critic to Search</b>: if part of the question has no paper, the critic asks for another search.</li>
+      <li><b>Summary</b> writes the review from the notes that passed, and the critic checks every sentence again.</li>
+    </ol>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

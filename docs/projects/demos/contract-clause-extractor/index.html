@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contract clause extractor</title>
+<meta name="claude:search" content="A tool that reads a contract and marks its parties, dates and obligations in the text, with a table of who must do what and by when. A person picks a sample contract or pastes their own, filters the results and copies them as CSV or JSON. It also shows its measured accuracy. White page with red and blue ink, like an annotated legal document. Also known as contract NER or clause extraction.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#eceef2);--soft:light-dark(#59606d,#a7afbd);--line:light-dark(#d5d8de,#343a45);--p:light-dark(#0b4f8a,#8cc4f5);--pb:light-dark(#d9e9f7,#16395a);--d:light-dark(#7d4400,#f3bd6c);--db:light-dark(#ffe9c2,#4d3510);--o:light-dark(#c1121f,#ff8d93);--ob:light-dark(#fdeaeb,#3b181c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+header,main,section{padding:24px max(4vw,16px);max-width:1320px;margin:auto}
+h1{font-size:clamp(32px,4vw,44px);line-height:1.05;margin:0 0 10px}h2{font-size:23px;line-height:1.2;margin:0 0 10px}
+p{max-width:68ch;margin:0 0 12px}.soft{color:var(--soft);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+button,select,textarea,input{font:inherit;line-height:1.4;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px 14px;min-height:44px;max-width:100%}
+button{cursor:pointer}button[aria-pressed=true],button.go{background:var(--p);color:var(--bg);border-color:var(--p)}
+:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+textarea{width:100%;min-height:220px}
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;padding-top:0;align-items:start}
+#doc{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);padding:24px;max-height:82vh;overflow-y:auto}
+.O{background:var(--ob);border-bottom:2px solid var(--o)}.R{border-bottom:2px dotted var(--soft)}
+.P{background:var(--pb);color:var(--p);font-weight:600}.D{background:var(--db);color:var(--d);font-weight:600}
+.hit{outline:2px solid var(--o)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;vertical-align:top;padding:9px 8px 9px 0;border-bottom:1px solid var(--line)}
+td button{min-height:0;padding:0;border:0;background:none;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+#obs td:first-child{font-weight:600;width:22%}#obs td:last-child{width:30%}
+.gap{margin-top:28px}.scroll{overflow-x:auto}section{border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}#doc{max-height:55vh;padding:16px}}
+</style></head><body>
+<header>
+<h1>Contract clause extractor</h1>
+<p>Finds the <span class="P">parties</span>, <span class="D">dates and time limits</span> and <span class="O">obligations</span> in a contract, then lists who must do what, and by when. Text you paste stays in your browser.</p>
+<div class="bar"><label for="sample">Contract</label><select id="sample"></select><button id="own" type="button" aria-expanded="false" aria-controls="paste">Paste your own</button></div>
+<div id="paste" hidden><p style="margin-top:12px"><label for="text">Contract text</label></p><textarea id="text"></textarea>
+<div class="bar"><button class="go" id="run" type="button">Extract</button><label for="file">or open a .txt file</label><input type="file" id="file" accept=".txt,text/plain"></div></div>
+</header>
+<main>
+<div id="doc" tabindex="0" role="region" aria-label="Contract with highlights"></div>
+<div>
+<h2>Who must do what</h2>
+<div class="bar" id="filters" style="margin:0 0 10px"></div>
+<div class="scroll"><table><thead><tr><th>Who</th><th>What</th><th>When</th></tr></thead><tbody id="obs"></tbody></table></div>
+<h2 class="gap">Parties</h2><table><thead><tr><th>Name</th><th>Called</th></tr></thead><tbody id="parties"></tbody></table>
+<h2 class="gap">Dates</h2><table><thead><tr><th>Text</th><th>Nearest topic</th></tr></thead><tbody id="dates"></tbody></table>
+<div class="bar"><button id="csv" type="button">Copy obligations as CSV</button><button id="json" type="button">Copy all as JSON</button><span id="msg" role="status" class="soft"></span></div>
+</div>
+</main>
+<section>
+<h2>How accurate is it?</h2>
+<div class="two">
+<div>
+<p><strong>On 408 real contracts</strong> from the public CUAD dataset, none of them used to tune the rules:</p>
+<table><tbody>
+<tr><td>Party names it extracted that were correct</td><td>81%</td></tr>
+<tr><td>Contracts where it got at least two parties right</td><td>61%</td></tr>
+<tr><td>Agreement dates it found</td><td>86%</td></tr>
+</tbody></table>
+<p class="soft" style="margin-top:10px">CUAD has no labels for obligations in general, so there is no real-contract score for those.</p>
+</div>
+<div>
+<p><strong>On the three samples above</strong>, scored live against hand labels:</p>
+<table><thead><tr><th>Finds</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead><tbody id="score"></tbody></table>
+<p class="soft" style="margin-top:10px">These are invented contracts by the same author as the rules, so the scores flatter it. What it gets wrong here:</p>
+<ul id="errors"></ul>
+</div>
+</div>
+<p class="soft">This is a learning project, not legal advice. CUAD is by The Atticus Project, licensed CC BY 4.0.</p>
+</section>
+<script src="engine.js"></script>
+<script src="samples.js"></script>
+<script src="app.js"></script>
+</body></html>

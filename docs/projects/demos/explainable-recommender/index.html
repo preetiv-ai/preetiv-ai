@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Explainable book recommender</title>
+<meta name="claude:search" content="An interactive book recommender that shows why each book was recommended. Add books you liked or didn't like, pick a recommendation, and see exactly how much each of your books pulled it up or held it back. Ignore a reason to watch the list change. A yellow bookshelf of coloured spines, drawn covers and bar charts. Explainable AI, recommendation system, what-if tool.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gloock&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="band">
+  <div class="wrap">
+    <h1>Why was this book recommended?</h1>
+    <p class="lead">This is your shelf. Choose a recommendation below, and the books that led to it rise.</p>
+    <div class="tools">
+      <div class="find"><label for="search">Add a book you know</label>
+        <input id="search" type="search" autocomplete="off" placeholder="Title or author"><div id="found"></div></div>
+      <div><label for="starter">Start from a sample shelf</label><select id="starter"></select></div>
+      <button id="undo" disabled>Undo</button><button id="clear">Empty shelf</button>
+    </div>
+  </div>
+  <div class="scroll shelfbox"><div id="shelf"></div></div>
+  <div class="wrap" id="spinebar" aria-live="polite"></div>
+</header>
+<main>
+<section class="band picks"><div class="wrap">
+  <div class="row"><h2>Recommended for you</h2>
+    <label class="check"><input type="checkbox" id="newauthors"> Only authors not on my shelf</label>
+    <span class="arrows"><button id="prev" aria-label="Previous recommendations">←</button><button id="next" aria-label="More recommendations">→</button></span></div>
+  <div id="covers" class="scroll"></div>
+</div></section>
+<section class="band why" id="why"><div class="wrap"><div id="panel"></div></div></section>
+<section class="band slab"><div class="wrap">
+  <h2>The reason that sounds right is often not the real one</h2>
+  <p>Many sites say “because you liked” and name a similar book. I named one reason for each of <b id="nrec"></b> recommendations in four ways, then took that book off the reader’s shelf. A real reason should matter when it goes.</p>
+  <div id="pickers"></div>
+  <p class="note" id="pickernote"></p>
+</div></section>
+<section class="band"><div class="wrap">
+  <h2>Being explainable did not cost accuracy</h2>
+  <p>I hid a fifth of the liked books of <b id="nread"></b> readers the model had never seen. These are the hidden books each method found in its ten recommendations, on average.</p>
+  <div id="models"></div>
+  <p class="note" id="modelnote"></p>
+</div></section>
+<section class="band about"><div class="wrap cols">
+  <div><h2>How it works</h2>
+    <p>The model learned one number for each link between two books, from <b id="ntrain"></b> readers. A book’s score is the sum of the links from your shelf. A liked book counts as 1 and one you didn’t like counts as minus a half.</p>
+    <p>There is no separate step that guesses at an explanation. The bars are the sum itself, so they always add up to the score, apart from rounding.</p></div>
+  <div><h2>What it cannot tell you</h2>
+    <p>A link means the same readers liked both books. It does not say what the books have in common, and genres are shown only for context.</p>
+    <p>The list holds 3,000 popular books, mostly in English and from before 2017. Each book keeps its 100 strongest links, so a missing link means weak, not always none. No one has yet tested whether these explanations help readers choose.</p>
+    <p>Data: <a href="https://github.com/zygmuntz/goodbooks-10k">Goodbooks-10k</a> by Zygmunt Zając, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. The book list and links here are adapted from it and carry the same licence. Your shelf stays in this browser.</p></div>
+</div></section>
+</main>
+<script src="books.js"></script><script src="links.js"></script><script src="results.js"></script>
+<script src="engine.js"></script><script src="app.js"></script>
+</body></html>

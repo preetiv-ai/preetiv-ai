@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NZ tech job skills</title>
+<meta name="claude:search" content="Report on which AI and tech skills New Zealand employers ask for, counted from public job boards. Filter by role and city, count by employer or advert, and select a skill bar to see matching jobs. Plain white page with blue bar charts. Also known as a job market dashboard or skills demand tracker.">
+<meta name="description" content="Which AI and tech skills New Zealand employers ask for, counted from their own public job boards.">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#191919;--soft:#5f5f5f;--line:#e4e4e4;--edge:#8a8a8a;--main:#257de0;--light:#84b9f3;--hover:#f3f6fa}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#191919;--ink:#efefef;--soft:#a8a8a8;--line:#383838;--edge:#7d7d7d;--main:#338ced;--light:#1757ac;--hover:#242a31}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#191919;--ink:#efefef;--soft:#a8a8a8;--line:#383838;--edge:#7d7d7d;--main:#338ced;--light:#1757ac;--hover:#242a31}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1080px;margin:auto;padding:0 20px 64px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:44px 0 12px;max-width:22ch;text-wrap:balance}
+h2{font-size:22px;line-height:1.25;margin:0 0 4px}
+h3{font-size:16px;margin:20px 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.soft{color:var(--soft)}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+.facts{display:flex;flex-wrap:wrap;gap:12px 40px;margin:24px 0 0;padding:0}
+.facts div{min-width:120px}.facts dt{font-size:14px;color:var(--soft)}.facts dd{margin:0;font-size:30px;font-weight:650;line-height:1.2}
+.filters{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;flex-wrap:wrap;gap:12px;padding:12px 0;margin-top:24px;border-block:1px solid var(--line)}
+.filters label{font-size:13px;color:var(--soft);flex:1 1 180px;max-width:280px}
+select{display:block;width:100%;height:44px;margin-top:2px;padding:0 8px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:6px}
+section{padding-top:36px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 48px}.two>*{min-width:0}
+.legend{display:flex;gap:18px;font-size:14px;color:var(--soft);margin:4px 0 10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--main)}
+.legend i.n{background:var(--light)}
+.bar{display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:12px;align-items:center;width:100%;min-height:32px;padding:3px 4px;border:0;border-radius:4px;background:none;color:inherit;font:inherit;font-size:15px;line-height:1.25;text-align:left}
+button.bar{cursor:pointer}button.bar:hover{background:var(--hover)}
+.track{display:flex;gap:2px;align-items:center}
+.track u{height:16px;background:var(--main);flex:none}.track u.n{background:var(--light)}
+.track u:last-of-type{border-radius:0 4px 4px 0}
+.track b{font-weight:500;margin-left:6px;font-variant-numeric:tabular-nums;font-size:14px}
+.empty{padding:16px 0;color:var(--soft)}
+#tip{position:fixed;pointer-events:none;z-index:9;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:6px;font-size:14px;max-width:260px;display:none}
+dialog{width:min(640px,calc(100vw - 24px));max-height:86vh;padding:24px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#0008}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:start}
+.x{min-width:44px;min-height:44px;margin:-8px -8px 0 0;font:inherit;background:none;border:0;color:inherit;cursor:pointer;text-decoration:underline}
+ul{padding-left:20px;margin:0 0 12px}li{margin:4px 0;max-width:70ch}
+.jobs{list-style:none;padding:0}.jobs li{padding:8px 0;border-top:1px solid var(--line);margin:0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:7px 14px 7px 0;border-top:1px solid var(--line)}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){.two{grid-template-columns:1fr}.filters{position:static}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1 id="head">NZ tech job skills</h1>
+<p id="lead" class="soft"></p>
+<dl class="facts" id="facts"></dl>
+</header>
+<div class="filters">
+<label>Role<select id="fam"></select></label>
+<label>City<select id="city"></select></label>
+<label>Count<select id="unit"><option value="c">Employers asking for it</option><option value="j">Job adverts asking for it</option></select></label>
+</div>
+<div class="two">
+<section><h2>AI and machine learning skills</h2><p class="soft" id="sub1"></p><div class="legend" id="lg"><span><i></i>Asked for</span><span><i class="n"></i>Only as a nice-to-have</span></div><div id="ai"></div></section>
+<section><h2>All other tech skills</h2><p class="soft" id="sub2"></p><div class="legend"><span><i></i>Asked for</span><span><i class="n"></i>Only as a nice-to-have</span></div><div id="rest"></div></section>
+</div>
+<section><h2>Which roles mention AI skills</h2><p class="soft">Share of job adverts in each role that name at least one AI or machine learning skill.</p><div id="fams"></div></section>
+<section><h2>What this covers</h2><div id="about"></div>
+<details><summary>Show every skill as a table</summary><div class="scroll"><table id="tbl"></table></div></details>
+<details><summary>Show every job advert</summary><ul class="jobs" id="all"></ul></details></section>
+</div>
+<dialog id="dlg" aria-labelledby="dh"></dialog><div id="tip"></div>
+<script src="data.js"></script>
+<script>
+const D=window.DATA,$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const isAI=k=>D.aiGroups.includes(D.skills[k][1]),name=k=>D.skills[k][0],pl=(n,w)=>n+' '+w+(n===1?'':'s');
+const day=s=>new Date(s+'T00:00').toLocaleDateString('en-NZ',{day:'numeric',month:'long',year:'numeric'});
+const hasAI=j=>[...j.s,...j.n].some(isAI);
+function count(jobs){ // skill -> jobs and employers, split into asked-for and nice-to-have only
+  const m={};
+  for(const j of jobs)for(const [list,core] of [[j.s,1],[j.n,0]])for(const k of list){
+    const e=m[k]??={k,jobs:0,jc:0,emp:new Set,ec:new Set};e.jobs++;e.emp.add(j.c);if(core){e.jc++;e.ec.add(j.c)}}
+  return Object.values(m).map(e=>({k:e.k,j:e.jobs,jc:e.jc,c:e.emp.size,cc:e.ec.size}));
+}
+const sorted=(rows,u)=>rows.sort((a,b)=>b[u]-a[u]||b.j-a.j||name(a.k).localeCompare(name(b.k)));
+const pick=()=>D.jobs.filter(j=>(!$('fam').value||j.f===$('fam').value)&&(!$('city').value||j.l===$('city').value));
+function bars(el,rows,u,max){
+  el.innerHTML=rows.length?rows.map(r=>{const t=r[u],c=r[u+'c'],w=v=>(v/max*82)+'%';
+    return `<button class="bar" data-k="${r.k}" data-tip="${esc(name(r.k))}: ${pl(r.j,'advert')} from ${pl(r.c,'employer')}. ${r.j-r.jc} only as a nice-to-have."><span>${esc(name(r.k))}</span><span class="track">${c?`<u style="width:${w(c)}"></u>`:''}${t-c?`<u class="n" style="width:${w(t-c)}"></u>`:''}<b>${t}</b></span></button>`}).join('')
+    :'<p class="empty">No adverts here name one of these skills. Try another role or city.</p>';
+}
+function draw(){
+  const jobs=pick(),u=$('unit').value,rows=sorted(count(jobs),u),n=new Set(jobs.map(j=>j.c)).size,max=Math.max(1,...rows.map(r=>r[u]));
+  const base=`Out of ${pl(jobs.length,'advert')} from ${pl(n,'employer')}.`;
+  const a=rows.filter(r=>isAI(r.k)),b=rows.filter(r=>!isAI(r.k));
+  $('sub1').textContent=base+' Select a skill to see the jobs.';$('sub2').textContent=base+(b.length>20?' Top 20 shown.':'');
+  bars($('ai'),a.slice(0,20),u,max);bars($('rest'),b.slice(0,20),u,max);
+  $('tbl').innerHTML='<tr><th>Skill</th><th>Group</th><th class="r">Employers</th><th class="r">Adverts</th><th class="r">Nice-to-have only</th></tr>'+rows.map(r=>`<tr><td>${esc(name(r.k))}</td><td>${D.skills[r.k][1]}</td><td class="r">${r.c}</td><td class="r">${r.j}</td><td class="r">${r.j-r.jc}</td></tr>`).join('');
+  $('all').innerHTML=jobs.map(li).join('');
+}
+const li=j=>`<li><a href="${esc(j.u)}" rel="noopener">${esc(j.t)}</a><br><span class="soft">${esc(j.c)}, ${esc(j.l)}${j.d?', '+day(j.d):''}</span></li>`;
+function open(k){
+  const jobs=pick().filter(j=>j.s.includes(k)||j.n.includes(k)),also=count(jobs).filter(r=>r.k!==k).sort((a,b)=>b.j-a.j).slice(0,8);
+  $('dlg').innerHTML=`<div class="top"><h2 id="dh">${esc(name(k))}</h2><button class="x" autofocus>Close</button></div><p class="soft">${pl(jobs.length,'advert')} from ${esc([...new Set(jobs.map(j=>j.c))].join(', '))}.</p>`+
+   (also.length?`<h3>Most often asked for alongside it</h3><p>${also.map(r=>`${esc(name(r.k))} (${r.j})`).join(', ')}</p>`:'')+`<h3>Jobs</h3><ul class="jobs">${jobs.map(li).join('')}</ul>`;
+  $('dlg').showModal();
+}
+function intro(){
+  const c=sorted(count(D.jobs),'c'),ai=c.filter(r=>isAI(r.k)),emp=new Set(D.jobs.map(j=>j.c)).size,share=Math.round(D.jobs.filter(hasAI).length/D.jobs.length*100);
+  const beyond=Math.round(D.jobs.filter(j=>[...j.s,...j.n].some(k=>isAI(k)&&k!=='aicode')).length/D.jobs.length*100),rest=c.filter(r=>!isAI(r.k)).slice(0,3).map(r=>name(r.k));
+  $('head').textContent=`${share}% of these NZ tech jobs name an AI skill`;
+  $('lead').textContent=`Leave out AI coding tools such as Claude Code and Copilot, and it is ${beyond}%. The AI skills named by the most employers are ${ai.slice(0,3).map(r=>name(r.k)).join(', ')}. The other skills named by the most are ${rest.join(', ')}.`;
+  $('facts').innerHTML=[['Open tech jobs',D.jobs.length],['Employers',emp],['Last collected',day(D.updated)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  $('fams').innerHTML=D.families.map(f=>{const all=D.jobs.filter(j=>j.f===f),n=all.filter(hasAI).length;return all.length?`<div class="bar" data-tip="${n} of ${pl(all.length,'advert')}"><span>${f}<br><span class="soft">${pl(all.length,'advert')}</span></span><span class="track">${n?`<u style="width:${n/all.length*82}%"></u>`:''}<b>${Math.round(n/all.length*100)}%</b></span></div>`:''}).join('');
+  const none=D.sources.filter(s=>!s[1]).map(s=>s[0]);
+  $('about').innerHTML=`<p>These are adverts from the public job boards of ${D.sources.length} employers: ${esc(D.sources.filter(s=>s[1]).map(s=>`${s[0]} (${s[1]})`).join(', '))}.${none.length?` No open NZ tech jobs at ${esc(none.join(', '))}.`:''}</p><p>It is a sample of product and technology companies, not the whole market. SEEK bans automated collection and Trade Me bans combining its data with other sources, so both are left out, and government, banks and consultancies are under-counted. Counting employers instead of adverts stops one big hirer from deciding the ranking.</p><p>Skills are matched by a fixed word list. Company blurbs that also appear in non-tech adverts are ignored.</p>`;
+}
+function tip(t,e){const p=$('tip');if(!t){p.style.display='none';return}p.textContent=t;p.style.display='block';p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,e.clientX+14))+'px';p.style.top=Math.max(8,e.clientY-p.offsetHeight-12)+'px'}
+document.addEventListener('pointerover',e=>{const b=e.target.closest('[data-tip]');if(b)tip(b.dataset.tip,e);else tip()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){tip();open(b.dataset.k)}if(e.target.closest('.x')||e.target===$('dlg'))$('dlg').close()});
+const opts=(el,all,list)=>el.innerHTML=`<option value="">${all}</option>`+list.map(v=>`<option>${esc(v)}</option>`).join('');
+opts($('fam'),'All tech roles',D.families.filter(f=>D.jobs.some(j=>j.f===f)));opts($('city'),'All of New Zealand',[...new Set(D.jobs.map(j=>j.l))].filter(c=>c!=='New Zealand').sort());
+for(const i of ['fam','city','unit'])$(i).onchange=draw;
+if(D.jobs.length){intro();draw()}else $('lead').textContent='No open jobs were found in the last collection.';
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Flood risk mapper</title>
+<meta name="claude:search" content="Interactive flood map of the Esk Valley in Hawke's Bay, New Zealand. Pick how much rain falls in a day and see how deep the water gets, play Cyclone Gabrielle hour by hour, tap for the depth at a point, and compare the model with the flood seen from space. A satellite photo map with blue water depths on a silt-coloured page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><h1 id="title">How much rain floods the Esk Valley?</h1>
+<p>Set the rain that falls over the hills in 24 hours. The map shows the deepest the water gets on the valley floor north of Napier.</p></header>
+<main>
+<section id="tool">
+  <div id="mapbox">
+    <canvas id="map" tabindex="0" aria-label="Flood depth map. Drag to move, scroll or use the buttons to zoom, tap for depth."></canvas>
+    <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Show the whole map">Fit</button></div>
+    <div id="scale"><i></i><span></span></div>
+    <p id="tip" hidden></p>
+    <p id="wait">Loading the maps…</p>
+  </div>
+  <div id="panel">
+    <div class="seg" id="mode" role="group" aria-label="View">
+      <button data-v="rain" aria-pressed="true">Choose the rain</button>
+      <button data-v="play" aria-pressed="false">Play the cyclone</button>
+      <button data-v="compare" aria-pressed="false">Check it</button>
+    </div>
+    <div id="rain">
+      <label for="amount">Rain in 24 hours</label>
+      <output id="mm" for="amount"></output>
+      <input type="range" id="amount" min="0" max="7" step="1">
+      <p id="which"></p>
+      <dl><div><dt>River at its highest</dt><dd id="flow"></dd></div><div><dt>Land under 30 cm or more</dt><dd id="wet"></dd></div><div><dt>Land under 1 m or more</dt><dd id="deep"></dd></div></dl>
+      <h2>River flow against published floods</h2>
+      <div id="bars"></div>
+    </div>
+    <div id="play" hidden>
+      <output id="clock"></output>
+      <p>Modelled depth, 13 to 14 February 2023. The timing is the model's; the river gauge failed before the peak, so it can't be checked.</p>
+      <div class="row"><button id="go" class="main">Play</button><input type="range" id="time" min="0" step="1" value="0" aria-label="Time"></div>
+    </div>
+    <div id="compare" hidden>
+      <p>The satellite passed over on 19 February 2023, five days after the flood, and saw silt where plants had been.</p>
+      <ul class="key"><li><i style="background:#1f7bff"></i><span>Both the model and the satellite show flood</span><b id="c1"></b></li><li><i style="background:#ffb000"></i><span>Only the satellite</span><b id="c2"></b></li><li><i style="background:#ff3fa4"></i><span>Only the model</span><b id="c3"></b></li><li><i style="background:#9a9a9a"></i><span>Not scored: bare before the flood</span></li></ul>
+      <h2>Overlap with the real flood</h2>
+      <div id="duel"></div>
+      <p id="duelnote"></p>
+    </div>
+    <div id="depthkey"><span>Water depth</span><div id="ramp"></div></div>
+    <fieldset id="base"><legend>Background</legend>
+      <label><input type="radio" name="b" value="before" id="b-before"> Before</label>
+      <label><input type="radio" name="b" value="after" id="b-after"> After the cyclone</label>
+      <label><input type="radio" name="b" value="terrain" id="b-terrain"> Hill shape</label>
+    </fieldset>
+  </div>
+</section>
+<section id="about">
+  <div><h2>How it works</h2><p>Laser-scanned ground heights show which way every hillside drains. Rain runs down those paths into the Esk, and a water-flow model then moves it across the valley floor in steps of under a second, on 8 metre squares.</p></div>
+  <div><h2>What was tuned</h2><p>One number: the share of rain that runs off the hills, 72%, set so that Cyclone Gabrielle gives the published river peak of 2,175 m³/s. The flooded area was never used for tuning.</p></div>
+  <div><h2>What it leaves out</h2><p>Silt and log jams, which raised the real flood. Blocked bridges, the river bed under the water, and the new stopbanks built since. What-if storms all copy Gabrielle's timing.</p></div>
+</section>
+<p id="warn">A learning project, not a hazard map. For a property or a safety decision, use Hawke's Bay Regional Council's flood maps.</p>
+<footer>Elevation: LINZ, CC BY 4.0. Satellite images: Copernicus Sentinel-2, 2021 and 2023. Rain pattern: ERA5, Copernicus Climate Change Service. Rain totals and river flows: <a href="https://hbrc.govt.nz/assets/Document-Library/Cyclone-Gabrielle/Report-of-the-Hawkes-Bay-Independent-Flood-Review-Digital-Version.pdf">Independent Flood Review</a> and <a href="https://www.hbrc.govt.nz/assets/Uploads/Appd-16-Consequential-Flood-Assessment-PDP-1-of-2.pdf">PDP for Hawke's Bay Regional Council</a>.</footer>
+</main>
+<script src="data.js"></script><script src="layers.js"></script><script src="app.js"></script>
+</body></html>

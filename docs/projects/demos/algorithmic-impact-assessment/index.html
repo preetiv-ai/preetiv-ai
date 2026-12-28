@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Algorithmic impact assessment</title>
+<meta name="claude:search" content="A fill-in algorithmic impact assessment (AIA) template for government systems, in line with New Zealand guidance. You answer a first check, six impact questions, a list of safeguards and a table of harms, and it gives an impact level, what is missing before launch and a report to copy. Opens on a made-up housing waiting list in three versions. Steel grey, black and white with red for what blocks a launch.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16191c);--steel:light-dark(#d5dbe0,#262c31);--ink:light-dark(#0c0e10,#f2f4f5);--soft:light-dark(#4b545c,#aeb8c0);--line:light-dark(#c3cbd2,#3b444b);--red:light-dark(#c91a10,#ff6a5c);--fill:#c91a10}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,fieldset{margin:0;padding:0;border:0}h1,h2,h3,.big{font-family:"Inter Tight",Helvetica,Arial,sans-serif;font-weight:600;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(32px,4.2vw,48px)}h2{font-size:clamp(25px,2.6vw,32px)}h3{font-size:19px;line-height:1.3}
+p{max-width:68ch}.soft{color:var(--soft)}.small{font-size:14px}a{color:inherit}
+.band{padding:clamp(24px,3.4vw,48px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}.steel{background:var(--steel)}
+.lead{margin-top:12px!important;font-size:18px}.lead span{display:block;max-width:66ch}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--soft);border-radius:3px;min-height:44px;padding:8px 12px;max-width:100%}
+input,textarea,select{width:100%}textarea{resize:vertical;display:block;field-sizing:content}select{align-self:start}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ink)}
+.picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:26px!important}
+.picks button{text-align:left;padding:18px;display:flex;flex-direction:column;gap:6px;border:2px solid transparent}
+.picks button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.picks .big{font-size:40px;line-height:1}.picks span{font-weight:400;font-size:15px}.picks strong{font-size:17px;line-height:1.25}.picks span:last-child{margin-top:auto}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:clamp(28px,4vw,64px);align-items:start}
+.side{position:sticky;top:16px;background:var(--steel);padding:22px;max-height:calc(100vh - 32px);overflow:auto}
+.side .big{font-size:30px}.side .stop{background:var(--fill);color:#fff;margin:-22px -22px 18px;padding:20px 22px}.side .go{background:var(--ink);color:var(--bg);margin:-22px -22px 18px;padding:20px 22px}
+.meter{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0 6px}.meter i{height:14px;background:var(--bg)}.meter i.on{background:var(--ink)}
+.side ul{padding-left:1.1em;margin-top:8px;font-size:15px}.side li{margin-top:6px}.side h3{margin-top:18px;font-size:16px}
+section.part{padding-bottom:clamp(32px,4vw,52px)}section.part>p{margin-top:8px}
+.q{padding:16px 0;border-bottom:1px solid var(--line)}.q legend,.q .t{font-weight:600;padding:0;float:left;width:100%}.q legend+*{clear:both}
+.opts{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px}.opts label{position:relative;display:flex;align-items:center;min-height:44px;padding:8px 14px;border:1.5px solid var(--soft);border-radius:3px;cursor:pointer;line-height:1.3}
+.opts input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;cursor:pointer;min-height:0}.opts label:has(:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}.opts label:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+.col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.field{display:grid;gap:6px;margin-top:16px;font-weight:600}.field>*{font-weight:400}
+.g{margin-top:28px}.s{display:grid;grid-template-columns:minmax(0,1fr) 172px;gap:6px 20px;padding:16px 0;border-bottom:1px solid var(--line)}.g h3{border-bottom:2px solid var(--ink);padding-bottom:8px}
+.s textarea{grid-column:1/-1;min-height:44px}.s .t{font-weight:600}.s .need{color:var(--red);font-weight:600;font-size:14px}.s .ok{font-size:14px;color:var(--soft)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}.check{display:flex;gap:10px;align-items:center;min-height:44px}.check input{width:22px;height:22px;min-height:0;accent-color:var(--ink)}
+.harm{padding:20px 0;border-bottom:1px solid var(--line)}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.three .field{align-content:end}
+.risk{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;margin-top:14px}.risk b{padding:3px 10px;background:var(--steel);border-radius:3px}.risk b.r3{background:var(--fill);color:#fff}.risk button{margin-left:auto}
+details{margin-top:12px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.ticks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px;font-size:15px}.ticks .check{align-items:flex-start;padding:8px 0}.ticks input{flex:none}
+pre{overflow:auto;max-height:420px;background:var(--steel);padding:18px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,60px)}.two ul{padding-left:1.1em;margin-top:10px}.two li{margin-top:8px}
+@media(max-width:960px){.main{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1;max-height:none}.picks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.picks{gap:8px}.picks button{padding:12px}.picks .big{font-size:32px}.s,.three,.ticks,.two{grid-template-columns:minmax(0,1fr)}.col{display:flex;flex-direction:column}.risk button{margin-left:0}}
+</style>
+</head>
+<body>
+<section class="band steel">
+  <h1>Algorithmic impact assessment</h1>
+  <p class="lead"><span>A form for checking what a government algorithm could do to people before it is switched on. It opens on a made-up housing agency with three designs for the same waiting list. Pick one and change any answer, or start your own.</span></p>
+  <div class="picks" id="picks"></div>
+</section>
+
+<div class="band"><div class="main">
+  <div id="form">
+    <section class="part" id="about"><h2>The system</h2>
+      <label class="field" for="f-name">Name<input id="f-name" data-f="name" autocomplete="off"></label>
+      <label class="field" for="f-owner">Accountable person<input id="f-owner" data-f="owner" autocomplete="off"></label>
+      <label class="field" for="f-about">What it does, and what people still do<textarea id="f-about" data-f="about" rows="3"></textarea></label>
+      <label class="field" for="f-instead">What happens today, and simpler options<textarea id="f-instead" data-f="instead" rows="3"></textarea></label>
+    </section>
+    <section class="part" id="first"><h2>First check</h2><p class="soft">One “yes” or “unsure” means the full assessment applies.</p><div id="screen"></div></section>
+    <div id="rest">
+      <section class="part" id="impact"><h2>Impact</h2><p class="soft">The level is the worse of the first two answers. It goes up one if nobody checks a result before it takes effect, or if reach, vulnerability and data are all high.</p><div id="impacts"></div></section>
+      <div id="after">
+        <section class="part" id="safeguards"><h2>Safeguards</h2><p class="soft" id="sg-note"></p>
+          <label class="check" for="only"><input type="checkbox" id="only"> Show only what is unfinished</label><div id="safes"></div></section>
+        <section class="part" id="harms"><h2>Harms</h2><p class="soft">Say who is hurt and how. The risk drops only when every safeguard you tick against it is finished, with evidence.</p><div id="harmlist"></div><div class="tools"><button id="add">Add a harm</button></div></section>
+      </div>
+    </div>
+    <section class="part" id="report"><h2>Report</h2><p class="soft">Ready to paste into a document. “Copy answers” gives a file the command-line check can read, and you can paste it back here later.</p>
+      <div class="tools"><button id="copy">Copy report</button><button id="copyjson">Copy answers</button><button id="clear">Reset this form</button><button id="undo" hidden>Undo reset</button><span id="said" role="status" class="soft"></span></div>
+      <details><summary>Paste saved answers</summary><label class="field" for="paste">Answers<textarea id="paste" rows="4"></textarea></label><div class="tools"><button id="load">Load into “Your system”</button></div></details>
+      <pre id="md" tabindex="0" aria-label="Report text"></pre></section>
+  </div>
+  <aside class="side" id="side" aria-label="Result"></aside>
+</div></div>
+
+<section class="band steel"><div class="two">
+  <div><h2>Where the rules come from</h2><ul>
+    <li>The first check and the sections follow New Zealand’s <a href="https://data.govt.nz/docs/algorithm-impact-assessment-user-guide">Algorithm Impact Assessment user guide</a>. The wording here is mine.</li>
+    <li>The three-by-three risk scale uses the labels in the <a href="https://data.govt.nz/toolkit/data-ethics/government-algorithm-transparency-and-accountability/algorithm-charter">Algorithm Charter</a>. How the labels combine is my choice.</li>
+    <li>Four levels, with more required at each, is an idea from <a href="https://www.canada.ca/en/government/system/digital-government/digital-government-innovations/responsible-use-ai/algorithmic-impact-assessment.html">Canada’s assessment tool</a>. Canada adds up points. This form takes the worst answer, so mild answers can’t hide a severe one.</li></ul></div>
+  <div><h2>What it can’t do</h2><ul>
+    <li>It is not an official government form or legal advice. New Zealand agencies should use the official documents too.</li>
+    <li>It checks that evidence is named, not that the evidence is good. A person has to read it.</li>
+    <li>The levels and requirements are judgements that no agency has tested. Change them to suit yours.</li>
+    <li>“Ready for sign-off” is not approval. The named person can still say no.</li></ul></div>
+</div></section>
+
+<script src="template.js"></script>
+<script src="engine.js"></script>
+<script src="examples.js"></script>
+<script>
+{
+const T = Template, A = AIA, $ = id => document.getElementById(id), copyOf = o => JSON.parse(JSON.stringify(o));
+const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const NAMES = {alone: 'Declines people by itself', rank: 'Ranks people, staff decide', forms: 'Only finds missing documents', mine: 'Your system'};
+const start = k => A.clean(Examples[k] || A.blank()), KEY = 'aia-forms-1';
+let S = {cur: 'rank', forms: Object.fromEntries(Object.keys(NAMES).map(k => [k, start(k)]))}, before = null;
+const cur = () => S.forms[S.cur];
+function take(d) { if (!d || typeof d !== 'object') return; for (const k in NAMES) if (d.forms?.[k]) S.forms[k] = A.clean(d.forms[k]); if (Object.hasOwn(NAMES, d.cur)) S.cur = d.cur; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+
+const radio = (kind, q, opts, val, col) => `<fieldset class="q"><legend>${q.text}</legend><div class="opts${col ? ' col' : ''}">${opts.map(([v, t]) => `<label><input type="radio" id="${kind}-${q.id}-${v}" name="${kind}-${q.id}" data-k="${kind}" data-q="${q.id}" value="${v}"${val === v ? ' checked' : ''}>${t}</label>`).join('')}</div></fieldset>`;
+const select = (id, attrs, opts, val, none) => `<select id="${id}" ${attrs}><option value="">${none}</option>${opts.map(([v, t]) => `<option value="${v}"${v === val ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+
+// Draws the whole form. Called when the form changes shape, never while someone is typing.
+function form() {
+  const s = cur();
+  document.querySelectorAll('[data-f]').forEach(e => e.value = s[e.dataset.f]);
+  $('screen').innerHTML = T.screen.map(q => radio('screen', q, [['yes', 'Yes'], ['unsure', 'Unsure'], ['no', 'No']], s.screen[q.id])).join('');
+  $('impacts').innerHTML = T.impact.map(q => radio('impact', q, q.options, s.impact[q.id], true)).join('');
+  safes(); harms(); result();
+}
+function safes() {
+  const s = cur(), r = A.assess(s), open = new Set(r.missing.map(i => i.id));
+  $('sg-note').textContent = `At level ${r.level}, ${r.required.length} of the template’s ${A.ITEMS.length} safeguards must be finished before launch. “Finished” needs evidence, and “doesn’t apply” needs a reason.`;
+  $('safes').innerHTML = T.safeguards.map(g => {
+    const items = g.items.filter(i => i.from <= r.level && (!$('only').checked || open.has(i.id)));
+    return items.length ? `<div class="g"><h3>${g.group}</h3>${items.map(i => { const a = s.safeguards[i.id] || {answer: '', evidence: ''};
+      return `<div class="s"><div><label class="t" for="a-${i.id}">${i.text}</label><p class="soft small">${i.help}</p><span id="m-${i.id}"></span></div>${select('a-' + i.id, `data-a="${i.id}"`, Object.entries(A.ANSWERS), a.answer, 'Choose')}<textarea id="e-${i.id}" data-e="${i.id}" rows="1" aria-label="Evidence or reason: ${i.text}" placeholder="Evidence or reason">${esc(a.evidence)}</textarea></div>`; }).join('')}</div>` : '';
+  }).join('') || '<p class="g">Nothing is unfinished.</p>';
+}
+function harms() {
+  const s = cur(), L = r => T[r].map(([v, t]) => [v, t]);
+  $('harmlist').innerHTML = s.harms.map((h, n) => `<div class="harm"><label class="field" for="h-${n}" style="margin-top:0">Who is hurt, and how?<textarea id="h-${n}" data-h="${n}" data-p="what" rows="2">${esc(h.what)}</textarea></label>
+    <div class="three">${[['severity', 'How bad?', 'severity'], ['before', 'How likely now?', 'likelihood'], ['after', 'Likely once safeguards work?', 'likelihood']].map(([p, t, l]) => `<label class="field" for="h-${n}-${p}">${t}${select(`h-${n}-${p}`, `data-h="${n}" data-p="${p}"`, L(l), h[p], 'Choose')}</label>`).join('')}</div>
+    <details><summary id="c-${n}"></summary><div class="ticks">${A.ITEMS.map(i => `<label class="check" for="h-${n}-by-${i.id}"><input type="checkbox" id="h-${n}-by-${i.id}" data-h="${n}" data-by="${i.id}"${h.by.includes(i.id) ? ' checked' : ''}>${i.text}</label>`).join('')}</div></details>
+    <div class="risk"><span>Risk now <b id="now-${n}"></b></span><span>Once safeguards work <b id="then-${n}"></b></span><button data-del="${n}">Remove</button></div></div>`).join('');
+}
+function result() {
+  const r = A.assess(cur());
+  $('rest').hidden = !r.full; $('after').hidden = !r.level;
+  $('picks').innerHTML = Object.keys(NAMES).map(k => { const x = A.assess(S.forms[k]);
+    return `<button id="pick-${k}" data-pick="${k}" aria-pressed="${k === S.cur}"><strong>${NAMES[k]}</strong><span class="big">${x.level ? 'Level ' + x.level : k === 'mine' && x.answered === 0 ? 'Blank' : 'No level'}</span><span>${x.level ? `${x.missing.length} of ${x.required.length} safeguards unfinished` : A.HEAD[x.status]}</span></button>`; }).join('');
+  const bad = r.status === 'notready', list = (t, a) => a.length ? `<h3>${t}</h3><ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  $('side').innerHTML = `<div class="${bad ? 'stop' : 'go'}" ><div class="big">${A.HEAD[r.status]}</div><p style="margin-top:8px">${A.summary(r)}</p></div>` + (r.level ? `
+    <strong>Impact level ${r.level} of 4: ${r.levelName.toLowerCase()}</strong><div class="meter" aria-hidden="true">${[1, 2, 3, 4].map(i => `<i class="${i <= r.level ? 'on' : ''}"></i>`).join('')}</div>
+    ${list('What sets the level', r.why)}<h3>Who signs</h3><p class="small">${r.signoff}</p>
+    ${list('No plan yet', r.noplan.map(i => i.text))}${list('Still high risk after every safeguard', r.stuck.map(h => h.what || 'Harm not described'))}` : '');
+  const open = new Map(r.missing.map(i => [i.id, i.state]));
+  for (const i of r.required) { const e = $('m-' + i.id); if (e) { e.className = open.has(i.id) ? 'need' : 'ok'; e.textContent = open.has(i.id) ? {planned: 'To finish', 'no evidence': 'Add the evidence', 'no reason': 'Add the reason', 'not started': 'Not started'}[open.get(i.id)] : 'Done'; } }
+  r.harms.forEach((h, n) => { if (!$('now-' + n)) return; for (const [id, v] of [['now-', h.now], ['then-', h.target]]) { $(id + n).textContent = A.RATING[v] || 'Not rated'; $(id + n).className = 'r' + v; }
+    $('c-' + n).textContent = h.by.length ? `${h.by.length} safeguard${h.by.length > 1 ? 's' : ''} against this${h.working ? ', all finished' : ', not all finished'}` : 'Choose the safeguards against this'; });
+  $('md').textContent = A.markdown(A.report(cur()));
+  save();
+}
+const note = (id, k) => cur().safeguards[id] ||= {answer: '', evidence: ''};
+function change(e) {
+  const d = e.target.dataset, v = e.target.value, s = cur();
+  if (d.f) s[d.f] = v;
+  else if (d.k) { s[d.k][d.q] = d.k === 'impact' ? +v : v; if (e.type === 'change') { safes(); result(); return; } }
+  else if (d.a) note(d.a).answer = v;
+  else if (d.e) note(d.e).evidence = v;
+  else if (d.by) { const by = s.harms[d.h].by; e.target.checked ? by.includes(d.by) || by.push(d.by) : by.splice(by.indexOf(d.by), by.includes(d.by) ? 1 : 0); }
+  else if (d.p) s.harms[d.h][d.p] = d.p === 'what' ? v : +v;
+  else return;
+  before = null; $('undo').hidden = true; result();
+}
+$('form').addEventListener('input', change); $('form').addEventListener('change', e => { if (e.target.id === 'only') safes(), result(); else change(e); });
+$('picks').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; S.cur = b.dataset.pick; before = null; $('undo').hidden = true; $('said').textContent = ''; form(); $('pick-' + S.cur).focus({preventScroll: true}); });
+$('add').onclick = () => { cur().harms.push({what: '', severity: 0, before: 0, after: 0, by: []}); harms(); result(); $('h-' + (cur().harms.length - 1)).focus(); };
+$('harmlist').addEventListener('click', e => { if (e.target.dataset.del) { keep(); cur().harms.splice(+e.target.dataset.del, 1); harms(); result(); $('said').textContent = ''; $('add').focus(); } });
+function keep() { before = {cur: S.cur, form: copyOf(cur())}; $('undo').hidden = false; $('undo').textContent = 'Undo last removal'; }
+$('clear').onclick = () => { keep(); $('undo').textContent = 'Undo reset'; S.forms[S.cur] = start(S.cur); form(); $('said').textContent = 'Reset.'; };
+$('undo').onclick = () => { if (!before) return; S.cur = before.cur; S.forms[S.cur] = before.form; before = null; $('undo').hidden = true; form(); $('said').textContent = 'Restored.'; };
+const put = async t => { try { await navigator.clipboard.writeText(t); $('said').textContent = 'Copied.'; } catch { $('said').textContent = 'Copying is blocked here. Select the report text instead.'; } };
+$('copy').onclick = () => put($('md').textContent); $('copyjson').onclick = () => put(JSON.stringify(cur(), null, 2));
+$('load').onclick = () => { let d; try { d = JSON.parse($('paste').value); } catch { d = null; } if (!d || typeof d !== 'object' || !d.screen) { $('said').textContent = 'That text is not a saved set of answers.'; return; }
+  S.cur = 'mine'; keep(); $('undo').textContent = 'Undo load'; S.forms.mine = A.clean(d); $('paste').value = ''; form(); $('said').textContent = 'Loaded.'; };
+try { take(JSON.parse(localStorage.getItem(KEY))); } catch {}
+const hot = window.claude?.hot; hot?.snapshot?.(() => S);
+const boot = d => { take(d); form(); };
+form(); if (hot?.ready) hot.ready(boot);
+}
+</script>
+</body>
+</html>

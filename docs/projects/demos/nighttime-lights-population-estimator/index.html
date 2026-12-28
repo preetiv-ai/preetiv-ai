@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Night lights population</title>
+<meta name="claude:search" content="An interactive night map of New Zealand that estimates how many people live in each lit town from satellite brightness alone, next to the 2023 census count. Tap a town or search for one, compare estimates with real counts on a chart, and try your own numbers in a calculator. Also called a VIIRS nighttime lights population model.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band">
+  <h1>From night lights alone, half of New Zealand's towns come out within a third of their real population</h1>
+  <p>Each outline is a patch of light seen from space. The colour compares the people estimated from its light with the people counted in the 2023 census. Tap one to see both.</p>
+</header>
+<main>
+<section class="stage" aria-label="Map of lit places">
+  <div id="map">
+    <canvas id="cv" tabindex="0" aria-label="Night lights map of New Zealand. Arrow keys move it, plus and minus zoom."></canvas>
+    <p id="wait">Loading the map…</p>
+    <div id="zoom"><button id="z-in" aria-label="Zoom in">+</button><button id="z-out" aria-label="Zoom out">−</button><button id="z-all" aria-label="Show all of New Zealand">All</button></div>
+    <div id="key"><span><i class="k over"></i>Estimate over 25% too high</span><span><i class="k near"></i>Within 25%</span><span><i class="k under"></i>Over 25% too low</span></div>
+  </div>
+  <aside>
+    <label for="find">Find a town</label>
+    <input id="find" list="names" autocomplete="off" placeholder="Type a name">
+    <datalist id="names"></datalist>
+    <div id="card" aria-live="polite"></div>
+  </aside>
+</section>
+
+<section class="band">
+  <h2>Big towns are easy, small ones are a gamble</h2>
+  <p>Every dot is a lit place where at least 100 people live. On the line, the estimate matches the census. The model had never seen the region it was estimating.</p>
+  <div class="two wide">
+    <svg id="plot" role="img" aria-label="Estimated against counted population for lit places"></svg>
+    <div>
+      <h3>If the lights say…</h3>
+      <div id="ranges"></div>
+      <p class="note">These ranges hold 8 out of 10 places with an estimate of that size.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band deep">
+  <div class="two">
+    <div>
+      <h2>How far the light spreads matters more than how bright it is</h2>
+      <p>Typical miss for the <span id="n-real"></span> lit places with 1,000 people or more. A miss of 1.5 times means the estimate was half as big again, or a third too small.</p>
+      <div id="models" class="bars"></div>
+      <p class="note">Adding brightness to area barely moves the typical miss. It does cut the number of places wrongly taken for towns, from <span id="f-area"></span> to <span id="f-both"></span>.</p>
+    </div>
+    <div>
+      <h2>Try it on any place</h2>
+      <p>Two numbers go in: how much ground is lit, and how bright it is on average.</p>
+      <label for="c-area">Lit area: <output id="o-area"></output></label>
+      <input id="c-area" type="range" min="0" max="100" value="55">
+      <label for="c-bright">Average brightness: <output id="o-bright"></output></label>
+      <input id="c-bright" type="range" min="0" max="100" value="45">
+      <p id="c-out" aria-live="polite"></p>
+      <p class="note" id="c-note">For the same area, brighter means fewer people. Very bright patches tend to be ports, mills and shops.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <h2>Bright places where almost nobody lives</h2>
+  <p>The lights suggest a town of 1,000 or more in each of these <span id="n-false"></span> places, but the census counted fewer than 500 people. Industry and other night-time sites light up too. The twelve biggest are listed.</p>
+  <div id="spots"></div>
+</section>
+
+<section class="band deep">
+  <div class="two">
+    <div>
+      <h2>Brighter does not mean growing</h2>
+      <p>From 2018 to 2023 New Zealand's light grew faster than its people. Town by town, the two changes are barely related (correlation <span id="t-corr"></span>), so this method should not be used to track growth.</p>
+      <div id="time" class="bars"></div>
+      <p class="note">Some of the change comes from the lamps. This sensor barely sees blue light, so a street that switches to white LEDs can look dimmer from space.</p>
+    </div>
+    <div>
+      <h2>What to keep in mind</h2>
+      <ul>
+        <li><b id="dark"></b> of people live where the satellite sees no steady light. The model says nothing about them.</li>
+        <li>Neighbouring towns whose lights touch count as one place. "Wellington" here includes the Hutt Valley and Porirua.</li>
+        <li>Town edges come from the light, never the census. Census edges would have looked far better (typical miss <span id="leak"></span>), but only because the outline already gives the answer away.</li>
+        <li>The fit is for New Zealand in 2023. Other countries light their streets differently.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note src">Light: middle value of the 2023 monthly VIIRS maps, Earth Observation Group and World Bank "Light Every Night". People: Stats NZ, 2023 Census, CC BY 4.0. Buildings and place names: Overture Maps, © OpenStreetMap contributors and others.</p>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

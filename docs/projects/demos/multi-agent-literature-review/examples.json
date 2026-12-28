@@ -1,0 +1,1912 @@
+{
+ "papers": 2378,
+ "note": "Saved run, written by Qwen3 4B, a small model on an ordinary computer. Claude has not been scored.",
+ "finding": "Reading one paper at a time did more than the critic",
+ "bars": [
+  {
+   "label": "One agent, one prompt",
+   "percent": 73.1,
+   "text": "19 of 26"
+  },
+  {
+   "label": "Team, before the critic",
+   "percent": 96,
+   "text": "24 of 25"
+  },
+  {
+   "label": "Team, after the critic",
+   "percent": 96,
+   "text": "24 of 25"
+  }
+ ],
+ "notes": [
+  "Sentences that a separate fact-checking model found supported by the papers they cite, over 5 questions with Qwen3 4B. That model agrees with experts on 51 of 60 claims, so treat this small test as a hint.",
+  "The team is not better at everything. One agent cited a paper that experts had listed for 3 of 5 questions, the team for 1. The team also needs about 30 model calls for each review, against 1.",
+  "This small critic is too strict. On 40 claims marked by experts it caught 16 of 16 wrong ones, but also turned down 17 of 24 correct ones."
+ ],
+ "reviews": [
+  {
+   "question": "What are some good datasets for conversational question answering?",
+   "papers": [
+    {
+     "id": "52055325",
+     "title": "CoQA: A Conversational Question Answering Challenge",
+     "url": "https://api.semanticscholar.org/CorpusID:52055325"
+    },
+    {
+     "id": "222290679",
+     "title": "Open-Domain Question Answering Goes Conversational via Question Rewriting",
+     "url": "https://api.semanticscholar.org/CorpusID:222290679"
+    },
+    {
+     "id": "248780537",
+     "title": "MMCoQA: Conversational Question Answering over Text, Tables, and Images",
+     "url": "https://api.semanticscholar.org/CorpusID:248780537"
+    },
+    {
+     "id": "252918278",
+     "title": "PACIFIC: Towards Proactive Conversational Question Answering over Tabular and Textual Data in Finance *",
+     "url": "https://api.semanticscholar.org/CorpusID:252918278"
+    },
+    {
+     "id": "218487043",
+     "title": "DoQA -Accessing Domain-Specific FAQs via Conversational QA",
+     "url": "https://api.semanticscholar.org/CorpusID:218487043"
+    },
+    {
+     "id": "248987294",
+     "title": "Multi 2 WOZ: A Robust Multilingual Dataset and Conversational Pretraining for Task-Oriented Dialog",
+     "url": "https://api.semanticscholar.org/CorpusID:248987294"
+    },
+    {
+     "id": "259370710",
+     "title": "SIMMC-VR: A Task-oriented Multimodal Dialog Dataset with Situated and Immersive VR Streams",
+     "url": "https://api.semanticscholar.org/CorpusID:259370710"
+    }
+   ],
+   "draft": [
+    {
+     "heading": "Multimodal and multi-domain conversational datasets",
+     "sentences": [
+      {
+       "text": "MMCoQA and PACIFIC offer multimodal and domain-specific data for conversational QA, integrating text, tables, images, and numerical reasoning in financial contexts.",
+       "papers": [
+        "248780537",
+        "252918278"
+       ]
+      },
+      {
+       "text": "SIMMC-VR introduces video-grounded, immersive dialog data with egocentric visual streams, enabling spatial and temporal understanding in real-world interactions.",
+       "papers": [
+        "259370710"
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Large-scale, multi-domain, and real-world dialog datasets",
+     "sentences": [
+      {
+       "text": "CoQA and DoQA provide large-scale, diverse dialog data with natural conversations and domain-specific FAQs for training and evaluating conversational QA systems.",
+       "papers": [
+        "52055325",
+        "218487043"
+       ]
+      },
+      {
+       "text": "MULTI 2 WOZ enables cross-lingual evaluation across Chinese, German, Arabic, and Russian, supporting multilingual conversational QA in task-oriented settings.",
+       "papers": [
+        "248987294"
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Task-specific and challenging evaluation benchmarks",
+     "sentences": [
+      {
+       "text": "QReCC includes annotations for question rewriting and passage retrieval, with a baseline F1 of 19.10 against a human upper bound of 75.45, highlighting task difficulty.",
+       "papers": [
+        "222290679"
+       ]
+      },
+      {
+       "text": "MMCoQA benchmarks show significant room for improvement in multimodal systems, indicating current models lack robust evidence retrieval and answer extraction.",
+       "papers": [
+        "248780537"
+       ]
+      }
+     ]
+    }
+   ],
+   "sections": [
+    {
+     "heading": "Multimodal and multi-domain conversational datasets",
+     "sentences": [
+      {
+       "text": "The authors constructed the first multimodal conversational QA dataset, MMConvQA, which includes questions annotated with natural language answers, evidence, and decontextualized self-contained questions across text, tables, and images.",
+       "papers": [
+        "248780537"
+       ]
+      },
+      {
+       "text": "SIMMC-VR introduces video-grounded, immersive dialog data with egocentric visual streams, enabling spatial and temporal understanding in real-world interactions.",
+       "papers": [
+        "259370710"
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Large-scale, multi-domain, and real-world dialog datasets",
+     "sentences": [
+      {
+       "text": "The CoQA dataset contains 127k conversational questions and answers derived from 8k dialogues about text passages across seven diverse domains.",
+       "papers": [
+        "52055325"
+       ]
+      },
+      {
+       "text": "The authors introduce MULTI 2 WOZ, a multilingual multidomain task-oriented dialog dataset derived from the English MULTIWOZ, covering Chinese, German, Arabic, and Russian with gold-standard dialogs directly comparable to English data.",
+       "papers": [
+        "248987294"
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Task-specific and challenging evaluation benchmarks",
+     "sentences": [
+      {
+       "text": "QReCC includes annotations for question rewriting and passage retrieval, with a baseline F1 of 19.10 against a human upper bound of 75.45, highlighting task difficulty.",
+       "papers": [
+        "222290679"
+       ]
+      },
+      {
+       "text": "The authors report benchmarking results indicating ample room for improvement in multimodal conversational QA systems.",
+       "papers": [
+        "248780537"
+       ]
+      }
+     ]
+    }
+   ],
+   "log": [
+    {
+     "from": "searcher",
+     "to": "all",
+     "type": "plan",
+     "queries": [
+      "conversational question answering dataset benchmark",
+      "dialogue understanding dataset evaluation metrics",
+      "turn-based question answering dataset",
+      "multi-hop question answering dataset"
+     ]
+    },
+    {
+     "from": "searcher",
+     "to": "summarizer",
+     "type": "papers",
+     "found": 16,
+     "titles": [
+      "CoQA: A Conversational Question Answering Challenge",
+      "Open-Domain Question Answering Goes Conversational via Question Rewriting",
+      "MMCoQA: Conversational Question Answering over Text, Tables, and Images",
+      "PACIFIC: Towards Proactive Conversational Question Answering over Tabular and Textual Data in Finance *"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "CoQA: A Conversational Question Answering Challenge",
+     "claims": [
+      "The CoQA dataset contains 127k conversational questions and answers derived from 8k dialogues about text passages across seven diverse domains.",
+      "CoQA includes free-form answers with highlighted evidence in the passage, making it suitable for training and evaluating conversational question answering systems."
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "Open-Domain Question Answering Goes Conversational via Question Rewriting",
+     "claims": [
+      "The authors introduced QReCC, a dataset of 14K conversations with 80K question-answer pairs, designed to support conversational question answering through question rewriting and passage retrieval.",
+      "QReCC includes annotations for subtasks such as question rewriting and passage retrieval, enabling training and evaluation of end-to-end conversational QA models on 10M web pages.",
+      "A baseline model on QReCC achieved an F1 score of 19.10, highlighting the challenge of the task compared to a human upper bound of 75.45."
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "MMCoQA: Conversational Question Answering over Text, Tables, and Images",
+     "claims": [
+      "The authors constructed the first multimodal conversational QA dataset, MMConvQA, which includes questions annotated with natural language answers, evidence, and decontextualized self-contained questions across text, tables, and images.",
+      "The authors introduced an end-to-end baseline model for MMCoQA that handles question understanding, multi-modal evidence retrieval, and answer extraction.",
+      "The authors report benchmarking results showing that there is ample room for improvement in multimodal conversational QA systems."
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "PACIFIC: Towards Proactive Conversational Question Answering over Tabular and Textual Data in Finance *",
+     "claims": [
+      "The authors present PACIFIC, a new dataset designed for proactive conversational question answering in finance that includes hybrid tabular and textual contexts and requires numerical reasoning.",
+      "PACIFIC introduces a new task, Proactive Conversational Question Answering (PCQA), which combines clarification question generation and conversational question answering over hybrid data.",
+      "The authors propose UniPCQA, a method that reformulates numerical reasoning as code generation within a Seq2Seq framework and performs multi-task learning with an ensemble strategy to mitigate error propagation."
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "searcher",
+     "type": "gaps",
+     "missing": [
+      {
+       "gap": "real-time interaction",
+       "query": "real-time conversational QA dataset streaming interaction"
+      },
+      {
+       "gap": "multilingual support",
+       "query": "multilingual conversational QA dataset cross-language"
+      }
+     ]
+    },
+    {
+     "from": "searcher",
+     "to": "summarizer",
+     "type": "papers",
+     "found": 16,
+     "titles": [
+      "DoQA -Accessing Domain-Specific FAQs via Conversational QA",
+      "Multi 2 WOZ: A Robust Multilingual Dataset and Conversational Pretraining for Task-Oriented Dialog",
+      "SIMMC-VR: A Task-oriented Multimodal Dialog Dataset with Situated and Immersive VR Streams"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "DoQA -Accessing Domain-Specific FAQs via Conversational QA",
+     "claims": [
+      "The authors present DoQA, a dataset of 2,437 dialogues and 10,917 QA pairs collected from three Stack Exchange sites using the Wizard of Oz method with crowdsourcing.",
+      "DoQA is a multi-domain dataset of conversational QA interactions designed for accessing domain-specific FAQs.",
+      "DoQA includes well-defined information needs and natural conversations, making it suitable for training conversational QA systems in FAQ-based domains."
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "Multi 2 WOZ: A Robust Multilingual Dataset and Conversational Pretraining for Task-Oriented Dialog",
+     "claims": [
+      "The authors introduce MULTI 2 WOZ, a multilingual multidomain task-oriented dialog dataset derived from the English MULTIWOZ, covering Chinese, German, Arabic, and Russian with gold-standard dialogs directly comparable to English data.",
+      "MULTI 2 WOZ enables reliable and comparative evaluation of cross-lingual transfer performance in task-oriented dialog, which is relevant to conversational question answering in multilingual settings.",
+      "The dataset provides a robust resource for training and evaluating conversational models in multilingual task-oriented dialog, supporting few-shot transfer and cross-lingual generalization in real-world conversational scenarios."
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "SIMMC-VR: A Task-oriented Multimodal Dialog Dataset with Situated and Immersive VR Streams",
+     "claims": [
+      "The authors propose SIMMC-VR, a video-grounded task-oriented dialog dataset that captures real-world AI-assisted user interactions in VR, incorporating egocentric visual streams and visually-grounded templates to support spatial and temporal understanding in conversations."
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "draft",
+     "sentences": 6
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "review",
+     "sentence": "MMCoQA and PACIFIC offer multimodal and domain-specific data for conversational QA, integrating text, tables, images, and numerical reasoning in financial contexts.",
+     "problem": "The abstract does not say this.",
+     "verdict": "not_in_source",
+     "titles": [
+      "MMCoQA: Conversational Question Answering over Text, Tables, and Images",
+      "PACIFIC: Towards Proactive Conversational Question Answering over Tabular and Textual Data in Finance *"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "all",
+     "type": "dropped",
+     "where": "review",
+     "sentence": "MMCoQA and PACIFIC offer multimodal and domain-specific data for conversational QA, integrating text, tables, images, and numerical reasoning in financial contexts.",
+     "titles": [
+      "MMCoQA: Conversational Question Answering over Text, Tables, and Images",
+      "PACIFIC: Towards Proactive Conversational Question Answering over Tabular and Textual Data in Finance *"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "review",
+     "sentence": "CoQA and DoQA provide large-scale, diverse dialog data with natural conversations and domain-specific FAQs for training and evaluating conversational QA systems.",
+     "problem": "The abstract does not say this.",
+     "verdict": "not_in_source",
+     "titles": [
+      "CoQA: A Conversational Question Answering Challenge",
+      "DoQA -Accessing Domain-Specific FAQs via Conversational QA"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "all",
+     "type": "dropped",
+     "where": "review",
+     "sentence": "CoQA and DoQA provide large-scale, diverse dialog data with natural conversations and domain-specific FAQs for training and evaluating conversational QA systems.",
+     "titles": [
+      "CoQA: A Conversational Question Answering Challenge",
+      "DoQA -Accessing Domain-Specific FAQs via Conversational QA"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "review",
+     "sentence": "MULTI 2 WOZ enables cross-lingual evaluation across Chinese, German, Arabic, and Russian, supporting multilingual conversational QA in task-oriented settings.",
+     "problem": "The abstract does not say this.",
+     "verdict": "not_in_source",
+     "titles": [
+      "Multi 2 WOZ: A Robust Multilingual Dataset and Conversational Pretraining for Task-Oriented Dialog"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "all",
+     "type": "dropped",
+     "where": "review",
+     "sentence": "MULTI 2 WOZ enables cross-lingual evaluation across Chinese, German, Arabic, and Russian, supporting multilingual conversational QA in task-oriented settings.",
+     "titles": [
+      "Multi 2 WOZ: A Robust Multilingual Dataset and Conversational Pretraining for Task-Oriented Dialog"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "review",
+     "sentence": "MMCoQA benchmarks show significant room for improvement in multimodal systems, indicating current models lack robust evidence retrieval and answer extraction.",
+     "problem": "The abstract does not say this.",
+     "verdict": "not_in_source",
+     "titles": [
+      "MMCoQA: Conversational Question Answering over Text, Tables, and Images"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "fixed",
+     "where": "review",
+     "before": "MMCoQA benchmarks show significant room for improvement in multimodal systems, indicating current models lack robust evidence retrieval and answer extraction.",
+     "sentence": "The authors report benchmarking results indicating ample room for improvement in multimodal conversational QA systems.",
+     "titles": [
+      "MMCoQA: Conversational Question Answering over Text, Tables, and Images"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "all",
+     "type": "replaced",
+     "where": "review",
+     "before": "MMCoQA and PACIFIC offer multimodal and domain-specific data for conversational QA, integrating text, tables, images, and numerical reasoning in financial contexts.",
+     "sentence": "The authors constructed the first multimodal conversational QA dataset, MMConvQA, which includes questions annotated with natural language answers, evidence, and decontextualized self-contained questions across text, tables, and images.",
+     "papers": [
+      "248780537"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "all",
+     "type": "replaced",
+     "where": "review",
+     "before": "CoQA and DoQA provide large-scale, diverse dialog data with natural conversations and domain-specific FAQs for training and evaluating conversational QA systems.",
+     "sentence": "The CoQA dataset contains 127k conversational questions and answers derived from 8k dialogues about text passages across seven diverse domains.",
+     "papers": [
+      "52055325"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "all",
+     "type": "replaced",
+     "where": "review",
+     "before": "MULTI 2 WOZ enables cross-lingual evaluation across Chinese, German, Arabic, and Russian, supporting multilingual conversational QA in task-oriented settings.",
+     "sentence": "The authors introduce MULTI 2 WOZ, a multilingual multidomain task-oriented dialog dataset derived from the English MULTIWOZ, covering Chinese, German, Arabic, and Russian with gold-standard dialogs directly comparable to English data.",
+     "papers": [
+      "248987294"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "all",
+     "type": "approved",
+     "sentences": 6
+    }
+   ],
+   "calls": 33
+  },
+  {
+   "question": "Have any new metrics been developed to assess the factual alignment of machine-generated summaries with their original source texts?",
+   "papers": [
+    {
+     "id": "231951460",
+     "title": "Entity-level Factual Consistency of Abstractive Text Summarization",
+     "url": "https://api.semanticscholar.org/CorpusID:231951460"
+    },
+    {
+     "id": "204976362",
+     "title": "Evaluating the Factual Consistency of Abstractive Text Summarization",
+     "url": "https://api.semanticscholar.org/CorpusID:204976362"
+    },
+    {
+     "id": "256460965",
+     "title": "X-FACTOR: A Cross-metric Evaluation of Factual Correctness in Abstractive Summarization",
+     "url": "https://api.semanticscholar.org/CorpusID:256460965"
+    },
+    {
+     "id": "258947273",
+     "title": "ALIGNSCORE: Evaluating Factual Consistency with A Unified Alignment Function",
+     "url": "https://api.semanticscholar.org/CorpusID:258947273"
+    },
+    {
+     "id": "253761434",
+     "title": "HaRiM + : Evaluating Summary Quality with Hallucination Risk",
+     "url": "https://api.semanticscholar.org/CorpusID:253761434"
+    }
+   ],
+   "draft": [
+    {
+     "heading": "Entity-level factual consistency metrics",
+     "sentences": [
+      {
+       "text": "New metrics quantify entity-level factual consistency between generated summaries and original source texts.",
+       "papers": [
+        "231951460",
+        "204976362"
+       ]
+      },
+      {
+       "text": "These metrics assess whether entities in summaries accurately reflect their presence and attributes in source texts.",
+       "papers": [
+        "231951460"
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Model-based verification of factual consistency",
+     "sentences": [
+      {
+       "text": "A weakly-supervised model-based approach predicts factual consistency and identifies inconsistent spans in summaries.",
+       "papers": [
+        "204976362"
+       ]
+      },
+      {
+       "text": "The method extracts supporting spans and detects inconsistencies using a trained model without full supervision.",
+       "papers": [
+        "204976362"
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Cross-metric evaluation of factuality",
+     "sentences": [
+      {
+       "text": "X-FACTOR evaluates how tuning a model on one factuality metric affects performance on other metrics.",
+       "papers": [
+        "256460965"
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Unified alignment and hallucination risk metrics",
+     "sentences": [
+      {
+       "text": "ALIGNSCORE is a unified metric that evaluates factual consistency across diverse scenarios without relying on NLI or QA tasks.",
+       "papers": [
+        "258947273"
+       ]
+      },
+      {
+       "text": "ALIGNSCORE improves over existing metrics on 22 datasets, including 19 previously unseen, and matches or outperforms GPT-based metrics.",
+       "papers": [
+        "258947273"
+       ]
+      },
+      {
+       "text": "HaRiM + estimates hallucination risk using token likelihoods from a reference-free summarization model.",
+       "papers": [
+        "253761434"
+       ]
+      }
+     ]
+    }
+   ],
+   "sections": [
+    {
+     "heading": "Entity-level factual consistency metrics",
+     "sentences": [
+      {
+       "text": "The authors propose new metrics to quantify entity-level factual consistency of generated summaries with respect to original source documents.",
+       "papers": [
+        "231951460",
+        "204976362"
+       ]
+      },
+      {
+       "text": "These metrics assess whether entities in summaries accurately reflect their presence and attributes in source texts.",
+       "papers": [
+        "231951460"
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Model-based verification of factual consistency",
+     "sentences": [
+      {
+       "text": "A weakly-supervised model-based approach predicts factual consistency and identifies inconsistent spans in summaries.",
+       "papers": [
+        "204976362"
+       ]
+      },
+      {
+       "text": "The authors use weakly-supervised training to extract supporting spans and detect inconsistencies, outperforming models with strong supervision.",
+       "papers": [
+        "204976362"
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Cross-metric evaluation of factuality",
+     "sentences": [
+      {
+       "text": "The authors show how tuning a model to output summaries based on a particular factuality metric influences factuality as determined by the other metrics.",
+       "papers": [
+        "256460965"
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Unified alignment and hallucination risk metrics",
+     "sentences": [
+      {
+       "text": "The authors develop ALIGNSCORE using diverse data including NLI and QA tasks, enabling evaluation across factual inconsistency scenarios.",
+       "papers": [
+        "258947273"
+       ]
+      },
+      {
+       "text": "The authors propose ALIGNSCORE, a new unified metric that evaluates factual consistency across diverse scenarios such as contradictions and hallucinations without relying on specific tasks like NLI or QA.",
+       "papers": [
+        "258947273"
+       ]
+      },
+      {
+       "text": "The authors propose HaRiM +, a reference-free metric that estimates hallucination risk using token likelihoods from a summarization model.",
+       "papers": [
+        "253761434"
+       ]
+      }
+     ]
+    }
+   ],
+   "log": [
+    {
+     "from": "searcher",
+     "to": "all",
+     "type": "plan",
+     "queries": [
+      "factual alignment machine summary source text evaluation",
+      "factuality metric summarization truthfulness benchmark",
+      "truthfulness scoring generative summary original text",
+      "factual consistency summarization evaluation metric"
+     ]
+    },
+    {
+     "from": "searcher",
+     "to": "summarizer",
+     "type": "papers",
+     "found": 16,
+     "titles": [
+      "Entity-level Factual Consistency of Abstractive Text Summarization",
+      "Evaluating the Factual Consistency of Abstractive Text Summarization",
+      "X-FACTOR: A Cross-metric Evaluation of Factual Correctness in Abstractive Summarization",
+      "ALIGNSCORE: Evaluating Factual Consistency with A Unified Alignment Function",
+      "Estimation of Summary-to-Text Inconsistency by Mismatched Embeddings",
+      "HaRiM + : Evaluating Summary Quality with Hallucination Risk"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "Entity-level Factual Consistency of Abstractive Text Summarization",
+     "claims": [
+      "The authors propose a set of new metrics to quantify the entity-level factual consistency of generated summaries with respect to the original source documents.",
+      "The authors show that the entity hallucination problem can be alleviated by filtering the training data.",
+      "The authors propose a summary-worthy entity classification task and a joint entity and summary generation approach, which yield further improvements in entity-level metrics."
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "Evaluating the Factual Consistency of Abstractive Text Summarization",
+     "claims": [
+      "The authors propose a weakly-supervised, model-based approach for verifying factual consistency between machine-generated summaries and their original source texts by training a model to predict consistency, extract supporting spans, and identify inconsistent spans in summaries."
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "X-FACTOR: A Cross-metric Evaluation of Factual Correctness in Abstractive Summarization",
+     "claims": [
+      "The authors present X-FACTOR, a cross-metric evaluation that analyzes how tuning a model to output summaries based on one factuality metric influences factuality as determined by other metrics."
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "ALIGNSCORE: Evaluating Factual Consistency with A Unified Alignment Function",
+     "claims": [
+      "The authors propose ALIGNSCORE, a new unified metric that evaluates factual consistency across diverse scenarios such as contradictions and hallucinations without relying on specific tasks like NLI or QA.",
+      "ALIGNSCORE is trained on 4.7M examples from 7 tasks including NLI, QA, and summarization, and achieves substantial improvement over previous metrics on 22 evaluation datasets, including 19 previously unseen in training.",
+      "ALIGNSCORE, with 355M parameters, matches or outperforms metrics based on ChatGPT and GPT-4, which are orders of magnitude larger in scale."
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "Estimation of Summary-to-Text Inconsistency by Mismatched Embeddings",
+     "claims": [
+      "The authors propose ESTIME, a reference-free measure that detects minute factual inconsistencies between machine-generated summaries and their source texts by using mismatched embeddings."
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "HaRiM + : Evaluating Summary Quality with Hallucination Risk",
+     "claims": [
+      "The authors propose HaRiM + , a reference-free metric that estimates hallucination risk in generated summaries by leveraging token likelihoods from an off-the-shelf summarization model."
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "note",
+     "sentence": "The authors show that the entity hallucination problem can be alleviated by filtering the training data.",
+     "problem": "Filtering training data alone does not alleviate hallucination; the abstract says it reduces it, but only as part of a broader approach",
+     "verdict": "contradicted",
+     "titles": [
+      "Entity-level Factual Consistency of Abstractive Text Summarization"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "note",
+     "sentence": "The authors propose a summary-worthy entity classification task and a joint entity and summary generation approach, which yield further improvements in entity-level metrics.",
+     "problem": "Abstract says 'a summary-worthy entity classification task to the training process' and 'joint approach', but sentence adds 'and' implying both are proposed together; abstract doesn't specify which yields further improvements",
+     "verdict": "not_in_source",
+     "titles": [
+      "Entity-level Factual Consistency of Abstractive Text Summarization"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "note",
+     "sentence": "The authors propose ESTIME, a reference-free measure that detects minute factual inconsistencies between machine-generated summaries and their source texts by using mismatched embeddings.",
+     "problem": "Abstract mentions detecting inconsistencies in faithfulness and correlation with expert scores, but does not state ESTIME detects 'factual' inconsistencies.",
+     "verdict": "contradicted",
+     "titles": [
+      "Estimation of Summary-to-Text Inconsistency by Mismatched Embeddings"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "all",
+     "type": "dropped",
+     "where": "note",
+     "sentence": "The authors show that the entity hallucination problem can be alleviated by filtering the training data.",
+     "titles": [
+      "Entity-level Factual Consistency of Abstractive Text Summarization"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "all",
+     "type": "dropped",
+     "where": "note",
+     "sentence": "The authors propose a summary-worthy entity classification task and a joint entity and summary generation approach, which yield further improvements in entity-level metrics.",
+     "titles": [
+      "Entity-level Factual Consistency of Abstractive Text Summarization"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "all",
+     "type": "dropped",
+     "where": "note",
+     "sentence": "The authors propose ESTIME, a reference-free measure that detects minute factual inconsistencies between machine-generated summaries and their source texts by using mismatched embeddings.",
+     "titles": [
+      "Estimation of Summary-to-Text Inconsistency by Mismatched Embeddings"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "searcher",
+     "type": "gaps",
+     "missing": [
+      {
+       "gap": "temporal alignment",
+       "query": "factual alignment temporal order machine summary"
+      },
+      {
+       "gap": "citation-based verification",
+       "query": "factual alignment citation source text summarization"
+      }
+     ]
+    },
+    {
+     "from": "searcher",
+     "to": "summarizer",
+     "type": "papers",
+     "found": 13,
+     "titles": [
+      "Optimizing the Factual Correctness of a Summary: A Study of Summarizing Radiology Reports",
+      "Improving ROUGE for Timeline Summarization"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "Optimizing the Factual Correctness of a Summary: A Study of Summarizing Radiology Reports",
+     "claims": [
+      "The authors developed a framework to evaluate the factual correctness of generated summaries by factchecking them against reference texts using an information extraction module."
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "Improving ROUGE for Timeline Summarization",
+     "claims": [
+      "The authors introduced variants of ROUGE that enable alignment of daily summaries in timeline summarization using temporal distance or semantic similarity, offering a more nuanced evaluation than traditional metrics."
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "note",
+     "sentence": "The authors developed a framework to evaluate the factual correctness of generated summaries by factchecking them against reference texts using an information extraction module.",
+     "problem": "Uses 'reference texts' instead of 'its reference'; abstract specifies singular, specific reference",
+     "verdict": "not_in_source",
+     "titles": [
+      "Optimizing the Factual Correctness of a Summary: A Study of Summarizing Radiology Reports"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "note",
+     "sentence": "The authors introduced variants of ROUGE that enable alignment of daily summaries in timeline summarization using temporal distance or semantic similarity, offering a more nuanced evaluation than traditional metrics.",
+     "problem": "Abstract does not claim superiority in nuance; adds unsupported claim of 'more nuanced evaluation'",
+     "verdict": "not_in_source",
+     "titles": [
+      "Improving ROUGE for Timeline Summarization"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "all",
+     "type": "dropped",
+     "where": "note",
+     "sentence": "The authors developed a framework to evaluate the factual correctness of generated summaries by factchecking them against reference texts using an information extraction module.",
+     "titles": [
+      "Optimizing the Factual Correctness of a Summary: A Study of Summarizing Radiology Reports"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "all",
+     "type": "dropped",
+     "where": "note",
+     "sentence": "The authors introduced variants of ROUGE that enable alignment of daily summaries in timeline summarization using temporal distance or semantic similarity, offering a more nuanced evaluation than traditional metrics.",
+     "titles": [
+      "Improving ROUGE for Timeline Summarization"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "draft",
+     "sentences": 8
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "review",
+     "sentence": "New metrics quantify entity-level factual consistency between generated summaries and original source texts.",
+     "problem": "The abstract does not say this.",
+     "verdict": "not_in_source",
+     "titles": [
+      "Entity-level Factual Consistency of Abstractive Text Summarization",
+      "Evaluating the Factual Consistency of Abstractive Text Summarization"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "fixed",
+     "where": "review",
+     "before": "New metrics quantify entity-level factual consistency between generated summaries and original source texts.",
+     "sentence": "The authors propose new metrics to quantify entity-level factual consistency of generated summaries with respect to original source documents.",
+     "titles": [
+      "Entity-level Factual Consistency of Abstractive Text Summarization",
+      "Evaluating the Factual Consistency of Abstractive Text Summarization"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "review",
+     "sentence": "The method extracts supporting spans and detects inconsistencies using a trained model without full supervision.",
+     "problem": "'without full supervision' implies no supervision, but abstract uses weak supervision and compares to strong supervision",
+     "verdict": "contradicted",
+     "titles": [
+      "Evaluating the Factual Consistency of Abstractive Text Summarization"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "fixed",
+     "where": "review",
+     "before": "The method extracts supporting spans and detects inconsistencies using a trained model without full supervision.",
+     "sentence": "The authors use weakly-supervised training to extract supporting spans and detect inconsistencies, outperforming models with strong supervision.",
+     "titles": [
+      "Evaluating the Factual Consistency of Abstractive Text Summarization"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "review",
+     "sentence": "X-FACTOR evaluates how tuning a model on one factuality metric affects performance on other metrics.",
+     "problem": "Confuses 'performance' with 'factuality'; abstract discusses factuality, not performance.",
+     "verdict": "contradicted",
+     "titles": [
+      "X-FACTOR: A Cross-metric Evaluation of Factual Correctness in Abstractive Summarization"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "fixed",
+     "where": "review",
+     "before": "X-FACTOR evaluates how tuning a model on one factuality metric affects performance on other metrics.",
+     "sentence": "The authors show how tuning a model to output summaries based on a particular factuality metric influences factuality as determined by the other metrics.",
+     "titles": [
+      "X-FACTOR: A Cross-metric Evaluation of Factual Correctness in Abstractive Summarization"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "review",
+     "sentence": "ALIGNSCORE is a unified metric that evaluates factual consistency across diverse scenarios without relying on NLI or QA tasks.",
+     "problem": "Abstract states ALIGNSCORE uses NLI/QA data in training, so claiming it 'without relying on NLI or QA' is incorrect.",
+     "verdict": "contradicted",
+     "titles": [
+      "ALIGNSCORE: Evaluating Factual Consistency with A Unified Alignment Function"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "fixed",
+     "where": "review",
+     "before": "ALIGNSCORE is a unified metric that evaluates factual consistency across diverse scenarios without relying on NLI or QA tasks.",
+     "sentence": "The authors develop ALIGNSCORE using diverse data including NLI and QA tasks, enabling evaluation across factual inconsistency scenarios.",
+     "titles": [
+      "ALIGNSCORE: Evaluating Factual Consistency with A Unified Alignment Function"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "review",
+     "sentence": "ALIGNSCORE improves over existing metrics on 22 datasets, including 19 previously unseen, and matches or outperforms GPT-based metrics.",
+     "problem": "The abstract does not say this.",
+     "verdict": "not_in_source",
+     "titles": [
+      "ALIGNSCORE: Evaluating Factual Consistency with A Unified Alignment Function"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "all",
+     "type": "dropped",
+     "where": "review",
+     "sentence": "ALIGNSCORE improves over existing metrics on 22 datasets, including 19 previously unseen, and matches or outperforms GPT-based metrics.",
+     "titles": [
+      "ALIGNSCORE: Evaluating Factual Consistency with A Unified Alignment Function"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "review",
+     "sentence": "HaRiM + estimates hallucination risk using token likelihoods from a reference-free summarization model.",
+     "problem": "Misattributes 'reference-free' to model; abstract says metric is reference-free, not the model.",
+     "verdict": "contradicted",
+     "titles": [
+      "HaRiM + : Evaluating Summary Quality with Hallucination Risk"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "fixed",
+     "where": "review",
+     "before": "HaRiM + estimates hallucination risk using token likelihoods from a reference-free summarization model.",
+     "sentence": "The authors propose HaRiM +, a reference-free metric that estimates hallucination risk using token likelihoods from a summarization model.",
+     "titles": [
+      "HaRiM + : Evaluating Summary Quality with Hallucination Risk"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "all",
+     "type": "replaced",
+     "where": "review",
+     "before": "ALIGNSCORE improves over existing metrics on 22 datasets, including 19 previously unseen, and matches or outperforms GPT-based metrics.",
+     "sentence": "The authors propose ALIGNSCORE, a new unified metric that evaluates factual consistency across diverse scenarios such as contradictions and hallucinations without relying on specific tasks like NLI or QA.",
+     "papers": [
+      "258947273"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "all",
+     "type": "approved",
+     "sentences": 8
+    }
+   ],
+   "calls": 46
+  },
+  {
+   "question": "Could you point me to studies that have investigated dialectal variations and normalized text in non-Latin scripts, such as Arabic or Japanese?",
+   "papers": [
+    {
+     "id": "51867514",
+     "title": "Out-of-the-box Universal Romanization Tool uroman",
+     "url": "https://api.semanticscholar.org/CorpusID:51867514"
+    },
+    {
+     "id": "14366257",
+     "title": "Transliteration of Arabizi into Arabic Orthography: Developing a Parallel Annotated Arabizi-Arabic Script SMS/Chat Corpus",
+     "url": "https://api.semanticscholar.org/CorpusID:14366257"
+    },
+    {
+     "id": "14128603",
+     "title": "Hybrid Machine Translation Applied to Media Montoring",
+     "url": "https://api.semanticscholar.org/CorpusID:14128603"
+    }
+   ],
+   "draft": [
+    {
+     "heading": "Normalization of informal scripts into standard Arabic",
+     "sentences": [
+      {
+       "text": "The development of a parallel corpus transcribes informal Arabizi into standard Arabic script, enabling NLP tasks with dialectal variations.",
+       "papers": [
+        "14366257"
+       ]
+      },
+      {
+       "text": "A universal romanization tool converts Arabic and other scripts into Latin script, supporting cross-script string similarity without phonetic intermediates.",
+       "papers": [
+        "51867514"
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Incorporation of dialectal variations in social media text",
+     "sentences": [
+      {
+       "text": "The corpus accounts for phonological, morphological, and lexical dialectal differences in Arabic social media.",
+       "papers": [
+        "14366257"
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Normalization prior to machine translation",
+     "sentences": [
+      {
+       "text": "Utterances are normalized into Modern Standard Arabic before translation in a hybrid machine translation system.",
+       "papers": [
+        "14128603"
+       ]
+      }
+     ]
+    }
+   ],
+   "sections": [
+    {
+     "heading": "Normalization of informal scripts into standard Arabic",
+     "sentences": [
+      {
+       "text": "The authors describe creating a parallel Arabizi-Arabic script corpus for SMS/Chat data to support Arabic NLP.",
+       "papers": [
+        "14366257"
+       ]
+      },
+      {
+       "text": "A universal romanization tool converts Arabic and other scripts into Latin script, supporting cross-script string similarity without phonetic intermediates.",
+       "papers": [
+        "51867514"
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Incorporation of dialectal variations in social media text",
+     "sentences": [
+      {
+       "text": "The corpus accounts for phonological, morphological, and lexical dialectal differences in Arabic social media.",
+       "papers": [
+        "14366257"
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Normalization prior to machine translation",
+     "sentences": [
+      {
+       "text": "The authors normalize recognized utterances into Modern Standard Arabic before translating them using a hybrid machine translation system.",
+       "papers": [
+        "14128603"
+       ]
+      }
+     ]
+    }
+   ],
+   "log": [
+    {
+     "from": "searcher",
+     "to": "all",
+     "type": "plan",
+     "queries": [
+      "dialectal variation normalization arabic text",
+      "arabic dialect normalization machine learning",
+      "text normalization non-latin scripts japanese",
+      "dialect-to-standard arabic conversion evaluation"
+     ]
+    },
+    {
+     "from": "searcher",
+     "to": "summarizer",
+     "type": "papers",
+     "found": 16,
+     "titles": [
+      "Out-of-the-box Universal Romanization Tool uroman",
+      "SOME LINGUISTIC ISSUES IN THE MACHINE TRANSLITERATION OF CHINESE, JAPANESE, AND ARABIC NAMES",
+      "Using Transliteration of Proper Names from Arabic to Latin Script to Improve English-Arabic Word Alignment"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "Out-of-the-box Universal Romanization Tool uroman",
+     "claims": [
+      "uroman converts text in Arabic and other non-Latin scripts into a common Latin-script representation, enabling string-similarity metrics across scripts without intermediate phonetic representations."
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "SOME LINGUISTIC ISSUES IN THE MACHINE TRANSLITERATION OF CHINESE, JAPANESE, AND ARABIC NAMES",
+     "claims": []
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "Using Transliteration of Proper Names from Arabic to Latin Script to Improve English-Arabic Word Alignment",
+     "claims": []
+    },
+    {
+     "from": "critic",
+     "to": "searcher",
+     "type": "gaps",
+     "missing": [
+      {
+       "gap": "dialectal variation in Arabic",
+       "query": "Arabic dialects normalized text romanization"
+      },
+      {
+       "gap": "dialectal variation in Japanese",
+       "query": "Japanese dialects romanization normalization"
+      }
+     ]
+    },
+    {
+     "from": "searcher",
+     "to": "summarizer",
+     "type": "papers",
+     "found": 15,
+     "titles": [
+      "Applying mpaligner to Machine Transliteration with Japanese-Specific Heuristics",
+      "Transliteration of Arabizi into Arabic Orthography: Developing a Parallel Annotated Arabizi-Arabic Script SMS/Chat Corpus",
+      "Hybrid Machine Translation Applied to Media Montoring"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "Applying mpaligner to Machine Transliteration with Japanese-Specific Heuristics",
+     "claims": []
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "Transliteration of Arabizi into Arabic Orthography: Developing a Parallel Annotated Arabizi-Arabic Script SMS/Chat Corpus",
+     "claims": [
+      "The authors developed a parallel corpus that transcribes informal Arabizi, a non-standard romanization used in Arabic social media, into standard Arabic script to support natural language processing tasks.",
+      "The corpus accounts for dialectal variations in Arabic social media, including phonological, morphological, and lexical differences from Modern Standard Arabic, by normalizing informal text into Arabic orthography."
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "Hybrid Machine Translation Applied to Media Montoring",
+     "claims": [
+      "The system recognizes spoken utterances in Iraqi Colloquial Arabic, a dialectal variation of Arabic, and normalizes them into Modern Standard Arabic.",
+      "The recognized utterances are normalized into Modern Standard Arabic before being translated by a hybrid machine translation system."
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "note",
+     "sentence": "The system recognizes spoken utterances in Iraqi Colloquial Arabic, a dialectal variation of Arabic, and normalizes them into Modern Standard Arabic.",
+     "problem": "Abstract states input is MSArabic and Iraqi colloquial, but sentence claims system recognizes Iraqi colloquial as input.",
+     "verdict": "contradicted",
+     "titles": [
+      "Hybrid Machine Translation Applied to Media Montoring"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "all",
+     "type": "dropped",
+     "where": "note",
+     "sentence": "The system recognizes spoken utterances in Iraqi Colloquial Arabic, a dialectal variation of Arabic, and normalizes them into Modern Standard Arabic.",
+     "titles": [
+      "Hybrid Machine Translation Applied to Media Montoring"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "draft",
+     "sentences": 4
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "review",
+     "sentence": "The development of a parallel corpus transcribes informal Arabizi into standard Arabic script, enabling NLP tasks with dialectal variations.",
+     "problem": "Abstract does not state that transcription is 'into standard Arabic script' or that it enables NLP tasks with dialectal variations.",
+     "verdict": "not_in_source",
+     "titles": [
+      "Transliteration of Arabizi into Arabic Orthography: Developing a Parallel Annotated Arabizi-Arabic Script SMS/Chat Corpus"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "fixed",
+     "where": "review",
+     "before": "The development of a parallel corpus transcribes informal Arabizi into standard Arabic script, enabling NLP tasks with dialectal variations.",
+     "sentence": "The authors describe creating a parallel Arabizi-Arabic script corpus for SMS/Chat data to support Arabic NLP.",
+     "titles": [
+      "Transliteration of Arabizi into Arabic Orthography: Developing a Parallel Annotated Arabizi-Arabic Script SMS/Chat Corpus"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "review",
+     "sentence": "Utterances are normalized into Modern Standard Arabic before translation in a hybrid machine translation system.",
+     "problem": "Abstract says normalization happens after recognition, not before translation.",
+     "verdict": "contradicted",
+     "titles": [
+      "Hybrid Machine Translation Applied to Media Montoring"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "fixed",
+     "where": "review",
+     "before": "Utterances are normalized into Modern Standard Arabic before translation in a hybrid machine translation system.",
+     "sentence": "The authors normalize recognized utterances into Modern Standard Arabic before translating them using a hybrid machine translation system.",
+     "titles": [
+      "Hybrid Machine Translation Applied to Media Montoring"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "all",
+     "type": "approved",
+     "sentences": 4
+    }
+   ],
+   "calls": 23
+  },
+  {
+   "question": "I'm researching on the efficacy of recurrent networks in language modeling and CCG supertagging. Could you point me to studies that explore LSTM architectures and model comparisons in these tasks?",
+   "papers": [
+    {
+     "id": "3005102",
+     "title": "A RECURRENT NEURAL NETWORK WITHOUT CHAOS",
+     "url": "https://api.semanticscholar.org/CorpusID:3005102"
+    },
+    {
+     "id": "2043113",
+     "title": "An Empirical Exploration of Skip Connections for Sequential Tagging",
+     "url": "https://api.semanticscholar.org/CorpusID:2043113"
+    }
+   ],
+   "draft": [
+    {
+     "heading": "Performance of simplified recurrent models in language modeling",
+     "sentences": [
+      {
+       "text": "A simple gated recurrent neural network matches LSTM and GRU performance on word-level language modeling.",
+       "papers": [
+        "3005102"
+       ]
+      },
+      {
+       "text": "This suggests that complex LSTM architectures are not strictly necessary for competitive language modeling performance.",
+       "papers": [
+        "3005102"
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Skip connections in stacked bidirectional LSTMs for sequential tagging",
+     "sentences": [
+      {
+       "text": "Skip connections to cell outputs in stacked bidirectional LSTMs outperform those to gates or internal states.",
+       "papers": [
+        "2043113"
+       ]
+      },
+      {
+       "text": "Gated identity functions as skip mappings improve performance in sequential tagging tasks.",
+       "papers": [
+        "2043113"
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Efficacy of enhanced LSTMs in CCG supertagging and POS tagging",
+     "sentences": [
+      {
+       "text": "Deep stacked bidirectional LSTMs with skip connections achieve state-of-the-art results on CCG supertagging.",
+       "papers": [
+        "2043113"
+       ]
+      },
+      {
+       "text": "Similar improvements are observed on POS tagging using the same architecture with skip connections to cell outputs.",
+       "papers": [
+        "2043113"
+       ]
+      }
+     ]
+    }
+   ],
+   "sections": [
+    {
+     "heading": "Performance of simplified recurrent models in language modeling",
+     "sentences": [
+      {
+       "text": "A simple gated recurrent neural network matches LSTM and GRU performance on word-level language modeling.",
+       "papers": [
+        "3005102"
+       ]
+      },
+      {
+       "text": "The authors show their simple RNN matches LSTM/GRU performance with non-chaotic dynamics, contrasting standard gated models' chaotic behavior.",
+       "papers": [
+        "3005102"
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Skip connections in stacked bidirectional LSTMs for sequential tagging",
+     "sentences": [
+      {
+       "text": "Skip connections to cell outputs in stacked bidirectional LSTMs outperform those to gates or internal states.",
+       "papers": [
+        "2043113"
+       ]
+      },
+      {
+       "text": "The authors observe that using gated identity functions as skip mappings works pretty well.",
+       "papers": [
+        "2043113"
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Efficacy of enhanced LSTMs in CCG supertagging and POS tagging",
+     "sentences": [
+      {
+       "text": "They demonstrate that using gated identity functions as skip mappings yields effective performance and achieve state-of-the-art results on CCG supertagging using deep stacked bidirectional LSTM models.",
+       "papers": [
+        "2043113"
+       ]
+      },
+      {
+       "text": "The study reports comparable results on POS tagging when applying skip connections to cell outputs in stacked bidirectional LSTMs.",
+       "papers": [
+        "2043113"
+       ]
+      }
+     ]
+    }
+   ],
+   "log": [
+    {
+     "from": "searcher",
+     "to": "all",
+     "type": "plan",
+     "queries": [
+      "lstm language modeling recurrent neural network",
+      "recurrent neural network ccy supertagging performance",
+      "lstm vs gru language modeling benchmark",
+      "sequence modeling ccy tagging lstm architecture"
+     ]
+    },
+    {
+     "from": "searcher",
+     "to": "summarizer",
+     "type": "papers",
+     "found": 16,
+     "titles": [
+      "Supertagging with LSTMs",
+      "End-to-end Sequence Labeling via Bi-directional LSTM-CNNs-CRF",
+      "Improving Language Modeling using Densely Connected Recurrent Neural Networks"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "Supertagging with LSTMs",
+     "claims": [
+      "The authors demonstrate that bidirectional LSTMs outperform feed-forward architectures in CCG supertagging due to their ability to capture long-range syntactic information.",
+      "The study shows that models encoding the complete sentence are necessary for effective supertagging, highlighting the importance of contextual sentence representation in LSTM-based models.",
+      "The proposed LSTM model achieves a 1.5% absolute performance gain over existing approaches in CCG supertagging."
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "End-to-end Sequence Labeling via Bi-directional LSTM-CNNs-CRF",
+     "claims": [
+      "The authors introduce a bidirectional LSTM-CNN-CRF architecture that achieves state-of-the-art performance in part-of-speech tagging on the Penn Treebank WSJ corpus, demonstrating the efficacy of recurrent networks in sequence labeling tasks."
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "Improving Language Modeling using Densely Connected Recurrent Neural Networks",
+     "claims": [
+      "The authors introduce densely connected layers into recurrent neural networks and show that their architecture achieves similar perplexity to a standard stacked 2-layer LSTM but with six times fewer parameters."
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "note",
+     "sentence": "The authors demonstrate that bidirectional LSTMs outperform feed-forward architectures in CCG supertagging due to their ability to capture long-range syntactic information.",
+     "problem": "Abstract says feed-forward can compete with bidirectional LSTMs, not that bidirectional outperforms them",
+     "verdict": "contradicted",
+     "titles": [
+      "Supertagging with LSTMs"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "note",
+     "sentence": "The study shows that models encoding the complete sentence are necessary for effective supertagging, highlighting the importance of contextual sentence representation in LSTM-based models.",
+     "problem": "Abstract does not state necessity or highlight contextual representation as a key point",
+     "verdict": "not_in_source",
+     "titles": [
+      "Supertagging with LSTMs"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "note",
+     "sentence": "The proposed LSTM model achieves a 1.5% absolute performance gain over existing approaches in CCG supertagging.",
+     "problem": "Abstract says 1.5% gain, but says 'outperforms by an absolute gain of 1.5%' — this sentence implies the gain is from the model, but abstract says 'our model outperforms' — ambiguous",
+     "verdict": "contradicted",
+     "titles": [
+      "Supertagging with LSTMs"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "note",
+     "sentence": "The authors introduce a bidirectional LSTM-CNN-CRF architecture that achieves state-of-the-art performance in part-of-speech tagging on the Penn Treebank WSJ corpus, demonstrating the efficacy of recurrent networks in sequence labeling tasks.",
+     "problem": "Claims general efficacy of recurrent networks, not supported by abstract",
+     "verdict": "not_in_source",
+     "titles": [
+      "End-to-end Sequence Labeling via Bi-directional LSTM-CNNs-CRF"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "note",
+     "sentence": "The authors introduce densely connected layers into recurrent neural networks and show that their architecture achieves similar perplexity to a standard stacked 2-layer LSTM but with six times fewer parameters.",
+     "problem": "The abstract says something different.",
+     "verdict": "contradicted",
+     "titles": [
+      "Improving Language Modeling using Densely Connected Recurrent Neural Networks"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "all",
+     "type": "dropped",
+     "where": "note",
+     "sentence": "The authors demonstrate that bidirectional LSTMs outperform feed-forward architectures in CCG supertagging due to their ability to capture long-range syntactic information.",
+     "titles": [
+      "Supertagging with LSTMs"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "all",
+     "type": "dropped",
+     "where": "note",
+     "sentence": "The study shows that models encoding the complete sentence are necessary for effective supertagging, highlighting the importance of contextual sentence representation in LSTM-based models.",
+     "titles": [
+      "Supertagging with LSTMs"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "all",
+     "type": "dropped",
+     "where": "note",
+     "sentence": "The proposed LSTM model achieves a 1.5% absolute performance gain over existing approaches in CCG supertagging.",
+     "titles": [
+      "Supertagging with LSTMs"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "all",
+     "type": "dropped",
+     "where": "note",
+     "sentence": "The authors introduce a bidirectional LSTM-CNN-CRF architecture that achieves state-of-the-art performance in part-of-speech tagging on the Penn Treebank WSJ corpus, demonstrating the efficacy of recurrent networks in sequence labeling tasks.",
+     "titles": [
+      "End-to-end Sequence Labeling via Bi-directional LSTM-CNNs-CRF"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "all",
+     "type": "dropped",
+     "where": "note",
+     "sentence": "The authors introduce densely connected layers into recurrent neural networks and show that their architecture achieves similar perplexity to a standard stacked 2-layer LSTM but with six times fewer parameters.",
+     "titles": [
+      "Improving Language Modeling using Densely Connected Recurrent Neural Networks"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "searcher",
+     "type": "gaps",
+     "missing": [
+      {
+       "gap": "No paper so far answers the question",
+       "query": "I'm researching on the efficacy of recurrent networks in language modeling and CCG supertagging. Could you point me to studies that explore LSTM architectures and model comparisons in these tasks?"
+      }
+     ]
+    },
+    {
+     "from": "searcher",
+     "to": "summarizer",
+     "type": "papers",
+     "found": 15,
+     "titles": [
+      "A RECURRENT NEURAL NETWORK WITHOUT CHAOS",
+      "An Empirical Exploration of Skip Connections for Sequential Tagging"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "A RECURRENT NEURAL NETWORK WITHOUT CHAOS",
+     "claims": [
+      "A simple gated recurrent neural network is proposed that matches the performance of LSTMs and GRUs on word-level language modeling."
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "An Empirical Exploration of Skip Connections for Sequential Tagging",
+     "claims": [
+      "The authors investigate skip connections to LSTM cells in stacked bidirectional LSTMs for sequential tagging and find that skip connections to cell outputs outperform those to gates or internal states.",
+      "They demonstrate that using gated identity functions as skip mappings yields effective performance and achieve state-of-the-art results on CCG supertagging using deep stacked bidirectional LSTM models.",
+      "The study reports comparable results on POS tagging when applying skip connections to cell outputs in stacked bidirectional LSTMs."
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "draft",
+     "sentences": 6
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "review",
+     "sentence": "This suggests that complex LSTM architectures are not strictly necessary for competitive language modeling performance.",
+     "problem": "Abstract does not claim complexity of LSTMs is unnecessary; performance parity ≠ lack of necessity.",
+     "verdict": "not_in_source",
+     "titles": [
+      "A RECURRENT NEURAL NETWORK WITHOUT CHAOS"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "fixed",
+     "where": "review",
+     "before": "This suggests that complex LSTM architectures are not strictly necessary for competitive language modeling performance.",
+     "sentence": "The authors show their simple RNN matches LSTM/GRU performance with non-chaotic dynamics, contrasting standard gated models' chaotic behavior.",
+     "titles": [
+      "A RECURRENT NEURAL NETWORK WITHOUT CHAOS"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "review",
+     "sentence": "Gated identity functions as skip mappings improve performance in sequential tagging tasks.",
+     "problem": "Abstract only states 'works pretty well', not a performance improvement over baseline.",
+     "verdict": "not_in_source",
+     "titles": [
+      "An Empirical Exploration of Skip Connections for Sequential Tagging"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "fixed",
+     "where": "review",
+     "before": "Gated identity functions as skip mappings improve performance in sequential tagging tasks.",
+     "sentence": "The authors observe that using gated identity functions as skip mappings works pretty well.",
+     "titles": [
+      "An Empirical Exploration of Skip Connections for Sequential Tagging"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "review",
+     "sentence": "Deep stacked bidirectional LSTMs with skip connections achieve state-of-the-art results on CCG supertagging.",
+     "problem": "The abstract does not say this.",
+     "verdict": "not_in_source",
+     "titles": [
+      "An Empirical Exploration of Skip Connections for Sequential Tagging"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "all",
+     "type": "dropped",
+     "where": "review",
+     "sentence": "Deep stacked bidirectional LSTMs with skip connections achieve state-of-the-art results on CCG supertagging.",
+     "titles": [
+      "An Empirical Exploration of Skip Connections for Sequential Tagging"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "review",
+     "sentence": "Similar improvements are observed on POS tagging using the same architecture with skip connections to cell outputs.",
+     "problem": "The abstract does not say this.",
+     "verdict": "not_in_source",
+     "titles": [
+      "An Empirical Exploration of Skip Connections for Sequential Tagging"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "all",
+     "type": "dropped",
+     "where": "review",
+     "sentence": "Similar improvements are observed on POS tagging using the same architecture with skip connections to cell outputs.",
+     "titles": [
+      "An Empirical Exploration of Skip Connections for Sequential Tagging"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "all",
+     "type": "replaced",
+     "where": "review",
+     "before": "Deep stacked bidirectional LSTMs with skip connections achieve state-of-the-art results on CCG supertagging.",
+     "sentence": "They demonstrate that using gated identity functions as skip mappings yields effective performance and achieve state-of-the-art results on CCG supertagging using deep stacked bidirectional LSTM models.",
+     "papers": [
+      "2043113"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "all",
+     "type": "replaced",
+     "where": "review",
+     "before": "Similar improvements are observed on POS tagging using the same architecture with skip connections to cell outputs.",
+     "sentence": "The study reports comparable results on POS tagging when applying skip connections to cell outputs in stacked bidirectional LSTMs.",
+     "papers": [
+      "2043113"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "all",
+     "type": "approved",
+     "sentences": 6
+    }
+   ],
+   "calls": 33
+  },
+  {
+   "question": "Where can I find a corpus of CCG annotations for natural language processing tasks, and what notable work has leveraged this corpus specifically in the domain of supertagging?",
+   "papers": [
+    {
+     "id": "15984880",
+     "title": "Minimized models and grammar-informed initialization for supertagging with highly ambiguous lexicons",
+     "url": "https://api.semanticscholar.org/CorpusID:15984880"
+    },
+    {
+     "id": "1627573",
+     "title": "Creating a CCGbank and a wide-coverage CCG lexicon for German",
+     "url": "https://api.semanticscholar.org/CorpusID:1627573"
+    }
+   ],
+   "draft": [
+    {
+     "heading": "Corpora for CCG annotations in supertagging",
+     "sentences": [
+      {
+       "text": "The CCGbank and CCG-TUT corpora are used for supertagging with ambiguous lexicons, supporting evaluation of grammar-informed models and integer programming.",
+       "papers": [
+        "15984880"
+       ]
+      }
+     ]
+    }
+   ],
+   "sections": [
+    {
+     "heading": "Corpora for CCG annotations in supertagging",
+     "sentences": [
+      {
+       "text": "The authors evaluate grammar-informed models and integer programming on the CCGbank and CCG-TUT corpora.",
+       "papers": [
+        "15984880"
+       ]
+      }
+     ]
+    }
+   ],
+   "log": [
+    {
+     "from": "searcher",
+     "to": "all",
+     "type": "plan",
+     "queries": [
+      "CCG supertagging corpus annotation",
+      "supertagging benchmark CCG treebank",
+      "lexicalized grammar CCG annotation dataset",
+      "supertagging evaluation CCG parsing"
+     ]
+    },
+    {
+     "from": "searcher",
+     "to": "summarizer",
+     "type": "papers",
+     "found": 16,
+     "titles": [
+      "Chinese CCGbank: extracting CCG derivations from the Penn Chinese Treebank",
+      "Minimized models and grammar-informed initialization for supertagging with highly ambiguous lexicons",
+      "CCGbank: A Corpus of CCG Derivations and Dependency Structures Extracted from the Penn Treebank"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "Chinese CCGbank: extracting CCG derivations from the Penn Chinese Treebank",
+     "claims": []
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "Minimized models and grammar-informed initialization for supertagging with highly ambiguous lexicons",
+     "claims": [
+      "The authors evaluated grammar-informed tag transitions and integer programming minimization on the CCGbank and CCG-TUT corpora to improve supertagging performance with highly ambiguous lexicons."
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "CCGbank: A Corpus of CCG Derivations and Dependency Structures Extracted from the Penn Treebank",
+     "claims": []
+    },
+    {
+     "from": "critic",
+     "to": "searcher",
+     "type": "gaps",
+     "missing": [
+      {
+       "gap": "corpus availability",
+       "query": "CCGbank supertagging corpus download link"
+      },
+      {
+       "gap": "supertagging performance benchmarks",
+       "query": "supertagging CCGbank accuracy comparison"
+      }
+     ]
+    },
+    {
+     "from": "searcher",
+     "to": "summarizer",
+     "type": "papers",
+     "found": 13,
+     "titles": [
+      "Creating a CCGbank and a wide-coverage CCG lexicon for German",
+      "Punctuation normalisation for cleaner treebanks and parsers"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "Creating a CCGbank and a wide-coverage CCG lexicon for German",
+     "claims": [
+      "The authors created a German CCGbank containing 46,628 derivations from the German Tiger corpus, covering 95% of all complete sentences."
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "note",
+     "title": "Punctuation normalisation for cleaner treebanks and parsers",
+     "claims": []
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "draft",
+     "sentences": 1
+    },
+    {
+     "from": "critic",
+     "to": "summarizer",
+     "type": "reject",
+     "where": "review",
+     "sentence": "The CCGbank and CCG-TUT corpora are used for supertagging with ambiguous lexicons, supporting evaluation of grammar-informed models and integer programming.",
+     "problem": "Abstract does not state corpora are used for ambiguous lexicons; it only mentions them in context of evaluation.",
+     "verdict": "contradicted",
+     "titles": [
+      "Minimized models and grammar-informed initialization for supertagging with highly ambiguous lexicons"
+     ]
+    },
+    {
+     "from": "summarizer",
+     "to": "critic",
+     "type": "fixed",
+     "where": "review",
+     "before": "The CCGbank and CCG-TUT corpora are used for supertagging with ambiguous lexicons, supporting evaluation of grammar-informed models and integer programming.",
+     "sentence": "The authors evaluate grammar-informed models and integer programming on the CCGbank and CCG-TUT corpora.",
+     "titles": [
+      "Minimized models and grammar-informed initialization for supertagging with highly ambiguous lexicons"
+     ]
+    },
+    {
+     "from": "critic",
+     "to": "all",
+     "type": "approved",
+     "sentences": 1
+    }
+   ],
+   "calls": 15
+  }
+ ]
+}

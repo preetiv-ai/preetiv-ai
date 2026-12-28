@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pipeline repair agent</title>
+<meta name="claude:search" content="A replay of an AI agent repairing broken data pipelines. Pick a break, such as a renamed column or a wrong exchange rate, and see which step failed, the cause the agent gave, the code change it proposed and whether that passed in a sandbox. Pale blue page with a row of pipeline steps, the broken one in pink. An ETL self-healing or data pipeline debugging demo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band">
+  <h1>Pipeline repair agent</h1>
+  <p>A data pipeline breaks overnight. The agent finds the step at fault, writes a fix, and tests it on a sealed-off copy. Nothing changes until you approve it.</p>
+</header>
+<main>
+  <section class="band tool" aria-label="Repairs">
+    <div class="pick">
+      <label for="case">What broke</label>
+      <select id="case"></select>
+      <button id="prev" type="button">Previous</button>
+      <button id="next" type="button">Next</button>
+    </div>
+    <ol id="steps"></ol>
+    <div id="failure"></div>
+    <div class="cols">
+      <section><h2>What changed</h2><div id="change"></div></section>
+      <section><h2>What the agent did</h2><div id="tries"></div></section>
+    </div>
+  </section>
+  <section class="band score">
+    <h2 id="finding"></h2>
+    <div id="bars"></div>
+    <p id="note"></p>
+  </section>
+  <section class="band how">
+    <h2>How a repair works</h2>
+    <ol>
+      <li><b>Detect.</b> Each step runs, then plain SQL rules check its table: nothing missing, nothing counted twice, published days unchanged.</li>
+      <li><b>Collect evidence.</b> The failing step, the steps that feed it, and how the new files differ from the last good delivery.</li>
+      <li><b>Propose.</b> The model names the cause, then rewrites a step or says that a person has to get a better file.</li>
+      <li><b>Test in a sandbox.</b> The whole pipeline runs again on a copy with no network and no access to your files. A failed rule goes back to the model, up to three tries.</li>
+      <li><b>Wait for you.</b> You get a report and a patch. The agent can't change the rules, the data or your pipeline.</li>
+    </ol>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

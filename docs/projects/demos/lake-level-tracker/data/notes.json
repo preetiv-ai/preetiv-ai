@@ -1,0 +1,22 @@
+{
+ "trust": [
+  {
+   "figure": "8 to 16 cm",
+   "text": "Typical error on 374 days in 2023 to 2025, against the official gauges. The curves from fill to level were set on gauge records up to 2022 only, and the lakes moved 7 to 12 m over the test years. Nine in ten readings were within 49 cm at Pūkaki, 25 cm at Hāwea and 20 cm at Tekapo."
+  },
+  {
+   "figure": "6 and 18 cm",
+   "text": "Gap at Pūkaki and Tekapo from a laser survey flown in April 2026, after the gauge record used here ends."
+  },
+  {
+   "figure": "Up to 63 cm",
+   "text": "Typical error with no gauge at all, using only the flooded area and the published area curves. The ups and downs still show, but squeezed: highs read too low, and at Pūkaki the lows read too high."
+  }
+ ],
+ "limits": [
+  "Nothing is measured under thick cloud, so gaps of several weeks are common, mostly in winter. The satellite missed much of the 2018 winter low, because the public archive has few usable images from that spring.",
+  "The deepest lows are the least certain. At Pūkaki in August 2024 it read up to 0.9 m too high, because the lake was lower than on any day used to set the curve.",
+  "Each lake needs its own flooding order, learned from years of images. A new lake cannot be added from one picture.",
+  "The official record used here stops at the end of 2025. Readings after that are satellite only."
+ ]
+}

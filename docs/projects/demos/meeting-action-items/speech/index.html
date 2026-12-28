@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Speech to structured notes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0c0e12,#eef0f4);--soft:light-dark(#555c68,#a9b1be);--line:light-dark(#d3d7de,#343b47);--blue:light-dark(#0a4be0,#86aaff);--on:light-dark(#fff,#0e1116);--said:light-dark(#dfe8ff,#1b2d5c);--hot:light-dark(#ffd766,#7a5600);--red:light-dark(#c91a14,#ff8f88)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header,main,section{padding:28px max(4vw,16px);max-width:1320px;margin:auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 10px;font-weight:800}h2{font-size:23px;line-height:1.2;margin:0 0 12px;font-weight:800}h3{font-size:17px;margin:22px 0 4px}
+p{max-width:68ch;margin:0 0 12px}.soft{color:var(--soft);font-size:14px}a{color:var(--blue)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,select,input,.file{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 13px;min-height:44px;max-width:100%}
+button,.file{cursor:pointer}button.go{background:var(--blue);color:var(--on);border-color:var(--blue);font-weight:600}button:disabled{opacity:.5;cursor:default}
+button.rec{background:var(--red);color:var(--on);border-color:var(--red)}
+:focus-visible,.file:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.opts{margin-top:14px}.opts label{font-size:14px;color:var(--soft)}.opts select,.opts input{display:block;margin-top:2px;color:var(--ink);font-size:16px}
+#busy{margin-top:16px;max-width:560px}#busy progress{width:100%;height:12px;accent-color:var(--blue)}
+#error{color:var(--red);font-weight:600;margin-top:12px}
+audio{width:100%;margin-bottom:12px}
+main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:36px;padding-top:0;align-items:start}
+#voices{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}#voices label{font-size:14px;color:var(--soft)}#voices input{display:block;width:150px;color:var(--ink);margin-top:2px}
+#doc{max-height:72vh;overflow-y:auto;border:1px solid var(--line);border-radius:8px;position:relative}
+.ln{display:grid;grid-template-columns:58px 104px minmax(0,1fr);gap:4px 8px;padding:4px 10px;align-items:start;border-bottom:1px solid var(--line)}
+.ln button{border:0;padding:0 4px;color:var(--blue);font-size:14px;background:none;min-height:36px}
+.ln select{border-color:transparent;padding:0 2px;font-size:14px;font-weight:600;min-height:36px;background:none}.ln select option{background:var(--bg);color:var(--ink)}
+.ln span{padding:6px 4px;border-radius:4px}.ln.now{background:var(--said)}.ln.hit{background:var(--hot)}
+#notes ul{list-style:none;margin:0;padding:0}#notes li{padding:9px 0;border-top:1px solid var(--line)}
+#notes li p{margin:0}#notes .task{font-weight:600}
+.at{border:0;background:var(--said);padding:0 10px;font-size:14px;min-height:32px;margin:4px 6px 0 0}
+.flag{color:var(--red);font-size:14px}.none{color:var(--red)}
+#claude{border:1px solid var(--line);border-radius:8px;padding:4px 16px;margin:18px 0}#claude summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}#claude label{display:block;font-size:14px;color:var(--soft)}#claude input,#claude select{display:block;width:100%;margin:2px 0 12px;color:var(--ink)}
+section{border-top:1px solid var(--line)}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:36px}
+.r{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:2px 10px;margin-bottom:12px;font-size:15px}.r b{text-align:right}.r i{grid-column:1/-1;height:12px;background:var(--said);border-radius:2px}.r i::before{content:"";display:block;height:100%;width:var(--w);background:var(--blue);border-radius:2px}
+@media(min-width:761px){main>div:last-child{position:sticky;top:12px;max-height:96vh;overflow-y:auto;padding-right:6px}}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);gap:26px}main>div:last-child{order:-1}#doc{max-height:60vh}.ln{grid-template-columns:58px minmax(0,1fr)}.ln span{grid-column:1/-1}}
+</style></head><body>
+<header>
+<h1>Speech to structured notes</h1>
+<p>Record or open a meeting. You get a transcript, who said what, and notes with decisions, action items and questions. Every note links to the moment it was said. The recording never leaves your browser.</p>
+<div class="bar">
+<button id="rec" class="go" type="button">Record</button>
+<label class="file" for="file">Open a recording<input type="file" id="file" accept="audio/*,video/mp4,video/webm"></label>
+<label for="sample">or try</label><select id="sample"><option value="warehouse">Warehouse stand-up (synthetic voices)</option><option value="ami-es2004b">Real design meeting (AMI corpus)</option></select>
+</div>
+<div class="bar opts">
+<label>Meeting date<input type="date" id="date"></label>
+<label>Speech model<select id="size"><option value="tiny">Tiny, 41 MB, least accurate</option><option value="base" selected>Base, 77 MB</option><option value="small">Small, 250 MB, slow</option></select></label>
+<label>People speaking<select id="people"><option value="">Work it out</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+<button id="again" type="button">Transcribe this again</button>
+</div>
+<div id="busy" hidden><p id="step" role="status"></p><progress id="part" max="1" value="0" aria-labelledby="step"></progress><button id="stop" type="button">Cancel</button></div>
+<p id="error" role="alert" hidden></p>
+</header>
+<main>
+<div>
+<h2>Transcript</h2>
+<audio id="audio" controls preload="metadata"></audio>
+<div id="voices"></div>
+<p class="soft">Name each voice so action items get an owner. If a word or speaker is wrong, fix it on the line and the notes update.</p>
+<div id="doc" tabindex="0" role="region" aria-label="Transcript"></div>
+</div>
+<div>
+<h2>Notes</h2>
+<p class="soft" id="how" role="status"></p>
+<div id="notes"></div>
+<details id="claude"><summary>Write the notes with Claude</summary>
+<p class="soft">Claude understands meaning, so it can write a real summary and tell answered questions from open ones. This sends the transcript text, not the audio, to Anthropic and is billed to your API key. The key is kept only until you close this page.</p>
+<label>Anthropic API key<input type="password" id="key" autocomplete="off" spellcheck="false"></label>
+<label>Model<select id="model"><option value="claude-opus-5-6">Claude Opus 5.6</option><option value="claude-sonnet-5-6">Claude Sonnet 5.6, half the price</option></select></label>
+<div class="bar" style="margin-bottom:14px"><button id="ask" type="button" class="go">Write notes</button><button id="basic" type="button" hidden>Back to basic notes</button><span id="asked" role="status" class="soft"></span></div>
+</details>
+<div class="bar"><button id="md" type="button">Copy notes</button><button id="json" type="button">Download JSON</button><button id="txt" type="button">Download transcript</button><span id="msg" role="status" class="soft"></span></div>
+</div>
+</main>
+<section>
+<h2>Knowing who spoke matters more than hearing every word</h2>
+<div class="two">
+<div>
+<h3 style="margin-top:0">Action items given the right owner</h3>
+<p class="soft">Four invented meetings with 22 labelled action items, read aloud by synthetic voices.</p>
+<div id="b1"></div>
+<p class="soft">The rules had already been corrected on these meetings, so expect lower scores on yours. Compare the bars with each other.</p>
+</div>
+<div>
+<h3 style="margin-top:0">Words Whisper got wrong</h3>
+<p class="soft">Six-minute extracts from three real meetings in the <a href="https://groups.inf.ed.ac.uk/ami/corpus/">AMI corpus</a>, mixed from headset microphones. Shorter is better.</p>
+<div id="b2"></div>
+<p class="soft">With the base model, synthetic voices gave 2% wrong words. Clean, scripted speech flatters any recogniser.</p>
+</div>
+</div>
+</section>
+<section>
+<h2>How it works</h2>
+<div class="two">
+<div><p><strong>1. Listen.</strong> OpenAI's Whisper turns 30-second windows of sound into timed lines of text, inside your browser.</p><p><strong>2. Tell voices apart.</strong> A speaker model turns each line into a voiceprint. Lines with similar voiceprints are grouped as one person.</p><p><strong>3. Extract.</strong> The <a href="../index.html">action item extractor</a> finds tasks, owners and dates. Patterns find decisions and questions.</p></div>
+<div><p><strong>4. Or ask Claude.</strong> A JSON schema fixes the shape of the answer, so the page can rely on it.</p><p><strong>5. Check.</strong> A schema can't tell whether something was really said. So owners, dates and line numbers from Claude are compared with the transcript, and anything unsupported is marked in red.</p><p class="soft">Models: Whisper (OpenAI) and WeSpeaker (CC BY 4.0). The real meeting is from the AMI Meeting Corpus, CC BY 4.0.</p></div>
+</div>
+</section>
+<script type="module" src="app.js"></script>
+</body></html>

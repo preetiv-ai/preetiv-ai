@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Robot teleoperation dashboard</title>
+<meta name="claude:search" content="A dashboard for driving a simulated robot arm by hand over a delayed connection. Drag to steer a 3D white robot arm on an orange stage, add delay, switch on a ghost arm, a force bar or a push limit, and take a timed test. Below are charts from an experiment with simulated operators in PyBullet. Also a remote robot control or telerobotics latency demo.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--stage:light-dark(#ff6a2b,#b23f0c);--on:light-dark(#1d1613,#fff);--bg:light-dark(#fff,#1a1310);--ink:light-dark(#1d1613,#f6ece6);--soft:light-dark(#6a5b53,#b9a79d);--rule:light-dark(#e6dcd5,#3a2d26);--panel:light-dark(#fff,#1a1310);--orange:light-dark(#f47230,#e76624);--blue:light-dark(#257de0,#338ced);--aqua:light-dark(#00b894,#00a888)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.08;font-weight:700;text-wrap:balance;max-width:24ch}
+h3{font-size:19px;line-height:1.25;font-weight:600}
+a{color:inherit}
+#deck{background:var(--stage);color:var(--on);display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:min(760px,94vh)}
+#screen{position:relative;min-height:430px}
+#stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#stage.held{cursor:none}
+#stage:focus-visible{outline:3px solid var(--on);outline-offset:-6px}
+.press #say,.press #testing{right:180px}
+#words{position:absolute;left:max(16px,3vw);top:26px;max-width:min(8.5em,80%);font-size:clamp(28px,3.1vw,42px);pointer-events:none}
+#words h1{font-size:inherit}
+#say{position:absolute;left:max(16px,3vw);right:16px;bottom:20px;font-weight:600;font-size:18px;line-height:1.3;max-width:52ch;pointer-events:none}
+#testing{position:absolute;left:max(16px,3vw);right:16px;bottom:74px;font-weight:500;pointer-events:none}
+#gauge{position:absolute;right:28px;bottom:28px;width:54px;height:min(300px,52%);background:#1d1613;border-radius:6px;pointer-events:none}
+#gauge i{position:absolute;left:0;right:0;bottom:0;background:#ffe14a;border-radius:0 0 6px 6px}
+#gauge b{position:absolute;left:-8px;right:-8px;bottom:20%;height:20%;border:3px solid #fff;border-radius:4px}
+#gauge u{position:absolute;left:0;right:0;bottom:75%;height:3px;background:#fff}
+#gauge em{position:absolute;right:calc(100% + 14px);bottom:calc(75% - 11px);font:600 14px/1.4 Barlow,sans-serif;white-space:nowrap}
+#gauge em+em{bottom:calc(30% - 11px)}
+#gauge span{position:absolute;top:-30px;right:0;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+#gauge.over i{background:#fff}
+#panel{background:var(--panel);color:var(--ink);padding:24px 22px;display:flex;flex-direction:column;gap:18px}
+.tasks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:600 16px/1.2 Barlow,sans-serif;min-height:46px;padding:8px 14px;border-radius:6px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+button[aria-pressed=true],button.main{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label.slide{display:grid;grid-template-columns:1fr auto;font-weight:600}
+label.slide output{font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:var(--orange)}
+label.tick{display:grid;grid-template-columns:26px 1fr;gap:2px 10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}
+input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--orange)}
+small{font-size:15px;line-height:1.4;font-weight:400;color:var(--soft)}
+label.tick small{grid-column:2}
+label.slide small{grid-column:1/-1}
+.go{display:grid;gap:8px;margin-top:auto}
+section{padding:clamp(40px,5vw,72px) max(16px,5vw)}
+.wide{max-width:1240px;margin:0 auto}
+.lede{max-width:66ch;margin-top:14px}
+svg{display:block;width:100%;overflow:visible;touch-action:pan-y}
+#reach-chart{height:400px;margin-top:22px}
+svg text{fill:var(--soft);font:500 14px Barlow,sans-serif;font-variant-numeric:tabular-nums}
+svg .name{fill:var(--ink);font-weight:600;font-size:16px}
+.grid{stroke:var(--rule)}.cross{stroke:var(--soft)}
+.line{fill:none;stroke-width:3;stroke-linejoin:round}.area{opacity:.16}
+.keeps{stroke:var(--orange)}.waits{stroke:var(--blue)}.ghosted{stroke:var(--aqua)}
+.area.keeps{fill:var(--orange);stroke:none}.area.waits{fill:var(--blue);stroke:none}.area.ghosted{fill:var(--aqua);stroke:none}
+.goal{fill:var(--ink);opacity:.1}.stop{stroke:var(--ink);stroke-dasharray:5 5}
+.mine{fill:var(--ink);stroke:var(--bg);stroke-width:2}.mine.hollow{fill:var(--bg);stroke:var(--ink);stroke-width:3}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:28px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;margin-top:28px}
+.four svg{height:190px;margin-top:10px}.two svg{height:220px;margin-top:10px}
+.four small{display:block;min-height:4.2em}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:16px;font-weight:500}
+.key i{display:inline-block;width:22px;height:4px;border-radius:2px;margin-right:8px;vertical-align:middle}
+.key .dot{width:13px;height:13px;border-radius:50%;border:3px solid var(--ink)}
+.flood{background:var(--stage);color:var(--on)}
+.flood .two{gap:20px 48px}
+.flood p{margin-top:6px;max-width:58ch}
+table{border-collapse:collapse;width:100%;margin-top:18px;font-size:16px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--rule)}
+th{font-weight:600}
+.scroll{overflow-x:auto}.scroll table{min-width:620px}
+details{margin-top:26px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px}summary::before{content:"+";font-size:22px}details[open] summary::before{content:"–"}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#tip{position:fixed;z-index:9;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:6px;font-size:14px;line-height:1.45;pointer-events:none;max-width:290px}
+#tip div:first-child{font-weight:700}
+@media(max-width:900px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}.four small{min-height:0}}
+@media(max-width:680px){#deck{grid-template-columns:minmax(0,1fr)}#screen{height:min(560px,72vh)}.two{grid-template-columns:minmax(0,1fr)}#reach-chart{height:330px}#say{font-size:16px}}
+@media(max-width:480px){.four{gap:22px 16px}table{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<div id="deck">
+  <div id="screen">
+    <canvas id="stage" tabindex="0" role="application" aria-label="Robot view. Drag, or use the arrow keys, to move the robot."></canvas>
+    <div id="words"><h1>Drive a robot that answers late</h1></div>
+    <p id="testing" role="status"></p>
+    <p id="say" role="status"></p>
+    <div id="gauge" hidden aria-hidden="true"><i id="level"></i><b></b><u></u><em>Too hard</em><em>Aim here</em><span id="newtons"></span></div>
+  </div>
+  <div id="panel">
+    <div class="tasks"><button id="task-reach">Reach spots</button><button id="task-press">Press gently</button></div>
+    <label class="slide" for="delay">Delay, there and back<output id="delay-out" for="delay"></output><input type="range" id="delay" min="0" max="1000" step="50"></label>
+    <label class="slide" for="jitter">Unsteadiness<output id="jitter-out" for="jitter"></output><input type="range" id="jitter" min="0" max="500" step="50"></label>
+    <label class="tick" data-for="reach"><input type="checkbox" id="ghost">Ghost arm<small>A blue arm shows where you have told the robot to go, right away.</small></label>
+    <label class="tick" data-for="press"><input type="checkbox" id="bar">Force bar<small>Shows how hard the robot pushes. It arrives as late as the picture.</small></label>
+    <label class="tick" data-for="press"><input type="checkbox" id="limit">Push limit on the robot<small>The robot itself refuses to push much harder than 10 newtons.</small></label>
+    <div class="go"><button id="again">Start again</button><button id="test" class="main">Take the timed test</button><small id="engine">This page runs a light copy of the robot. Run the project on your computer to drive the PyBullet one.</small></div>
+  </div>
+</div>
+
+<section><div class="wide">
+  <h2>Correcting too soon costs more than the delay itself</h2>
+  <p class="lede">At half a second of delay, simulated operators who kept correcting before the picture caught up took 6.8 seconds per spot. Those who waited took 2.3, and those with a ghost arm took 1.9. With no delay, everyone took about 1.5.</p>
+  <div class="key"><span><i class="dot" style="background:var(--ink)"></i>You, camera only</span><span><i class="dot"></i>You, with the ghost</span></div>
+  <svg id="reach-chart" role="img" aria-label="Seconds to reach a spot against delay, for three ways of working. The numbers are in the table at the end."></svg>
+  <small>Average seconds to reach a spot, by delay. Shaded bands are 95% ranges across the 40 simulated operators. Attempts were stopped at 20 seconds.</small>
+</div></section>
+
+<section style="padding-top:0"><div class="wide">
+  <h2>Feeling the push late catches out careful operators</h2>
+  <p class="lede">A controller that pushes back lets the operator feel the plate, but the feeling arrives late too. At 300 ms, 20% of the operators who waited still pushed too hard, against none with a bar on screen: the late push moves the hand, and the hand moves the robot. It did help those who kept correcting. At 500 ms, 10% of them pushed too hard, against 35% with the bar. A limit on the robot itself kept every push below 11 newtons.</p>
+  <div class="key"><span><i style="background:var(--orange)"></i>Keeps correcting</span><span><i style="background:var(--blue)"></i>Waits for the picture</span></div>
+  <div class="four">
+    <div><h3>Camera only</h3><small>Judges the push from how far the plate sinks.</small><svg id="press-camera" role="img" aria-label="Share pressing too hard, camera only"></svg></div>
+    <div><h3>Force bar</h3><small>Reads the push off a bar on screen.</small><svg id="press-bar" role="img" aria-label="Share pressing too hard, force bar"></svg></div>
+    <div><h3>Force on the hand</h3><small>The controller pushes back, late.</small><svg id="press-felt" role="img" aria-label="Share pressing too hard, force on the hand"></svg></div>
+    <div><h3>Push limit on the robot</h3><small>The robot stops itself, with no delay.</small><svg id="press-limit" role="img" aria-label="Share pressing too hard, push limit"></svg></div>
+  </div>
+  <small style="display:block;margin-top:14px">Share of simulated operators who pushed harder than 15 newtons while trying to hold 4 to 8 newtons for one second, by delay. The improvement near 1,000 ms for force on the hand is misleading: the task ends before the late push returns. When the hold was four seconds, 13 of 40 pushed too hard at 1,000 ms, against 4 of 40 with no delay.</small>
+  <div class="two">
+    <div><h3>Feeling the push, no delay</h3><svg id="trace-0" role="img" aria-label="Push over time with no delay"></svg></div>
+    <div><h3>Feeling the push, 300 ms delay</h3><svg id="trace-300" role="img" aria-label="Push over time with 300 ms delay"></svg></div>
+  </div>
+  <small style="display:block;margin-top:14px">Both charts show the same simulated operator, one of the 8 in 40 who waited and still pushed too hard at 300 ms. The grey band is the push asked for and the dashed line is too hard.</small>
+</div></section>
+
+<section style="padding-top:0"><div class="wide">
+  <h2>Your results</h2>
+  <p class="lede" id="mine-none">Nothing yet. Reach a few spots or press the plate above, or take the timed test. It tries no delay and half a second of delay, each with and without help, in a random order.</p>
+  <div id="mine-table" hidden>
+    <div class="scroll"><table><thead><tr><th>Task</th><th>Delay</th><th>What you saw</th><th>Tries</th><th>Average time</th><th>Too hard</th></tr></thead><tbody id="mine"></tbody></table></div>
+    <div class="row"><button id="copy">Copy my results</button><button id="clear">Clear my results</button></div>
+  </div>
+  <small style="display:block;margin-top:14px">Your results stay in this browser. A mouse is not a robot controller, so compare your own rows with each other and not with the simulated operators.</small>
+</div></section>
+
+<section class="flood"><div class="wide">
+  <h2>What these numbers can and can't tell you</h2>
+  <div class="two">
+    <div><h3>The operators are simulated</h3><p>They are small programs with a reaction time, unsteady hands and a habit. No people took part. The two habits are extremes, and a real person would land somewhere between them.</p></div>
+    <div><h3>The robot is physics, not a drawing</h3><p>The experiments ran on a Franka Panda arm in PyBullet, pushing on a sprung plate. This page uses a lighter copy whose movement was checked against it.</p></div>
+    <div><h3>The ghost is better than a real one</h3><p>It knows exactly what the arm will do. In a real workshop things move and slip, so a real ghost arm would sometimes be wrong.</p></div>
+    <div><h3>How it compares with people</h3><p>In <a href="https://arxiv.org/abs/2508.18074">a study of 10 people driving a wheeled robot</a>, speed and accuracy first got clearly worse between 200 and 300 ms. That was a different robot and task, so it is only a rough check.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wide">
+  <h2>Every condition tested</h2>
+  <details><summary>Show the table</summary>
+  <div class="scroll"><table><thead><tr><th>Task</th><th>Help</th><th>Habit</th><th>Delay</th><th>Average time</th><th>Finished</th><th>Too hard</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+</div></section>
+</main>
+<div id="tip" hidden></div>
+<script src="three.min.js"></script>
+<script src="arm-data.js"></script>
+<script src="results.js"></script>
+<script src="robot.js"></script>
+<script src="scene.js"></script>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

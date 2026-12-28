@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grad-CAM heatmaps</title>
+<meta name="claude:search" content="Interactive demo of a Grad-CAM explainability tool for image classifiers. Pick a photo, a model and a class to see a heatmap of which parts of the photo counted towards that answer, then compare test scores for five models. White page with violet and yellow heatmaps. Also known as saliency maps or class activation maps.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap">
+<link rel="stylesheet" href="web/style.css">
+</head>
+<body>
+<header>
+  <h1>What made the model say that?</h1>
+  <p>Pick a photo and an answer. Bright areas counted towards that answer, dark violet ones didn't.</p>
+</header>
+
+<main class="band tool">
+  <div class="stage">
+    <canvas id="view" width="448" height="448" role="img" aria-describedby="note"></canvas>
+    <div class="scale" aria-hidden="true"><span>didn't count</span><i id="ramp"></i><span>counted most</span></div>
+    <div id="photos" class="photos" role="group" aria-label="Photo"></div>
+  </div>
+  <div class="panel">
+    <h2>The model's answers</h2>
+    <div id="classes" role="group" aria-label="Answer to explain"></div>
+    <p id="note" aria-live="polite"></p>
+    <div class="fields">
+      <label>Model <select id="model"></select></label>
+      <label>Method
+        <select id="method">
+          <option value="gradcam">Grad-CAM</option>
+          <option value="gradcam++">Grad-CAM++</option>
+          <option value="layercam">LayerCAM</option>
+        </select></label>
+      <label>Heatmap strength <input id="strength" type="range" min="0" max="100" value="55"></label>
+      <label class="check"><input id="blocks" type="checkbox"> Show the real level of detail</label>
+    </div>
+    <section class="tests">
+      <h2>Can you believe this map?</h2>
+      <div id="tests"></div>
+    </section>
+  </div>
+</main>
+
+<section class="band dark">
+  <div>
+    <h2>The maps find what the model needs, not just the middle of the photo</h2>
+    <p>Each bar shows how far the right breed's probability fell, in percentage points, when a fifth of the photo was blurred. The average is over <span id="n"></span> pet photos.</p>
+  </div>
+  <div id="bars"></div>
+</section>
+
+<section class="band">
+  <h2>Where the maps fall short</h2>
+  <div class="limits">
+    <p><b>They're coarse.</b> Most of these models see only a 7 by 7 grid by their last layer. Tick "Show the real level of detail" to see it.</p>
+    <p><b>A guess can look as good.</b> <span id="guess"></span></p>
+    <p><b>They show where, not why.</b> Heat on a dog's face doesn't say whether the ears or the fur mattered.</p>
+    <p><b>Every answer gets a map.</b> Even an answer the model gives almost no chance has a hottest spot. Check the percentage first.</p>
+  </div>
+</section>
+
+<section class="band use">
+  <h2>Use it on your own classifier</h2>
+  <pre><code>from gradcam_tool import explain, faithfulness
+
+result = explain(model, x)               # x: one preprocessed photo, 1 x 3 x H x W
+result.overlay(photo).save("why.png")    # photo: the same crop the model saw
+faithfulness(model, x, result).passed    # did hiding the hot part hurt more?</code></pre>
+  <p>It works with PyTorch classifiers, both convolutional networks and vision transformers, and picks the layer for you.</p>
+  <p class="credit">Dog photos: <a href="https://www.robots.ox.ac.uk/~vgg/data/pets/">Oxford-IIIT Pet dataset</a>, cropped, CC BY-SA 4.0. Coffee by Rachel Michetti and cat by Stefan van der Walt, both CC0, from scikit-image. The heatmaps on this page were computed ahead of time.</p>
+</section>
+
+<script src="web/data.js"></script>
+<script src="web/app.js"></script>
+</body>
+</html>

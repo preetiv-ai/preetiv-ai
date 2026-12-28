@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bandit market simulator</title>
+<meta name="claude:search" content="An interactive trading simulation where multi-armed bandit strategies (epsilon-greedy, UCB, Thompson sampling) pick one of five made-up assets to hold. You choose the strategy, market, fees and review interval, play the run day by day, see what the strategy believes against the truth, and compare it with buy and hold over 200 markets. Sky blue band, white charts, orange trading path. Also known as an explore-exploit or reinforcement learning trading demo.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e9f1f8);--soft:light-dark(#4d5f75,#a3b5c8);--line:light-dark(#d9e2ea,#26394f);--sky:light-dark(#4fb3e8,#14527a);--field:light-dark(#fff,#0b1726);--wash:light-dark(#e9f5fc,#112338);--hot:light-dark(#e85d00,#ff7a1a);--cool:light-dark(#1f7fb8,#4fb3e8);--mute:light-dark(#9aabbc,#5d738a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);max-width:19em}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:19px;line-height:1.25}
+p{margin:0;max-width:68ch}.soft{color:var(--soft)}
+.band{padding-block:clamp(26px,3.6vw,52px);padding-inline:max(5vw,16px)}
+.band>*{max-width:1240px;margin-inline:auto}
+.sky{background:var(--sky)}.wash{background:var(--wash)}
+.sky p{margin-top:12px;max-width:none}.sky p span{display:block;max-width:68ch}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:22px;align-items:end}.set span{white-space:nowrap}
+label{display:block;font-size:14px;font-weight:600}
+label[hidden]{display:none}
+select,input[type=number],button{font:16px Inter,system-ui,sans-serif;height:44px;width:100%;border:1px solid var(--ink);border-radius:6px;background:var(--field);color:var(--ink);padding:0 12px;margin-top:4px}
+input[type=range]{display:block;width:100%;height:44px;margin:4px 0 0;accent-color:var(--hot)}
+button{font-weight:600;cursor:pointer}button.main{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.play{display:grid;grid-template-columns:100px minmax(0,1fr) 92px;gap:14px;align-items:center;margin-top:10px}
+.play button,.play input{margin:0}.play output{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;overflow:visible}svg text{font:13px Inter,system-ui,sans-serif;fill:var(--soft)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.figs b{display:block;font:600 clamp(24px,3vw,34px)/1.1 Outfit,Inter,sans-serif}.figs span{font-size:14px;color:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{font-size:14px;color:var(--soft);font-weight:600}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:20px auto 18px}.pick button{width:auto;margin:0;border-color:var(--line)}.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bar{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.bar small{display:block;font-size:13px;color:var(--soft)}
+.track{position:relative;height:26px}.track i{position:absolute;top:4px;bottom:4px}.track u{position:absolute;top:-7px;bottom:-7px;width:1px;background:var(--ink)}.track b{position:absolute;top:1px;white-space:nowrap;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:30px}.why p{margin-top:8px}
+@media(max-width:760px){.two,.why{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:1fr 1fr}.bar{grid-template-columns:120px minmax(0,1fr)}.set{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){table{font-size:14px}}
+</style>
+</head>
+<body>
+<section class="band sky">
+  <h1 id="title">Watch a bandit learn to trade, and what the learning costs</h1>
+  <p><span>Each asset is a slot machine. The bandit holds one at a time and learns only from the one it holds. All prices are made up.</span></p>
+  <div class="set">
+    <label>Strategy<select id="strategy"></select></label>
+    <label>Market<select id="kind"></select></label>
+    <label id="l-epsilon">Explore rate ε: <span id="v-epsilon"></span><input type="range" id="epsilon" min="0" max="1" step="0.01" value="0.1"></label>
+    <label id="l-bonus">Curiosity bonus: <span id="v-bonus"></span><input type="range" id="bonus" min="0" max="2" step="0.05" value="1"></label>
+    <label id="l-window">Memory: <span id="v-window"></span><input type="range" id="window" min="20" max="1000" step="10" value="250"></label>
+    <label id="l-prior">Expected gap in trends: <span id="v-prior"></span><input type="range" id="prior" min="0.05" max="1.5" step="0.05" value="0.15"></label>
+    <label id="l-every">Reviews its pick<select id="every"><option value="1">Every day</option><option value="5">Every week</option><option value="20">Every month</option><option value="60">Every quarter</option><option value="120">Twice a year</option></select></label>
+    <label>Fee per trade leg: <span id="v-fee"></span><input type="range" id="fee" min="0" max="0.5" step="0.05" value="0.1"></label>
+    <label>How far apart trends are<select id="signal"><option value="1">1×, the default</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×, easy to spot</option></select></label>
+    <label>Market number<input type="number" id="seed" min="1" max="999999" value="4"></label>
+    <button class="main" id="another">Another market</button>
+  </div>
+</section>
+<section class="band">
+  <p id="about" class="soft"></p>
+  <svg id="chart" role="img" style="margin-top:14px" aria-label="Prices of five assets, with the asset held each day highlighted in orange"></svg>
+  <p id="tip" class="soft" style="min-height:3.1em;margin-top:6px;max-width:1240px"></p>
+  <div class="play"><button id="play">Play</button><input type="range" id="day" min="1" max="1260" value="1260" aria-label="Day"><output id="dayOut"></output></div>
+  <div class="figs" id="figs" aria-live="off"></div>
+</section>
+<section class="band wash">
+  <div class="two">
+    <div><h3>What it believes on this day</h3><table><thead><tr><th>Asset</th><th>Days held</th><th>Believed trend</th><th>True trend</th></tr></thead><tbody id="belief"></tbody></table><p class="soft" style="margin-top:10px;font-size:14px">Trends are per year. The strategy never sees the last column.</p></div>
+    <div><h3>One run is mostly luck, so here are 200</h3><p id="luck" style="margin:8px 0 14px"></p><svg id="hist" role="img" aria-label="Spread of results over 200 markets"></svg><p class="soft" style="margin-top:6px;font-size:14px">Growth per year against buy and hold. Orange lost, blue won.</p></div>
+  </div>
+</section>
+<section class="band">
+  <h2>Against doing nothing</h2>
+  <p id="method" class="soft" style="margin-top:10px"></p>
+  <div class="pick" id="pick"></div>
+  <div id="bars"></div>
+  <div class="why" id="why"></div>
+  <p class="soft" style="margin-top:30px;max-width:none">These markets are generated, and their trends last far longer than trends in real markets do. Nothing here is investment advice.</p>
+</section>
+<script src="engine.js"></script>
+<script src="strategies.js"></script>
+<script src="results.js"></script>
+<script src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(e.id)was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
