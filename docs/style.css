@@ -100,7 +100,7 @@ h1 { font-size: clamp(2.8rem, 7vw, 5.4rem); line-height: 1.02; letter-spacing: -
 
 /* metrics */
 .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--r); background: var(--card); backdrop-filter: blur(10px); }
-.metric { padding: 24px; display: grid; gap: 6px; }
+.metric { padding: 24px; display: grid; gap: 6px; align-content: start; }
 .metric + .metric { border-left: 1px solid var(--line); }
 .metric .big { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--cyan); }
 .metric .big small { font-size: 1rem; font-weight: 600; color: var(--muted); }
@@ -313,3 +313,12 @@ h3 { font-size: 1.3rem; letter-spacing: -0.01em; }
 .model h3 { padding-right: 52px; }
 .all-projects { margin-top: 22px; }
 @media print { .all-projects { display: none; } }
+@media print {
+  :root, :root[data-theme] { color-scheme: light; }
+  html { background: #fff; }
+  .model header, .model .tags { display: none; }
+  .model { font-size: 8.5pt; gap: 5px; padding: 9px 12px; }
+  .model h3 { padding-right: 0; }
+  .model .spec { font-size: 7pt; padding: 6px 9px; gap: 1px 10px; }
+  .title { background: none; -webkit-text-fill-color: var(--cyan); }
+}

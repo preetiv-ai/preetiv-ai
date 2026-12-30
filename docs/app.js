@@ -133,7 +133,7 @@
   /* ---------- ask my resume (scripted) ---------- */
   const qa = [
     ["What does Preeti do?", "I'm an AI Engineer. I build AI that works inside the tools teams already use: LLM agents with human review built in, automated workflows, and ML models served behind production APIs."],
-    ["What's her best project?", "Professional AI Delivery Team: six specialist AI roles (PM, architect, UX, developer, QA, DevOps) with 66 skills that run inside an AI assistant. Work moves between roles, and a human approves each stage before anything goes further."],
+    ["What's her best project?", "Professional AI Delivery Team: six specialist AI roles (PM, architect, UX, developer, QA, DevOps) with 66 skills that run inside an AI assistant. Work moves between roles, and a human approves each stage before anything goes further. There are also 111 smaller AI projects built with Claude, 91 of them with a demo you can try."],
     ["How does she design AI workflows?", "Start from the process people already follow, pick the few steps where AI clearly helps, wire it into existing tools with clear inputs and outputs, and put a human review gate in front of anything that matters."],
     ["What's her tech stack?", "Python first, with 280 completed skills across 14 domains. Highlights: LLMs and generative AI, ML and deep learning, FastAPI and Django services, databases including vector stores, and Docker, Kubernetes, AWS and Azure to run it all in production. The Skills section has the full searchable list."],
     ["Education?", "Master of Artificial Intelligence from the University of Auckland (2026), plus certifications in Azure AI services, GitHub Copilot, Docker and Python."],
