@@ -133,7 +133,7 @@ if (live) {
     $('seek').min = weeks[0].week; $('seek').max = end;
     shownUpTo = playing ? change - 5 : end;
     buttons.forEach(b => b.ariaPressed = String(b.dataset.kind === kind));
-    $('status').textContent = 'Recording of the real pipeline running in Docker. On a server, this page is live.';
+    $('status').textContent = 'Test project: not live and not a working service. This page plays a recording.';
     show();
   };
   setInterval(() => { if (!playing) return; if (shownUpTo >= weeks.at(-1).week) playing = false; else shownUpTo++; show(); }, 160);
