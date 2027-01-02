@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security operations agents</title>
+<meta name="claude:search" content="A security desk run by four agents. They sort recorded alerts from eight small test companies, gather evidence, write up the attack and propose blocks that a person approves or rejects. A network map in pale blue and cream shows the intruder's path, step by step. Also known as a SOC console or incident response simulator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="band"><div>
+<h1>Security operations agents</h1>
+<p class="lead">Four agents sort the alerts, gather the evidence, write up the attack and propose a fix. Nothing is blocked until you approve it.</p>
+<div class="bar"><label for="co">Company</label><select id="co"></select><p id="sum" role="status"></p></div>
+</div></header>
+<main>
+<section class="band sea"><div>
+<div id="tabs" role="group" aria-label="Cases"></div>
+<div class="two">
+<div><div id="net"><svg aria-hidden="true"></svg><div id="zones"></div></div><p class="small" id="key"></p></div>
+<div id="story"><p id="when" class="small"></p><h2 id="title"></h2><p id="text"></p>
+<div class="bar"><button id="back">Back</button><button id="next" class="go">Next step</button><button id="end">Skip to the end</button></div>
+<ol id="steps"></ol></div>
+</div></div></section>
+<section class="band"><div>
+<h2>Waiting for you</h2><p class="small">The controls are simulated. You act as the security lead.</p>
+<div id="ask"></div>
+<div class="three"><div><h3>Jobs only people can do</h3><ul id="jobs"></ul></div><div><h3>Not known from these alerts</h3><ul id="unknown"></ul></div><div><h3>Turned down by the rules</h3><ul id="no"></ul></div></div>
+<h3>What happened at this desk</h3><ol id="log"></ol>
+</div></section>
+<section class="band sea"><div>
+<h2>Alerts that became no case</h2><p id="restsum"></p><div id="rest"></div>
+</div></section>
+<section class="band"><div>
+<h2>How well it works</h2>
+<p>Each company was really attacked in a test network, and the attacker's own scripts give the right answers. I built the rules on three companies and then ran them once on the other five.</p>
+<div id="score"></div><p id="scoretext"></p>
+<p>All eight companies suffered the same kind of attack with different timing, names and volumes. So this shows that the agents find this kind of attack. It does not show that they would find a different one.</p>
+</div></section>
+<section class="band sea"><div>
+<h2>Can an AI model do the judging?</h2><p id="aitext"></p><div id="ai"></div><p class="small" id="aiwho"></p>
+</div></section>
+<section class="band"><div>
+<h2>How it works</h2>
+<div class="four"><div><h3>Sorter</h3><p>Reads every alert once, in order. Opens a case on a sign of attack and joins signs that share an address, machine, account or domain.</p></div>
+<div><h3>Investigator</h3><p>Decodes hidden commands, names the machines and accounts reached, and says what the alerts cannot show. It can only read.</p></div>
+<div><h3>Writer</h3><p>Writes the report from the findings. Every line points to an alert number. Passwords are hidden.</p></div>
+<div><h3>Responder</h3><p>Proposes blocks. It may not touch the VPN, the gateway or the mail server, and it cannot approve its own ideas.</p></div></div>
+<p class="small">Alerts: <a href="https://zenodo.org/records/8263181">AIT Alert Data Set</a> (CC BY 4.0). Company lists and right answers: <a href="https://zenodo.org/records/19483937">AIT Log Data Set V2.1</a> (CC BY-NC-SA 4.0), both by the Austrian Institute of Technology. The companies and people are invented. The attacks really ran.</p>
+</div></section>
+</main>
+<script src="data.js"></script><script src="app.js"></script></body></html>
