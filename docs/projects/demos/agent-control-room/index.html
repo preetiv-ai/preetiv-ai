@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Agent control room</title>
+<meta name="claude:search" content="A monitoring board for AI agents. It shows a day of runs for five agents on a timeline, the alerts that were raised, and every step of a run with its inputs and outputs. You can open a failed run, play it step by step and see what a replay found. Black, white and mint. Also called agent observability, tracing or LLM ops dashboard.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="band mint">
+  <div class="top"><h1>Agent control room</h1><p id="clock"></p></div>
+  <p id="summary"></p>
+  <div id="board" aria-label="Every run of every agent, by time"></div>
+  <p class="key"><span><i class="k ok"></i>finished</span><span><i class="k handed"></i>handed to a person</span><span><i class="k failed"></i>failed</span><span><i class="k running"></i>never finished</span><span><i class="k alerted"></i>alert open</span></p>
+</header>
+<main>
+<section class="band" id="alerts-part"><h2>Alerts</h2><div id="alerts"></div></section>
+<section class="band" id="run-part"><div id="run"></div></section>
+<section class="band">
+  <h2>All runs</h2>
+  <form class="filters" id="filters"><label>Agent<select id="f-agent"></select></label>
+  <label>Ended<select id="f-state"><option value="">Any way</option><option value="failed">Failed</option><option value="handed_over">Handed to a person</option><option value="ok">Finished</option><option value="running">Never finished</option></select></label>
+  <label>Find<input id="f-text" type="search" placeholder="Error, run id, text"></label></form>
+  <div class="scroll"><table id="runs"><thead><tr><th>Started</th><th>Agent</th><th>Ended</th><th class="n">Steps</th><th class="n">Took</th><th class="n">Tokens</th></tr></thead><tbody></tbody></table></div>
+  <button id="more" type="button">Show more</button>
+</section>
+<section class="band mint" id="proof">
+  <h2>How well it works</h2>
+  <div class="proof">
+    <div><h3>Alerts: trouble noticed, by kind</h3><p>24 made-up companies, 8 agents each, 4 weeks each, with <span id="p-of"></span> incidents put in. Grey is the usual rule, which warns when over 10% of an agent's runs failed in an hour.</p><div id="chart"></div><p id="p-alerts"></p></div>
+    <div><h3>Replay: recorded runs, run again</h3><p>1,980 conversations that GPT-4o and Claude 3.5 Sonnet had with shop and airline customers, where a model played the customer.</p><dl id="replays"></dl></div>
+  </div>
+  <p class="warn"><strong>What it can't see.</strong> An agent that gives a wrong answer without an error looks fine here. Of those 1,980 conversations, 797 ended wrong, and only 14 of them showed a failure. Catching the rest needs checks of the answers themselves.</p>
+</section>
+<section class="band" id="connect">
+  <h2>Connect an agent</h2>
+  <div class="two"><div><p>Copy one file, <code>agentroom.py</code>, next to the agent and mark three kinds of function. It needs no packages. If the control room is down, the agent carries on.</p>
+<pre><code>import agentroom as room
+
+@room.agent("refund-desk", version="3")
+def handle(ticket): ...
+
+@room.model("claude-haiku-5-5")
+def ask(messages): ...
+
+@room.tool(writes=True)
+def refund(order_id, amount): ...</code></pre></div>
+  <div><p>Start the control room, then tell the agent where it is. Agents that already send OpenTelemetry traces only need the address.</p>
+<pre><code>python -m controlroom serve
+export CONTROL_ROOM_URL=http://127.0.0.1:4318
+
+# what happened in this run?
+python agentroom.py replay RUN_ID
+
+# the bug is fixed: carry on from step 7
+python agentroom.py replay RUN_ID --from 7</code></pre></div></div>
+</section>
+<footer class="band"><p id="credit">An invented day. The shop and flight conversations are recorded ones from <a href="https://github.com/sierra-research/tau-bench">tau-bench</a> (MIT licence), returns-desk was run by Qwen3.5 4B, and the other two are scripts. The times and the trouble are made up, and so are all customers.</p></footer>
+</main>
+<script src="data.js"></script><script src="runs.js"></script><script src="proof.js"></script><script src="app.js"></script>
+</body></html>
