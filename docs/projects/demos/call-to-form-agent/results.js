@@ -1,0 +1,17 @@
+// The results section. Every number comes from numbers.js, which eval/export.js writes.
+import { N } from './numbers.js';
+const pct = (a, b) => Math.round(a / b * 100), all = (b) => b.right + b.wrong + b.empty;
+const ROWS = [['request', 'Kind of request'], ['company', 'Company to pay'], ['amount', 'Amount'], ['from', 'From account'], ['to', 'To account'], ['account', 'Account to check'], ['card', 'Card type'], ['day', 'Day'], ['time', 'Time'], ['phone', 'Phone number'], ['number', 'House number'], ['street', 'Street'], ['town', 'Town'], ['state', 'State'], ['zip', 'ZIP code']];
+const TABLE = [['rules', 'Rules alone'], ['model alone, unchecked', 'Language model alone'], ['rules and model together', 'Both together']];
+export function showResults(at) {
+  const { mine, staff, compared: n, status: s } = N;
+  at.innerHTML = `<h2>How it did against the people who took the calls</h2>
+<div class="key"><div><b>${pct(mine.whole, n)}%</b><p>of calls where every work box was right without anyone touching the form: ${mine.whole} of ${n}</p></div><div><b>${pct(staff.whole, n)}%</b><p>of the same calls were typed in fully right by staff during the call: ${staff.whole} of ${n}</p></div><div><b>${s.confirmed.wrong} of ${s.confirmed.right + s.confirmed.wrong}</b><p>boxes marked “heard more than once” were wrong. Of those heard only once it was ${s.heard.wrong} of ${s.heard.right + s.heard.wrong}</p></div></div>
+<h3>Right boxes, by kind</h3><p class="keyline"><span><i></i>This tool, no help</span><span><i></i>Staff typing</span></p>
+<div class="bars">${ROWS.filter(([k]) => mine.by[k]).map(([k, name]) => { const a = pct(mine.by[k].right, all(mine.by[k])), b = pct(staff.by[k].right, all(staff.by[k])); return `<span>${name}</span><div><div style="width:${a}%"><em>${a}%</em></div><div style="width:${b}%"><em>${b}%</em></div></div>`; }).join('')}</div>
+<p class="note">Customer names are the weak spot: ${mine.by.name.right} of ${all(mine.by.name)} came out exactly right, so the desk suggests asking for the spelling. Staff in the recordings did not type names, so names are left out of the comparison.</p>
+<p class="note">In ${N.ready} of the ${n} calls the form was ready to approve with no help from staff. In ${N.slips} of those ${N.ready} a work box was wrong, each marked “heard once”. Reading those boxes back is what the desk asks for.</p>
+<p class="note">With words written down by people instead of the speech model, the same rules got ${N.perfect.whole} of ${n} calls fully right. Most mistakes come from hearing, not from filling in.</p>
+${N.model ? `<h3>Does a language model help?</h3><div class="scroll"><table><thead><tr><th>Who filled in</th><th>Right</th><th>Wrong</th><th>Empty</th></tr></thead><tbody>${TABLE.map(([k, name]) => { const r = N.model.rows[k]; return `<tr><td>${name}</td><td>${r.right}</td><td>${r.wrong}</td><td>${r.empty}</td></tr>`; }).join('')}</tbody></table></div><p class="note">${N.model.rows.rules.calls} of the test calls, names included. Model: Qwen3.5 4B on a 4-core processor, about ${Math.round(N.model.seconds)} seconds for each reading. It is optional, and this page runs without it.</p>` : ''}
+<p class="note">Tested on ${N.calls} real recordings of people playing bank staff and customers. Nobody heard in these was heard while tuning; the five calls at the top are from the tuning set. The answers are what each caller was told to ask for; some callers said something else, which counts against both sides. Words appear about ${N.wait.toFixed(1)} seconds after someone stops talking.</p>`;
+}

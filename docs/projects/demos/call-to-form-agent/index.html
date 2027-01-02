@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" data-light>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Call to form</title>
+<meta name="claude:search" content="A staff desk that fills in a service form while a phone call is still going. Play a recorded bank call or type a call, and watch each box fill, with the words it came from and the next question to ask. Staff check the form and approve it. Like agent assist or auto-fill for a call centre.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Call to form</h1>
+  <nav id="modes" aria-label="Where the call comes from"></nav>
+</header>
+<section id="scale" aria-label="The call">
+  <div id="picks"></div>
+  <div id="lanes" role="img"></div>
+  <div id="controls"></div>
+</section>
+<section id="next" aria-live="polite"><p id="kind"></p><p id="say"></p></section>
+<main>
+  <section id="said"><h2>What was said</h2><ol id="turns"></ol></section>
+  <section id="sheet"><h2 id="formname"></h2><div id="boxes"></div><form id="approve"></form><div id="filed" aria-live="polite"></div></section>
+</main>
+<section id="results"></section>
+<footer id="foot"></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
