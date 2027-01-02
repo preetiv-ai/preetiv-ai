@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" data-pglite="https://cdn.jsdelivr.net/npm/@electric-sql/pglite@0.6.4/dist/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Booking operations agents</title>
+<meta name="claude:search" content="A working booking desk for an invented vet clinic group or dental practice. Pick a customer message and watch separate agents book, move, cancel, fill waitlist gaps, close no-shows and settle refunds on one shared calendar, with a staff approval panel and a race test for double bookings. Teal appointment-book layout. Also called a multi-agent scheduling or appointment system demo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band top">
+  <div><h1>Booking desk</h1><p>Agents book, move, cancel, fill gaps and settle refunds for an invented <span id="group">vet clinic group</span>. They share one calendar, and the database refuses a double booking.</p>
+    <div id="biz" role="group" aria-label="Example business"><button data-biz="vet" aria-pressed="true" disabled>Vet clinics</button><button data-biz="dental" aria-pressed="false" disabled>Dental practice</button></div></div>
+  <div class="clock"><span id="now">Starting…</span><div><button id="plus30" disabled>Add 30 minutes</button><button id="plusday" disabled>Next morning</button></div></div>
+</header>
+<main class="band desk">
+  <nav id="stories" aria-label="Examples"></nav>
+  <p id="wait" role="status">Starting the database in your browser…</p>
+  <section class="chat" aria-label="Customer messages">
+    <div class="who"><label for="who">Customer</label><select id="who" disabled></select></div>
+    <div id="talk" aria-live="polite"></div>
+    <div id="next"></div>
+    <form id="own"><label for="text">Write your own message</label><div><input id="text" maxlength="1000" autocomplete="off" disabled><button id="send" disabled>Send</button></div><small id="ownnote"></small></form>
+  </section>
+  <section class="book" aria-label="Calendar">
+    <div id="days" role="group" aria-label="Day"></div>
+    <div class="scroll"><div id="board"></div></div>
+    <div id="card" aria-live="polite">Select a visit for its details. Coloured visits belong to the customer shown.</div>
+  </section>
+  <section class="did" aria-label="What the agents did"><h2>What the agents did</h2><ol id="steps"><li class="none">Nothing yet. Send the message above.</li></ol></section>
+  <section class="desk-staff" aria-label="Waiting for staff"><h2>Waiting for staff</h2><div id="approvals"></div></section>
+</main>
+<section class="band race">
+  <div><h2>Forty people want the same time</h2><p>A usual booking form looks whether a time is free, then saves it. Two people can both look before either saves. Here the save itself fails if the time is taken.</p><button id="race" disabled>Send 40 requests at once</button></div>
+  <div class="lanes"><div><b>Look, then save</b><div class="dots" id="plain"></div><span id="plainsay">Not run yet</span></div><div><b>This desk</b><div class="dots" id="ours"></div><span id="oursay">Not run yet</span></div></div>
+  <p class="small" id="racefact"></p>
+</section>
+<section class="band results">
+  <h2 id="resulthead"></h2>
+  <div class="two"><div id="kinds"></div><div><p id="resultsay"></p><details><summary>The messages that went wrong</summary><div id="misses"></div></details></div></div>
+  <h2 id="soakhead"></h2><p id="soaksay"></p><div id="soak"></div>
+</section>
+<section class="band who-may">
+  <h2>Each agent can only do its own job</h2>
+  <p>Every agent signs in to the database with its own role. The booking agent cannot issue a refund even if a message tricks the model into trying.</p>
+  <table class="stack"><thead><tr><th>Agent</th><th>Uses a model?</th><th>May do</th><th>Code checks first</th></tr></thead><tbody id="roles"></tbody></table>
+  <p class="small">The clinics, people, prices and payments are made up. No money moves and no message leaves this page.</p>
+</section>
+<script type="module" src="app.js"></script>
+</body>
+</html>
