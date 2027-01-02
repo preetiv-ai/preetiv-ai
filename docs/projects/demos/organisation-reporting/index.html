@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monthly reports desk</title>
+<meta name="claude:search" content="A working sign-off desk for a made-up company's monthly reports. Six systems feed five department reports and one organisation pack. Checks between the systems hold only the figures in doubt. Act as each person: fix data, explain unusual figures, sign and send. Click any figure to see where it came from. Cobalt and white with a flow map on top. Like a month-end close tool or automated management reporting.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div><h1 id="title">Monthly reports</h1><p id="sub"></p></div>
+  <label for="who" id="wholabel">You are acting as<select id="who"></select></label>
+</header>
+<section id="map" aria-label="From systems to the signed pack">
+  <svg id="wires" aria-hidden="true"></svg>
+  <div class="col"><h2>Systems</h2><ul id="systems"></ul></div>
+  <div class="col"><h2>Reports</h2><ul id="reports"></ul></div>
+  <div class="col"><h2>Organisation pack</h2><div id="pack"></div></div>
+</section>
+<main>
+  <section id="next"><h2>Waiting for</h2><ol id="todo"></ol><div id="finish"></div></section>
+  <section id="open" tabindex="-1"></section>
+</main>
+<section id="results" hidden></section>
+<section id="logs"><h2>What has happened</h2><ol id="log"></ol></section>
+<footer id="foot"></footer>
+<dialog id="source" aria-labelledby="sname"><div id="sbody"></div><button id="close">Close</button></dialog>
+<p id="toast" role="status"></p>
+<script src="data.js"></script>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
