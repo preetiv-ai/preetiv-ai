@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Company automation hub</title>
+<meta name="claude:search" content="Shows a shared safety layer for a company's n8n automations. Pick a failure and compare 131 jobs done through the hub with the same jobs in plain n8n, drawn as a field of dots. Follow recorded jobs step by step, and check an n8n workflow against the company's rules in the browser. Deep green and white page with coral for trouble. Similar to an automation platform, workflow governance or an integration hub.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band deep">
+  <h1 id="finding">The hub did every job once in all four failure tests</h1>
+  <p class="lead">Every team's n8n automations go through the same few shared blocks. The blocks check permission, ask a person, retry safely, cap AI spending and write everything down.</p>
+  <div id="pick" role="group" aria-label="What goes wrong"></div>
+  <p id="what" aria-live="polite"></p>
+  <div id="fields"></div>
+  <p class="key"><span><i class="dot"></i> done once</span><span><i class="dot two"></i> done again</span><span><i class="dot none"></i> never done</span></p>
+</header>
+<section class="band">
+  <h2>Follow one job</h2>
+  <p>Recorded in the hub's own log during these tests.</p>
+  <div id="story-pick" role="group" aria-label="Job"></div>
+  <div id="story" aria-live="polite"></div>
+</section>
+<section class="band tint">
+  <h2>Check a workflow before it goes live</h2>
+  <p>In n8n, anyone who can edit a workflow can add a step that goes around the hub. So each workflow is checked before it is published, and the live ones can be checked again at any time. This is the real checker. Try a broken workflow, or paste one of your own from n8n. Nothing leaves this page.</p>
+  <div class="two">
+    <div>
+      <label for="sample">Start from</label>
+      <select id="sample"></select>
+      <label for="code">Workflow</label>
+      <textarea id="code" rows="16" spellcheck="false"></textarea>
+    </div>
+    <div id="verdict" aria-live="polite"></div>
+  </div>
+</section>
+<section class="band">
+  <h2>What people see</h2>
+  <div class="shots">
+    <figure><img src="n8n-block.jpg" alt="The Use a company system block open in the n8n editor, with its loop of ask the hub, call the system, tell the hub" width="1200" height="790" loading="lazy"><figcaption>The main shared block in the n8n editor. Every call to a company system passes through it.</figcaption></figure>
+    <figure><img src="desk.jpg" alt="The hub desk page with requests waiting for a decision" width="1200" height="790" loading="lazy"><figcaption>The desk, also served by n8n. People approve here with their own code, and nobody can approve their own request.</figcaption></figure>
+  </div>
+</section>
+<section class="band deep">
+  <h2>AI within a budget</h2>
+  <div id="ai"></div>
+</section>
+<footer class="band">
+  <h2>Limits</h2>
+  <ul id="limits">
+    <li>Kererū Outdoor Supply, its people and its five systems are invented. No real company system has been connected.</li>
+    <li>The plain version is one I built: one run for each job and n8n's longest built-in retry setting, with no keys or records of its own. A careful builder could add those by hand to each workflow, which is the work the hub does once.</li>
+    <li>When an email may or may not have gone out, the hub asks a person. In these tests a script answered by looking in the sent folder.</li>
+    <li>Live Claude has not been tried. The AI test used a small free model on the test machine, priced as Claude Opus 5.6.</li>
+  </ul>
+</footer>
+<script src="data.js"></script>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a17);--ink:light-dark(#10211d,#e9f1ee);--dim:light-dark(#50635d,#a3b7b0);--line:light-dark(#d5ddd9,#29403a);--tint:light-dark(#e6f5c8,#1b2f1f);--deep:light-dark(#00463c,#00352d);--card:light-dark(#fff,#12241f);--bad:light-dark(#b8301c,#ff8a76);--act:light-dark(#00463c,#cfe89a);--on-act:light-dark(#fff,#10211d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;text-wrap:balance}h1{font-size:clamp(32px,5vw,52px);margin-block:0 14px}h2{font-size:clamp(25px,3vw,34px);margin-block:0 12px}
+p{max-width:70ch;margin-block:0 16px}.band>p{max-width:1240px}.band>p:not(.key){padding-right:max(0px,calc(100% - 70ch))}
+.deep{background:var(--deep);color:#fff}.tint{background:var(--tint)}
+button,select,textarea{font:inherit;color:inherit}
+[role=group]{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+button{min-height:44px;padding:8px 16px;border:1px solid currentColor;border-radius:22px;background:none;cursor:pointer}
+button[aria-pressed=true]{background:var(--act);color:var(--on-act);border-color:var(--act)}.deep button[aria-pressed=true]{background:#e6f5c8;color:#00352d;border-color:#e6f5c8}
+:focus-visible{outline:3px solid #ff6f59;outline-offset:2px}
+#fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px}
+.field h3{margin:0;font-size:18px}.field p{margin:2px 0 12px}.field p b{font-size:20px}
+.dots{display:flex;flex-wrap:wrap;gap:5px}.dot{display:inline-block;width:15px;height:15px;border-radius:50%;background:#e6f5c8}
+.two.dot,.dot.two{background:#ff6f59}.dot.none{background:none;border:2px solid #ff6f59}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:20px;font-size:15px}.key .dot{vertical-align:-2px;margin-right:4px}
+#story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px 48px}
+#story h3{margin:0 0 8px;font-size:20px}#story ol{list-style:none;margin:0;padding:0}
+#story li{display:grid;grid-template-columns:84px 20px minmax(0,1fr);gap:12px;padding-bottom:16px;position:relative}
+#story time{color:var(--dim);font-variant-numeric:tabular-nums;text-align:right}
+#story li i{width:16px;height:16px;border-radius:50%;background:var(--act);margin:4px 2px}#story li.bad i{background:#ff6f59}#story li.ask i{background:none;border:4px solid var(--act)}
+#story li:not(:last-child)::after{content:"";position:absolute;left:105px;top:24px;bottom:-2px;width:2px;background:var(--line)}
+#story b{display:block}#story span{color:var(--dim)}
+.two:not(.dot){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+label{display:block;font-weight:600;margin-bottom:4px}select{width:100%;min-height:44px;padding:8px;border:1px solid var(--dim);border-radius:8px;background:var(--card);margin-bottom:14px}
+textarea{width:100%;padding:12px;border:1px solid var(--dim);border-radius:8px;background:var(--card);font:14px/1.45 ui-monospace,Menlo,monospace;resize:vertical}
+#verdict h3{font-size:22px;margin:0 0 8px}#verdict.no h3{color:var(--bad)}#verdict ul{padding-left:20px;margin:0}#verdict li{margin-bottom:10px;overflow-wrap:anywhere}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}figure{margin:0}img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px}figcaption{margin-top:8px;color:var(--dim)}
+#ai{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:24px}#ai b{display:block;font:700 40px/1.1 "Inter Tight",sans-serif}
+#limits{max-width:1240px;padding-left:20px}#limits li{max-width:80ch;margin-bottom:8px}
+@media(max-width:760px){#story,.two:not(.dot){grid-template-columns:minmax(0,1fr)}.dot{width:12px;height:12px}#story li{grid-template-columns:62px 20px minmax(0,1fr);gap:8px}#story li:not(:last-child)::after{left:79px}}
